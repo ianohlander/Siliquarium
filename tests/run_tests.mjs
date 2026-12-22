@@ -47,6 +47,7 @@ import { runStage21 } from './stage21_novel_metabolic_innovations.mjs';
 import { runStage22 } from './stage22_headless_server_and_remote_sync.mjs';
 import { runStage23 } from './stage23_sensory_porins_sparse_engine_and_tactical_deck.mjs';
 import { runStage24 } from './stage24_adversarial_zero_smuggling_audit.mjs';
+import { runStage25 } from './stage25_boolean_ga_sync.mjs';
 
 console.log('=========================================');
 console.log('🐠 Siliquarium Comprehensive Test Suite');
@@ -54,7 +55,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 25;
+const totalStages = 26;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -552,6 +553,11 @@ await runAsyncStage(23, 'Testing Zero-Smuggling Sensory Porins, Sparse Engine & 
 // Stage 24: Dembski Adversarial Zero-Smuggling Audit & 31 Biological Evolution Strategies
 await runAsyncStage(24, 'Testing Dembski Adversarial Zero-Smuggling Audit (I_+ = 0) & 31 Biological Evolution Strategies', async () => {
   await runStage24();
+});
+
+// Stage 25: BooleanGA v3.2.0 (GaEngine v2.0.0) Synced Genetic Algorithm & Nested Architecture Evolution
+await runAsyncStage(25, 'Testing BooleanGA v3.2.0 Synced GA Engine, Callable Vault, Lineage & BioHDL Hierarchy', async () => {
+  await runStage25();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

@@ -33,3 +33,6 @@ export * from './analysis/CircuitAdvantageAnalyzer.js';
 
 // Paleontology Subsystem
 export * from './paleontology/TaxonomyNomenclature.js';
+
+// BooleanGA v3.2.0 Synced Genetic Algorithm Subsystem
+export * from './ga/index.js';

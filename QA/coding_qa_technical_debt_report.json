@@ -1,7 +1,7 @@
 {
-  "totalFiles": 101,
+  "totalFiles": 134,
   "filesBySubsystem": {
-    "core": 23,
+    "core": 56,
     "engine": 32,
     "server": 3,
     "ui": 34,
@@ -20,8 +20,8 @@
     },
     {
       "file": "src/main.ts",
-      "lines": 2769,
-      "overBudget": 2469
+      "lines": 2801,
+      "overBudget": 2501
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
@@ -35,8 +35,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lines": 2051,
-      "overBudget": 1751
+      "lines": 2053,
+      "overBudget": 1753
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
@@ -238,7 +238,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2279,
+      "line": 2311,
       "lines": 241,
       "overBudget": 181
     },
@@ -280,7 +280,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2037,
+      "line": 2069,
       "lines": 198,
       "overBudget": 138
     },
@@ -294,7 +294,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1531,
+      "line": 1533,
       "lines": 181,
       "overBudget": 121
     },
@@ -364,7 +364,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1857,
+      "line": 1889,
       "lines": 146,
       "overBudget": 86
     },
@@ -455,7 +455,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2557,
+      "line": 2589,
       "lines": 113,
       "overBudget": 53
     },
@@ -693,7 +693,7 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2692,
+      "line": 2724,
       "lines": 67,
       "overBudget": 7
     },
@@ -768,6 +768,13 @@
       "overBudget": 3
     },
     {
+      "file": "src/ui/NaturalistAssistant.ts",
+      "function": "openFieldScope",
+      "line": 1311,
+      "lines": 62,
+      "overBudget": 2
+    },
+    {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
       "line": 481,
@@ -787,13 +794,6 @@
       "line": 66,
       "lines": 62,
       "overBudget": 2
-    },
-    {
-      "file": "src/ui/NaturalistAssistant.ts",
-      "function": "openFieldScope",
-      "line": 1311,
-      "lines": 61,
-      "overBudget": 1
     },
     {
       "file": "src/visualizers/CircuitMicroscopeView.ts",
@@ -842,7 +842,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1857,
+      "line": 1889,
       "complexity": 96,
       "overBudget": 89
     },
@@ -912,7 +912,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2279,
+      "line": 2311,
       "complexity": 55,
       "overBudget": 48
     },
@@ -968,7 +968,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1531,
+      "line": 1533,
       "complexity": 47,
       "overBudget": 40
     },
@@ -989,7 +989,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2557,
+      "line": 2589,
       "complexity": 47,
       "overBudget": 40
     },
@@ -1206,7 +1206,7 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2692,
+      "line": 2724,
       "complexity": 24,
       "overBudget": 17
     },
@@ -1255,7 +1255,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2037,
+      "line": 2069,
       "complexity": 22,
       "overBudget": 15
     },
@@ -2025,7 +2025,7 @@
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2240,
+      "line": 2272,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2270,7 +2270,7 @@
     {
       "file": "src/main.ts",
       "function": "focusOnSelected",
-      "line": 2671,
+      "line": 2703,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2329,7 +2329,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2279,
+      "line": 2311,
       "depth": 7,
       "overBudget": 4
     },
@@ -2357,7 +2357,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1531,
+      "line": 1533,
       "depth": 6,
       "overBudget": 3
     },
@@ -2420,14 +2420,14 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2037,
+      "line": 2069,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2557,
+      "line": 2589,
       "depth": 6,
       "overBudget": 3
     },
@@ -2686,14 +2686,14 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1857,
+      "line": 1889,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2240,
+      "line": 2272,
       "depth": 5,
       "overBudget": 2
     },
@@ -2826,7 +2826,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "freezeActiveSpecimenToBioBank",
-      "line": 1713,
+      "line": 1715,
       "depth": 4,
       "overBudget": 1
     },
@@ -3197,7 +3197,7 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2692,
+      "line": 2724,
       "depth": 4,
       "overBudget": 1
     }
