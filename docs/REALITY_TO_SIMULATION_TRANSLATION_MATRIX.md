@@ -691,6 +691,27 @@ Rather than cycling the entire seafloor through one uniform chemical state, Sili
 
 ---
 
+### 6.6 Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology & Ecological Channels
+
+Orchestrated live inside `SimulationWorld.ts` via **`DeepVentEcosystemCoordinator.ts`**, Siliquarium models twelve additional physical, chemical, and ecological processes observed around real submarine hydrothermal vents—each strictly First-Law conserved ($\Delta E \equiv 0.000, \Delta M \equiv 0.000$) and Zero-Smuggling ($I_+ = 0$):
+
+| Subsystem & Source Module | 💡 Abstract Concept | 🌿 Natural Biological / Deep-Sea Vent Analog | ⚡ Digital Reality in Siliquarium |
+| :--- | :--- | :--- | :--- |
+| **Redox Waste Ladder** (`RedoxWasteCascade.ts`) | Multi-step conserved cascade where waste becomes fuel | Deep-sea redox chain ($\text{H}_2 \to \text{CH}_4 \to \text{H}_2\text{S} \to \text{SO}_4^{2-}$) & obligate microbial syntrophy | Conserved chemical pools (`S0 -> S1 -> S2 -> S3`, $\Delta M = 0$); `S0` catalysis excretes `S1` (toxic in excess) which downstream `S1 -> S2` specialists consume |
+| **Natural $\Delta\text{pH}$ PMF Battery** (`RedoxWasteCascade.ts`) | Passive voltage across a chemical boundary | Lost-City alkaline vents ($\text{pH } 9\text{--}11$) meeting acidic seawater ($\text{pH } 6\text{--}8$) driving primordial chemiosmosis | Per-pore $|\Delta\text{pH}|$ passively trickle-charges alkaline-rim pores from a conserved geothermal reservoir ($\Delta E = 0$), while acidic black-smoker cores ($\text{pH} < 4.5$) impose proton drain |
+| **Trace Metal Bell-Curve** (`RedoxWasteCascade.ts`) | Goldilocks cofactor boost vs. high-dose poisoning | Catalytic trace metals ($\text{Fe}^{2+}, \text{Ni}^{2+}, \text{Mo}$) vs. heavy-metal enzyme jamming ($\text{As}, \text{Cd}, \text{Cu}$) | `traceMetal` scalar boosts catalysis up to `1.35×` in `[0.20..0.55]` and jams unshielded porins above `0.72` unless mitigated by siderophore chelators |
+| **Turbulent Plume Eddies** (`HydrothermalWeatherField.ts`) | Patchy, swirling localized micro-weather | Double-diffusive convection breaking buoyant plumes into warm filaments and cold pockets | Deterministic curl-like vortex advection field modulating local `eddyMultiplier`, `localShear`, and `thermalGustC` across the 3D hex lattice |
+| **Overlapping Tidal Harmonics** (`HydrothermalWeatherField.ts`) | Multi-frequency beat envelope | Semi-diurnal (12.4 hr) + spring-neap (14.8 day) hydrostatic pressure tides modulating vent output | Incommensurate dual harmonic drivers (`T1 = 60`, `T2 = 370` ticks) producing calm neap intervals and high-energy spring-tide beats |
+| **Waterborne Acoustics** (`HydrothermalWeatherField.ts`) | Distance-attenuated mechanical wave sensing | Chimney fracturing and vibrations from approaching motile grazers or colonies | `MECHANO_WAVE` vibration emitters decaying smoothly over radius and TTL, enabling prey evasion and ambush detection |
+| **Mineral Chimney Crusting** (`DynamicVentGeology.ts`) | Self-building and pore-sealing mineral walls | Iron-sulfide ($\text{FeS}/\text{FeS}_2$) and aragonite precipitation at steep thermal gradients | Steep `ΔT` boundaries accumulate `mineralCrust` (`0..1`), sealing pores at `1.0` unless dissolved by chelator secretion |
+| **Rock Micro-Porosity** (`DynamicVentGeology.ts`) | Structural aperture refuges | Sponge-like chimney micro-pores shielding small microbes from shear and large predators | Deterministic per-pore `aperture` (`narrow / medium / wide`) governing shear protection (`0.85 / 0.45 / 0.15`) and organelle capacity |
+| **Vent Birth & Extinction** (`DynamicVentGeology.ts`) | Finite geothermal boom-and-bust lifecycles | Vent fields clogging and cooling over decades while new fissures ignite elsewhere | Active vent progresses through `nascent -> peak -> waning -> dormant`, then migrates to a new trench quadrant, selecting for pelagic dispersal |
+| **Bioluminescence** (`AbyssalEcologicalChannels.ts`) | Active short-range optical signaling | Deep-sea bioluminescent lures, alarm flashes, and geothermal blackbody glow | Conserved `PHOTON_BIO` pulses (`1` energy token spent per flash) propagating 2–4 pores away |
+| **Seasonal Marine Snow** (`AbyssalEcologicalChannels.ts`) | Top-down cold-water detrital pulses | Surface-ocean phytoplankton blooms raining organic detritus onto abyssal plains | Periodic mass pulses drawn from a closed upper-ocean reservoir ($\Delta M = 0$) settling onto upper-layer cold pores for detritivores |
+| **Viral / MGE Phage Rain** (`AbyssalEcologicalChannels.ts`) | Inert lysis fragments driving HGT & diversity | Deep-sea bacteriophages driving Horizontal Gene Transfer and "Kill-the-Winner" control | Cell lysis releases raw inert donor codon fragments (`ttl = 18`) enabling passive HGT uptake and density-dependent viral pressure ($I_+ = 0$) |
+
+---
+
 ## 7. Advanced Evolvable Silicoid Architectures (BooleanGA Sync & Open-Ended Bridge)
 
 With the BooleanGA v3.2.0 evolutionary kernel (`src/core/ga/`) and open-ended vent bridge (`VentCircuitBridge.ts`, `OpenEndedToolkitVault.ts`), Siliquarium’s Safari Guide and Video Scrubber now detect and spotlight the full spectrum of higher-order evolved phenotypes:
@@ -722,6 +743,12 @@ With the BooleanGA v3.2.0 evolutionary kernel (`src/core/ga/`) and open-ended ve
 | **Causal Precursor Chain** | Multi-step physical warning sequence | Seismic tremor → thermal flare → eruptive metal plume | `CausalPrecursorChain` (`t0` acoustic → `t0+5` IR → `t0+10` toxin) |
 | **Local Depletion & Quorum** | Density-dependent feedback & social cue | Microbial nutrient drawdown & autoinducer pheromones | `LocalChemistryField` per-pore drawdown + diffusing `quorumSignal` (`IN7`) |
 | **Twin-Basin Strait** | Geographic isolation & rare migration | Fracture-zone ocean corridors driving allopatric speciation | `TwinBasinWorld` + `AbyssalStraitCorridor` + live Wright's $F_{ST}$ tracker |
+| **Redox Waste Ladder** | Conserved waste-to-fuel cascade | $\text{H}_2 \to \text{CH}_4 \to \text{H}_2\text{S} \to \text{SO}_4^{2-}$ obligate syntrophy | `RedoxWasteCascade` (`S0 -> S1 -> S2 -> S3`, $\Delta M = 0$) |
+| **Natural $\Delta\text{pH}$ Battery** | Passive boundary chemiosmosis | Lost-City alkaline vent proton gradients | `evaluateNaturalPhBattery` conserved trickle-charge vs. black-smoker acid drain |
+| **Trace Metal Cofactors** | Goldilocks boost vs. heavy-metal jamming | $\text{Fe}^{2+}/\text{Ni}^{2+}$ cofactors vs. $\text{Cd}/\text{As}$ toxicity | `evaluateMetalCatalysis` bell-curve multiplier & chelator detoxification |
+| **Micro-Weather & Tides** | Swirling eddies & beat harmonics | Double-diffusive plume convection & spring-neap tides | `HydrothermalWeatherField` curl eddies, dual harmonics (`T1=60, T2=370`), acoustics |
+| **Dynamic Vent Geology** | Crusting, micro-refuges & vent aging | Sulfide chimney crusting, capillary pores & vent extinction | `DynamicVentGeology` (`mineralCrust`, `aperture`, vent migration lifecycle) |
+| **Optical, Snow & Phage** | Light pulses, detrital rain & viral HGT | Bioluminescence, marine snow blooms & deep-sea phages | `AbyssalEcologicalChannels` (`PHOTON_BIO`, conserved snow reservoir, lysis HGT) |
 | **Living Silicoid** | Self-maintaining, energy-harvesting agent | Lithotrophic single-celled proto-microbe | Active `PoreCell` instance with CMOS netlist / Prefix AST bridge |
 | **Genome Safe** | Inert, protected instruction archive | Quiescent double-stranded DNA chromosome | Immutable 6-bit codon string in `GenomeSafe.ts` |
 | **Operon Channels (`T0..T5`)** | Shared internal signal pool | Branched intracellular metabolic pathways | Cytoplasmic DAG channels reusing upstream AST outputs |

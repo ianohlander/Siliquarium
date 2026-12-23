@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-23T07:42:04.604Z",
-  "totalFiles": 157,
+  "timestamp": "2026-12-23T17:38:16.417Z",
+  "totalFiles": 162,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -12,8 +12,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 2938,
-      "overBudget": 2638
+      "lineCount": 2957,
+      "overBudget": 2657
     },
     {
       "file": "src/main.ts",

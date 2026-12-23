@@ -48,6 +48,10 @@ import {
 } from './storage/EnvironmentPresetRegistry.js';
 import { TreadmillingEngine, ITreadmillingEvent, ColonyKinematicsRecorder } from './kinematics/index.js';
 import { SiliquariumDB } from './storage/SiliquariumDB.js';
+import {
+  DeepVentEcosystemCoordinator,
+  IEnrichedPoreEnvironment
+} from './environment/DeepVentEcosystemCoordinator.js';
 import { ISimulationStateSnapshot, IStoredPoreData } from './storage/SimulationSnapshotManager.js';
 
 export interface ISimulationConfig {
@@ -90,6 +94,7 @@ export class SimulationWorld {
   private readonly ltee: LteeBenchmark = new LteeBenchmark();
   private readonly historyTracker: EvolutionaryHistoryTracker = new EvolutionaryHistoryTracker(250);
   private readonly geologicalEngine: GeologicalPressuresEngine;
+  private readonly deepVentEcosystem: DeepVentEcosystemCoordinator;
   private readonly pores: Pore[] = [];
   private readonly poreMap: Map<string, Pore> = new Map();
   private poreTelemetries: IPoreTelemetry[] = [];
@@ -152,6 +157,10 @@ export class SimulationWorld {
     const nozzle = config.ventCoord ?? new HexCoord3D(0, 0, 0);
     const offshoots = SimulationWorld.computeOffshootCoords(nozzle, config.offshootCount ?? 0, this.currentRadius);
     this.vent = new VentPhysics(nozzle, 500, offshoots);
+    this.deepVentEcosystem = new DeepVentEcosystemCoordinator({
+      ventCoord: nozzle,
+      basinRadius: this.currentRadius
+    });
     this.grid = new HexGrid3D<Pore>(this.currentRadius, this.currentMinZ, this.currentMaxZ);
 
     this.buildTerrain({
@@ -732,6 +741,15 @@ export class SimulationWorld {
     }
   }
 
+  public getDeepVentEcosystem(): DeepVentEcosystemCoordinator {
+    return this.deepVentEcosystem;
+  }
+
+  public samplePoreMicroEnvironment(coord: HexCoord3D): IEnrichedPoreEnvironment {
+    const pore = this.poreMap.get(coord.toKey());
+    return this.deepVentEcosystem.sampleEnrichedEnvironment(coord, pore ? pore.getChelator() : 0);
+  }
+
   public step(): void {
     this.tickCount++;
     this.telemetryDirty = true;
@@ -764,6 +782,7 @@ export class SimulationWorld {
 
     // Step deep-sea geological & environmental pressures engine
     this.geologicalEngine.step(this, this.tickCount, this.prng);
+    this.deepVentEcosystem.stepEcosystem(this.tickCount);
 
     this.stepMetaboliteDiffusion();
     this.stepCellMetabolism();

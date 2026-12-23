@@ -49,6 +49,7 @@ import { runStage23 } from './stage23_sensory_porins_sparse_engine_and_tactical_
 import { runStage24 } from './stage24_adversarial_zero_smuggling_audit.mjs';
 import { runStage25 } from './stage25_boolean_ga_sync.mjs';
 import { runStage26 } from './stage26_biomes_twin_basin_and_open_ended_bridge.mjs';
+import { runStage27 } from './stage27_deep_vent_biogeochemistry_and_live_biomes.mjs';
 
 console.log('=========================================');
 console.log('🐠 Siliquarium Comprehensive Test Suite');
@@ -56,7 +57,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 27;
+const totalStages = 28;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -564,6 +565,11 @@ await runAsyncStage(25, 'Testing BooleanGA v3.2.0 Synced GA Engine, Callable Vau
 // Stage 26: Rich Biomes, Scalar Gradients, Rugged 3D Terrain, Twin-Basin Speciation & Open-Ended GA Bridge
 await runAsyncStage(26, 'Testing Rich Biomes, Causal Precursors, Rugged 3D Geology, Twin-Basin Speciation & Open-Ended Bridge', async () => {
   await runStage26();
+});
+
+// Stage 27: Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology, Ecological Channels & Live Biome Wiring
+runStage(27, 'Testing Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology, Ecological Channels & Live Wiring', () => {
+  runStage27();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

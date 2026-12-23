@@ -1,8 +1,8 @@
 {
-  "totalFiles": 156,
+  "totalFiles": 161,
   "filesBySubsystem": {
     "core": 61,
-    "engine": 38,
+    "engine": 43,
     "server": 3,
     "ui": 42,
     "visualizers": 11
@@ -15,8 +15,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lines": 2938,
-      "overBudget": 2638
+      "lines": 2957,
+      "overBudget": 2657
     },
     {
       "file": "src/main.ts",
@@ -210,7 +210,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1212,
+      "line": 1231,
       "lines": 292,
       "overBudget": 232
     },
@@ -273,7 +273,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2370,
+      "line": 2389,
       "lines": 201,
       "overBudget": 141
     },
@@ -336,7 +336,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2152,
+      "line": 2171,
       "lines": 157,
       "overBudget": 97
     },
@@ -392,7 +392,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCellMetabolism",
-      "line": 816,
+      "line": 835,
       "lines": 140,
       "overBudget": 80
     },
@@ -413,7 +413,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 280,
+      "line": 289,
       "lines": 135,
       "overBudget": 75
     },
@@ -469,7 +469,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 957,
+      "line": 976,
       "lines": 104,
       "overBudget": 44
     },
@@ -574,7 +574,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1089,
+      "line": 1108,
       "lines": 86,
       "overBudget": 26
     },
@@ -698,6 +698,13 @@
       "overBudget": 7
     },
     {
+      "file": "src/engine/SimulationWorld.ts",
+      "function": "step",
+      "line": 753,
+      "lines": 66,
+      "overBudget": 6
+    },
+    {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
       "line": 1263,
@@ -708,13 +715,6 @@
       "file": "src/ui/LabFlyout.ts",
       "function": "updateBrushIndicator",
       "line": 2203,
-      "lines": 65,
-      "overBudget": 5
-    },
-    {
-      "file": "src/engine/SimulationWorld.ts",
-      "function": "step",
-      "line": 735,
       "lines": 65,
       "overBudget": 5
     },
@@ -777,7 +777,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 481,
+      "line": 490,
       "lines": 62,
       "overBudget": 2
     },
@@ -933,7 +933,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2152,
+      "line": 2171,
       "complexity": 53,
       "overBudget": 46
     },
@@ -947,7 +947,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCellMetabolism",
-      "line": 816,
+      "line": 835,
       "complexity": 51,
       "overBudget": 44
     },
@@ -982,7 +982,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 280,
+      "line": 289,
       "complexity": 47,
       "overBudget": 40
     },
@@ -1010,7 +1010,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1212,
+      "line": 1231,
       "complexity": 44,
       "overBudget": 37
     },
@@ -1136,7 +1136,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 957,
+      "line": 976,
       "complexity": 29,
       "overBudget": 22
     },
@@ -1220,7 +1220,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1089,
+      "line": 1108,
       "complexity": 23,
       "overBudget": 16
     },
@@ -1248,7 +1248,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2370,
+      "line": 2389,
       "complexity": 22,
       "overBudget": 15
     },
@@ -1283,14 +1283,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 481,
+      "line": 490,
       "complexity": 20,
       "overBudget": 13
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1555,
+      "line": 1574,
       "complexity": 19,
       "overBudget": 12
     },
@@ -1325,7 +1325,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 429,
+      "line": 438,
       "complexity": 18,
       "overBudget": 11
     },
@@ -1388,7 +1388,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2795,
+      "line": 2814,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1444,7 +1444,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "constructor",
-      "line": 135,
+      "line": 140,
       "complexity": 16,
       "overBudget": 9
     },
@@ -1556,14 +1556,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
-      "line": 547,
+      "line": 556,
       "complexity": 14,
       "overBudget": 7
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restartWithConfig",
-      "line": 1844,
+      "line": 1863,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1647,14 +1647,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "step",
-      "line": 735,
+      "line": 753,
       "complexity": 13,
       "overBudget": 6
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2338,
+      "line": 2357,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1710,14 +1710,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 1942,
+      "line": 1961,
       "complexity": 12,
       "overBudget": 5
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2067,
+      "line": 2086,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1725,6 +1725,13 @@
       "file": "src/engine/environment/GeologicalPressuresEngine.ts",
       "function": "step",
       "line": 121,
+      "complexity": 12,
+      "overBudget": 5
+    },
+    {
+      "file": "src/engine/environment/RedoxWasteCascade.ts",
+      "function": "seedPorePool",
+      "line": 53,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1815,14 +1822,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "triggerEnvironmentalAction",
-      "line": 693,
+      "line": 702,
       "complexity": 11,
       "overBudget": 4
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2008,
+      "line": 2027,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2221,14 +2228,21 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
-      "line": 1665,
+      "line": 1684,
       "complexity": 8,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 1687,
+      "line": 1706,
+      "complexity": 8,
+      "overBudget": 1
+    },
+    {
+      "file": "src/engine/environment/DeepVentEcosystemCoordinator.ts",
+      "function": "constructor",
+      "line": 60,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2280,21 +2294,21 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCellMetabolism",
-      "line": 816,
+      "line": 835,
       "depth": 8,
       "overBudget": 5
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 957,
+      "line": 976,
       "depth": 7,
       "overBudget": 4
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1212,
+      "line": 1231,
       "depth": 7,
       "overBudget": 4
     },
@@ -2364,28 +2378,28 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 280,
+      "line": 289,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 481,
+      "line": 490,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
-      "line": 547,
+      "line": 556,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1089,
+      "line": 1108,
       "depth": 6,
       "overBudget": 3
     },
@@ -2560,35 +2574,35 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 429,
+      "line": 438,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1555,
+      "line": 1574,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 1942,
+      "line": 1961,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2008,
+      "line": 2027,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2152,
+      "line": 2171,
       "depth": 5,
       "overBudget": 2
     },
@@ -2938,70 +2952,70 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 258,
+      "line": 267,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "triggerEnvironmentalAction",
-      "line": 693,
+      "line": 702,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepMetaboliteDiffusion",
-      "line": 801,
+      "line": 820,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCarcassDecay",
-      "line": 1199,
+      "line": 1218,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setVentConfiguration",
-      "line": 1792,
+      "line": 1811,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "expandMinZToNegativeOne",
-      "line": 1890,
+      "line": 1909,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "recomputeNeighborPointersForColumn",
-      "line": 1921,
+      "line": 1940,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2067,
+      "line": 2086,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2370,
+      "line": 2389,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2795,
+      "line": 2814,
       "depth": 4,
       "overBudget": 1
     },
