@@ -16,6 +16,7 @@
 
 import { PoreMedium } from '../../core/domain/Pore.js';
 import type { IPoreCellState } from '../../core/domain/PoreCell.js';
+import type { IDeepVentSnapshotState } from '../environment/DeepVentEcosystemCoordinator.js';
 import type { IThermodynamicLedgerState } from '../../core/physics/ThermodynamicLedger.js';
 import type { IGeologicalConfig } from '../environment/GeologicalPressuresEngine.js';
 import type { SimulationWorld } from '../SimulationWorld.js';
@@ -80,6 +81,7 @@ export interface ISimulationStateSnapshot {
     readonly geological: {
       readonly config: IGeologicalConfig;
     };
+    readonly deepVentEcosystem?: IDeepVentSnapshotState;
     readonly pores: readonly IStoredPoreData[];
   };
 

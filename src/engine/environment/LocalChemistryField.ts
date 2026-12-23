@@ -98,6 +98,15 @@ export class LocalChemistryField {
     }
   }
 
+  public exportState(): readonly [string, IPoreChemistryState][] {
+    return Array.from(this.states.entries()).map(([k, v]) => [k, { ...v }]);
+  }
+
+  public importState(entries: readonly [string, IPoreChemistryState][]): void {
+    this.states.clear();
+    for (const [k, v] of entries) this.states.set(k, { ...v });
+  }
+
   private getOrCreate(key: string): IPoreChemistryState {
     let st = this.states.get(key);
     if (!st) {

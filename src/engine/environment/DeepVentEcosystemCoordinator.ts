@@ -46,6 +46,15 @@ export interface IEcosystemConservationReport {
   readonly isConserved: boolean;
 }
 
+export interface IDeepVentSnapshotState {
+  readonly lastTick: number;
+  readonly localChemistry: ReturnType<LocalChemistryField['exportState']>;
+  readonly redox: ReturnType<RedoxWasteCascade['exportState']>;
+  readonly weather: ReturnType<HydrothermalWeatherField['exportState']>;
+  readonly geology: ReturnType<DynamicVentGeology['exportState']>;
+  readonly ecology: ReturnType<AbyssalEcologicalChannels['exportState']>;
+}
+
 export class DeepVentEcosystemCoordinator {
   private readonly primaryBiome: BiomeType;
   public readonly localChemistry: LocalChemistryField;
@@ -137,6 +146,27 @@ export class DeepVentEcosystemCoordinator {
       opticalEnergySpent: eco.opticalEnergySpent,
       isConserved: redoxMassDelta < 1e-9 && energy.remaining >= 0 && eco.upperOceanRemaining >= 0
     };
+  }
+
+  public exportState(): IDeepVentSnapshotState {
+    return {
+      lastTick: this.lastTick,
+      localChemistry: this.localChemistry.exportState(),
+      redox: this.redoxCascade.exportState(),
+      weather: this.weatherField.exportState(),
+      geology: this.dynamicGeology.exportState(),
+      ecology: this.ecologicalChannels.exportState()
+    };
+  }
+
+  public importState(state: IDeepVentSnapshotState): void {
+    this.lastTick = state.lastTick;
+    this.lastCascade = this.precursorChain.evaluate(state.lastTick);
+    this.localChemistry.importState(state.localChemistry);
+    this.redoxCascade.importState(state.redox);
+    this.weatherField.importState(state.weather);
+    this.dynamicGeology.importState(state.geology);
+    this.ecologicalChannels.importState(state.ecology);
   }
 
   private resolveRegionalBiome(coord: HexCoord3D, ventCoord: HexCoord3D): BiomeType {

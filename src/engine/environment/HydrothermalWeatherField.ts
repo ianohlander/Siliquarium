@@ -119,6 +119,23 @@ export class HydrothermalWeatherField {
     return this.emitters.length;
   }
 
+  public exportState(): readonly { readonly q: number; readonly r: number; readonly z: number; readonly intensity: number; readonly radius: number; readonly createdTick: number; readonly ttl: number }[] {
+    return this.emitters.map(e => ({
+      q: e.origin.q, r: e.origin.r, z: e.origin.z,
+      intensity: e.intensity, radius: e.radius, createdTick: e.createdTick, ttl: e.ttl
+    }));
+  }
+
+  public importState(entries: readonly { readonly q: number; readonly r: number; readonly z: number; readonly intensity: number; readonly radius: number; readonly createdTick: number; readonly ttl: number }[]): void {
+    this.emitters.length = 0;
+    for (const e of entries) {
+      this.emitters.push({
+        origin: new HexCoord3D(e.q, e.r, e.z),
+        intensity: e.intensity, radius: e.radius, createdTick: e.createdTick, ttl: e.ttl
+      });
+    }
+  }
+
   private sampleAcousticAt(coord: HexCoord3D, tick: number): number {
     let acc = 0;
     for (const e of this.emitters) {

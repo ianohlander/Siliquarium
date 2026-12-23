@@ -77,17 +77,21 @@ export function runStage27() {
   const frag = eco.harvestPhageFragment(c0);
   assert.ok(frag && frag.codonPayload.length === 4, 'Passive HGT must harvest raw inert donor codons');
 
-  // 5. Live SimulationWorld Wiring + Unified DeepVentEcosystemCoordinator + Conservation
+  // 5. Live SimulationWorld Closed-Loop Feedback Wiring + First-Law Conservation (DeltaE=0, DeltaM=0)
   const world = new SimulationWorld({ radius: 4, minZ: -1, maxZ: 2, seed: 777, seedingMode: 'founders' });
-  for (let t = 0; t < 15; t++) world.step();
+  for (let t = 0; t < 40; t++) world.step();
   const sample = world.samplePoreMicroEnvironment(new HexCoord3D(0, 0, 0));
   assert.ok(sample.micro.temperatureC > 2, 'Live SimulationWorld must expose continuous per-pore scalar microenvironment');
   assert.ok(sample.weather.eddyMultiplier > 0, 'Live SimulationWorld must expose localized micro-weather eddies');
   assert.ok(world.getDeepVentEcosystem().verifyConservation().isConserved, 'DeepVentEcosystemCoordinator must satisfy First-Law conservation');
+  const tele = world.exportTelemetry();
+  assert.strictEqual(tele.ledger.isEnergyConserved, true, 'Closed-loop SimulationWorld must maintain exact DeltaE === 0');
+  assert.strictEqual(tele.ledger.isMatterConserved, true, 'Closed-loop SimulationWorld must maintain exact DeltaM === 0');
+  assert.ok(world.getDeepVentEcosystem().ecologicalChannels.getConservationAudit().cumulativeSnowDeposited > 0, 'Live SimulationWorld must deposit seasonal marine snow onto upper surface pores');
 
   const coord = new DeepVentEcosystemCoordinator({ primaryBiome: BiomeType.ALKALINE_SERPENTINITE });
   coord.stepEcosystem(1, snowCoords);
   assert.ok(coord.verifyConservation().isConserved, 'Standalone coordinator must conserve mass and energy');
 
-  console.log('    ✓ Verified All 12 Deep-Vent Biogeochemistry, Micro-Weather, Geology, Optical/Marine-Snow/Phage & Live Biome Systems.');
+  console.log('    ✓ Verified All 12 Deep-Vent Systems, Closed-Loop Metabolic/Sensory/Lysis Feedback & Exact First-Law Conservation.');
 }

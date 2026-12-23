@@ -110,6 +110,33 @@ export class DynamicVentGeology {
     };
   }
 
+  public exportState(): {
+    readonly vent: { readonly q: number; readonly r: number; readonly z: number };
+    readonly ageTicks: number;
+    readonly migrationCount: number;
+    readonly crusts: readonly [string, number][];
+  } {
+    return {
+      vent: { q: this.activeVentCoord.q, r: this.activeVentCoord.r, z: this.activeVentCoord.z },
+      ageTicks: this.ventAgeTicks,
+      migrationCount: this.migrationCount,
+      crusts: Array.from(this.crustMap.entries())
+    };
+  }
+
+  public importState(state: {
+    readonly vent: { readonly q: number; readonly r: number; readonly z: number };
+    readonly ageTicks: number;
+    readonly migrationCount: number;
+    readonly crusts: readonly [string, number][];
+  }): void {
+    this.activeVentCoord = new HexCoord3D(state.vent.q, state.vent.r, state.vent.z);
+    this.ventAgeTicks = state.ageTicks;
+    this.migrationCount = state.migrationCount;
+    this.crustMap.clear();
+    for (const [k, v] of state.crusts) this.crustMap.set(k, v);
+  }
+
   private computeAperture(coord: HexCoord3D): PoreAperture {
     const hash = Math.abs((coord.q * 73856093) ^ (coord.r * 19349663) ^ (coord.z * 83492791)) % 100;
     if (hash < 28) return 'narrow';

@@ -142,6 +142,33 @@ export class RedoxWasteCascade {
     return { remaining: this.geothermalEnergyReservoir, drawn: this.cumulativeTrickleDrawn };
   }
 
+  public exportState(): {
+    readonly pools: readonly [string, IRedoxPoolState][];
+    readonly reservoir: number;
+    readonly drawn: number;
+    readonly mass: number;
+  } {
+    return {
+      pools: Array.from(this.pools.entries()).map(([k, v]) => [k, { ...v }]),
+      reservoir: this.geothermalEnergyReservoir,
+      drawn: this.cumulativeTrickleDrawn,
+      mass: this.totalConservedMass
+    };
+  }
+
+  public importState(state: {
+    readonly pools: readonly [string, IRedoxPoolState][];
+    readonly reservoir: number;
+    readonly drawn: number;
+    readonly mass: number;
+  }): void {
+    this.pools.clear();
+    for (const [k, v] of state.pools) this.pools.set(k, { ...v });
+    this.geothermalEnergyReservoir = state.reservoir;
+    this.cumulativeTrickleDrawn = state.drawn;
+    this.totalConservedMass = state.mass;
+  }
+
   private applyRedoxShift(pool: IRedoxPoolState, tier: 0 | 1 | 2, amt: number): void {
     if (tier === 0) {
       pool.s0 -= amt;

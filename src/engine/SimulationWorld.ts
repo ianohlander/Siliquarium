@@ -52,6 +52,7 @@ import {
   DeepVentEcosystemCoordinator,
   IEnrichedPoreEnvironment
 } from './environment/DeepVentEcosystemCoordinator.js';
+import { EcosystemFeedbackCoupler } from './environment/EcosystemFeedbackCoupler.js';
 import { ISimulationStateSnapshot, IStoredPoreData } from './storage/SimulationSnapshotManager.js';
 
 export interface ISimulationConfig {
@@ -782,7 +783,8 @@ export class SimulationWorld {
 
     // Step deep-sea geological & environmental pressures engine
     this.geologicalEngine.step(this, this.tickCount, this.prng);
-    this.deepVentEcosystem.stepEcosystem(this.tickCount);
+    const snowSurface = this.pores.filter(p => p.coord.z === this.currentMaxZ && !p.isBasalt()).map(p => p.coord);
+    this.deepVentEcosystem.stepEcosystem(this.tickCount, snowSurface);
 
     this.stepMetaboliteDiffusion();
     this.stepCellMetabolism();
@@ -858,7 +860,8 @@ export class SimulationWorld {
       const effMechanoTouch = pore.getNeighbors().some(n => n.isBasalt() || n.getState() === PoreState.OCCUPIED);
       const effElectroRedox = v.electroRedox || pore.getNeighbors().some(n => n.getState() === PoreState.OCCUPIED && (n.getResident()?.getBattery().getEnergy() ?? 0) > 40);
 
-      const res = cell.tick({
+      const env = this.deepVentEcosystem.sampleEnrichedEnvironment(pore.coord, pore.getChelator());
+      const sensoryInputs = EcosystemFeedbackCoupler.enrichSensoryInputs({
         streamA: effStreamA,
         streamB: effStreamB,
         toxinT: effToxin,
@@ -868,7 +871,9 @@ export class SimulationWorld {
         baroAcoustic: effBaroAcoustic,
         mechanoTouch: effMechanoTouch,
         electroRedox: effElectroRedox
-      });
+      }, env);
+
+      const res = cell.tick(sensoryInputs);
       const totalYield = res.energyCharged + res.energyOverflow;
       if (totalYield > 0) {
         this.ledger.recordEnergyInjection(totalYield);
@@ -880,6 +885,16 @@ export class SimulationWorld {
       if (res.energyOverflow > 0) this.ledger.recordHeatDissipation(res.energyOverflow);
       if (res.landauerBurned > 0) this.ledger.recordLandauerBurn(res.landauerBurned);
       if (res.basalLeak > 0) this.ledger.recordHeatDissipation(res.basalLeak);
+
+      EcosystemFeedbackCoupler.applyCellFeedback({
+        pore,
+        cell,
+        env,
+        coordinator: this.deepVentEcosystem,
+        ledger: this.ledger,
+        tick: this.tickCount,
+        totalYield
+      });
 
       // Substrate D Nitrogen Assimilation: Yields extra matter token
       if (res.telemetry.streamDIngested) {
@@ -1205,6 +1220,12 @@ export class SimulationWorld {
   }
 
   private stepLysisAndScavenging(): void {
+    for (const pore of this.pores) {
+      const resident = pore.getResident();
+      if (resident && resident.getBattery().getEnergy() <= 0) {
+        EcosystemFeedbackCoupler.releasePhageOnLysis(pore, resident, this.deepVentEcosystem, this.tickCount);
+      }
+    }
     ScavengingEngine.step({
       pores: this.pores,
       poreMap: this.poreMap,
@@ -2663,6 +2684,7 @@ export class SimulationWorld {
         geological: {
           config: { ...this.geologicalEngine.getConfig() }
         },
+        deepVentEcosystem: this.deepVentEcosystem.exportState(),
         pores: storedPores
       },
       stats: {
@@ -2734,6 +2756,10 @@ export class SimulationWorld {
         geoCfg.masterActivityRate = Math.min(1.0, geoCfg.masterActivityRate * options.volatilityMultiplier);
       }
       this.geologicalEngine.setConfig(geoCfg);
+    }
+
+    if (snapshot.world.deepVentEcosystem) {
+      this.deepVentEcosystem.importState(snapshot.world.deepVentEcosystem);
     }
 
     // 6. Reset internal caches and events

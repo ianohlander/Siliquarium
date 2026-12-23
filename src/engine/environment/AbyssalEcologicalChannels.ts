@@ -177,6 +177,47 @@ export class AbyssalEcologicalChannels {
     };
   }
 
+  public exportState(): {
+    readonly upperOceanMass: number;
+    readonly cumulativeSnow: number;
+    readonly opticalSpent: number;
+    readonly snowDeposits: readonly [string, number][];
+    readonly pulses: readonly { readonly q: number; readonly r: number; readonly z: number; readonly intensity: number; readonly range: number; readonly emittedTick: number; readonly ttl: number }[];
+  } {
+    return {
+      upperOceanMass: this.upperOceanMassReservoir,
+      cumulativeSnow: this.cumulativeSnowDeposited,
+      opticalSpent: this.cumulativeOpticalEnergySpent,
+      snowDeposits: Array.from(this.snowDeposits.entries()),
+      pulses: this.opticalPulses.map(p => ({
+        q: p.origin.q, r: p.origin.r, z: p.origin.z,
+        intensity: p.intensity, range: p.range, emittedTick: p.emittedTick, ttl: p.ttl
+      }))
+    };
+  }
+
+  public importState(state: {
+    readonly upperOceanMass: number;
+    readonly cumulativeSnow: number;
+    readonly opticalSpent: number;
+    readonly snowDeposits: readonly [string, number][];
+    readonly pulses: readonly { readonly q: number; readonly r: number; readonly z: number; readonly intensity: number; readonly range: number; readonly emittedTick: number; readonly ttl: number }[];
+  }): void {
+    this.upperOceanMassReservoir = state.upperOceanMass;
+    this.cumulativeSnowDeposited = state.cumulativeSnow;
+    this.cumulativeOpticalEnergySpent = state.opticalSpent;
+    this.snowDeposits.clear();
+    for (const [k, v] of state.snowDeposits) this.snowDeposits.set(k, v);
+    this.opticalPulses.length = 0;
+    for (const p of state.pulses) {
+      this.opticalPulses.push({
+        origin: new HexCoord3D(p.q, p.r, p.z),
+        intensity: p.intensity, range: p.range, emittedTick: p.emittedTick, ttl: p.ttl
+      });
+    }
+    this.phagePool.clear();
+  }
+
   private computeOpticalFlux(coord: HexCoord3D, tick: number): number {
     let flux = 0;
     for (const p of this.opticalPulses) {

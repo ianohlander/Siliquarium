@@ -17,4 +17,5 @@ export * from './environment/HydrothermalWeatherField.js';
 export * from './environment/DynamicVentGeology.js';
 export * from './environment/AbyssalEcologicalChannels.js';
 export * from './environment/DeepVentEcosystemCoordinator.js';
+export * from './environment/EcosystemFeedbackCoupler.js';
 export * from './speciation/index.js';
