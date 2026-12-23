@@ -8905,6 +8905,112 @@
       padding: 6px 10px !important;
     }
 
+    /* =========================================================================
+       Scientific Visualization Redesign (Pillars 4, 5 & 6 Layout & SVG Charts)
+       ========================================================================= */
+    .lens-pill-label {
+      white-space: nowrap !important;
+      flex-shrink: 0;
+    }
+
+    #safari-floating-badge,
+    .safari-floating-specimen-badge {
+      left: 72px !important;
+    }
+
+    .naturalist-toast {
+      top: 112px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%);
+    }
+
+    .safari-netlist-card .safari-card-header {
+      padding: 6px 10px !important;
+      min-height: 36px;
+    }
+
+    .safari-netlist-canvas-container {
+      flex: 1 1 auto;
+      min-height: 240px;
+    }
+
+    .chronicle-playback-dock {
+      width: min(96vw, 1220px) !important;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .chronicle-controls-row,
+    .chronicle-bottom-row {
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    #hud-tools-more-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* Pillar 6: Phylogeny Interactive SVG Muller Ribbon Plot & LCA Cladogram */
+    .phylo-charts-container {
+      margin-bottom: 10px;
+    }
+
+    .phylo-charts-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+    }
+
+    .phylo-chart-panel {
+      background: rgba(7, 13, 24, 0.92);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .phylo-chart-title {
+      font-size: 0.65rem;
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 5px;
+    }
+
+    .phylo-svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .phylo-muller-ribbon {
+      cursor: pointer;
+      transition: fill-opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .phylo-muller-ribbon:hover {
+      fill-opacity: 0.95;
+      stroke-width: 2;
+    }
+
+    .phylo-clado-branch {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .phylo-clado-branch:hover path {
+      stroke-width: 3;
+      stroke-opacity: 1;
+    }
+
+    .phylo-clade-row.phylo-row-linked-hover {
+      background: rgba(56, 189, 248, 0.18) !important;
+      outline: 1px solid rgba(56, 189, 248, 0.65);
+    }
+
   </style>
 </head>
 <body class="mode-observatory">

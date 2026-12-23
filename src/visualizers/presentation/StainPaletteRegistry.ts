@@ -4,6 +4,11 @@
  */
 
 import { HistologicalStain } from '../../engine/kinematics/ColonyKinematicsRecorder.js';
+import {
+  IBatteryPercentileBounds,
+  evaluateStretchedBatteryColor,
+  formatBatteryLegendTicks,
+} from '../scivis/DynamicStainScaler.js';
 
 export interface IStainCellInput {
   readonly roleColor: string;
@@ -42,34 +47,14 @@ export interface IStainLegendSpec {
   readonly gradientStops?: readonly string[];
 }
 
-const BATTERY_STOPS: readonly { readonly t: number; readonly r: number; readonly g: number; readonly b: number }[] = [
-  { t: 0.0, r: 29, g: 78, b: 216 },   // 0 mV: Deep Cobalt Blue (#1d4ed8)
-  { t: 0.4, r: 13, g: 148, b: 136 },  // 40 mV: Perceptual Teal (#0d9488)
-  { t: 0.75, r: 217, g: 119, b: 6 },  // 75 mV: Warm Amber (#d97706)
-  { t: 1.0, r: 250, g: 204, b: 21 },  // 100+ mV: Radiant Gold (#facc15)
-];
-
-function lerpChannel(a: number, b: number, t: number): number {
-  return Math.round(a + (b - a) * t);
-}
-
 /**
- * Evaluates the perceptual cobalt -> teal -> amber -> gold voltage ramp for Battery PMF.
+ * Evaluates the contrast-stretched crimson -> teal -> gold diverging ramp for Battery PMF.
  */
-export function evaluateBatteryPmfColor(energyMv: number): string {
-  const ratio = Math.max(0, Math.min(1, energyMv / 100));
-  for (let i = 0; i < BATTERY_STOPS.length - 1; i++) {
-    const lo = BATTERY_STOPS[i];
-    const hi = BATTERY_STOPS[i + 1];
-    if (ratio <= hi.t) {
-      const localT = (ratio - lo.t) / Math.max(0.0001, hi.t - lo.t);
-      const r = lerpChannel(lo.r, hi.r, localT);
-      const g = lerpChannel(lo.g, hi.g, localT);
-      const b = lerpChannel(lo.b, hi.b, localT);
-      return `rgb(${r}, ${g}, ${b})`;
-    }
-  }
-  return 'rgb(250, 204, 21)';
+export function evaluateBatteryPmfColor(
+  energyMv: number,
+  bounds?: IBatteryPercentileBounds
+): string {
+  return evaluateStretchedBatteryColor(energyMv, bounds);
 }
 
 function resolveGrnStyle(cell: IStainCellInput): IStainCellStyle {
@@ -83,10 +68,14 @@ function resolveGrnStyle(cell: IStainCellInput): IStainCellStyle {
   return { fillColor: '#475569', strokeColor: '#94a3b8', fillAlpha: 0.62, strokeAlpha: 0.72 };
 }
 
-function resolveBatteryStyle(cell: IStainCellInput): IStainCellStyle {
-  const fill = evaluateBatteryPmfColor(cell.energy);
-  const stroke = cell.energy >= 75 ? '#fef08a' : '#93c5fd';
-  return { fillColor: fill, strokeColor: stroke, fillAlpha: 0.88, strokeAlpha: 0.92 };
+function resolveBatteryStyle(
+  cell: IStainCellInput,
+  bounds?: IBatteryPercentileBounds
+): IStainCellStyle {
+  const fill = evaluateBatteryPmfColor(cell.energy, bounds);
+  const hiThreshold = bounds ? bounds.p50 + (bounds.p95 - bounds.p50) * 0.5 : 75;
+  const stroke = cell.energy >= hiThreshold ? '#fef08a' : '#bae6fd';
+  return { fillColor: fill, strokeColor: stroke, fillAlpha: 0.90, strokeAlpha: 0.94 };
 }
 
 /**
@@ -95,7 +84,8 @@ function resolveBatteryStyle(cell: IStainCellInput): IStainCellStyle {
 export function resolveCellStainStyle(
   cell: IStainCellInput,
   defaultColor: string,
-  stain: HistologicalStain
+  stain: HistologicalStain,
+  batteryBounds?: IBatteryPercentileBounds
 ): IStainCellStyle {
   switch (stain) {
     case 'morphology':
@@ -115,7 +105,7 @@ export function resolveCellStainStyle(
         strokeAlpha: 0.85,
       };
     case 'battery':
-      return resolveBatteryStyle(cell);
+      return resolveBatteryStyle(cell, batteryBounds);
   }
 }
 
@@ -209,11 +199,21 @@ const STAIN_LEGENDS: Readonly<Record<HistologicalStain, IStainLegendSpec>> = {
     title: 'Battery PMF',
     mode: 'gradient',
     chips: [],
-    gradientCss: 'linear-gradient(90deg, #1d4ed8 0%, #0d9488 40%, #d97706 75%, #facc15 100%)',
-    gradientStops: ['0 mV', '50 mV', '100 mV'],
+    gradientCss: 'linear-gradient(90deg, #ef4444 0%, #0ea5e9 50%, #facc15 100%)',
+    gradientStops: ['15 mV', '50 mV', '85 mV'],
   },
 };
 
-export function getStainLegendSpec(stain: HistologicalStain): IStainLegendSpec {
-  return STAIN_LEGENDS[stain];
+export function getStainLegendSpec(
+  stain: HistologicalStain,
+  batteryBounds?: IBatteryPercentileBounds
+): IStainLegendSpec {
+  const base = STAIN_LEGENDS[stain];
+  if (stain === 'battery' && batteryBounds && batteryBounds.sampleCount > 0) {
+    return {
+      ...base,
+      gradientStops: formatBatteryLegendTicks(batteryBounds),
+    };
+  }
+  return base;
 }

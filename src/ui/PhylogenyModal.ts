@@ -8,6 +8,7 @@
 import { ISimulationTelemetry, ICladeSummary } from '../engine/SimulationTelemetry.js';
 import { HexCoord3D } from '../core/spatial/HexCoord3D.js';
 import { buildPhylogenyModalMarkup } from './PhylogenyModalHtmlTemplate.js';
+import { PhylogenyVisualCharts } from './presentation/PhylogenyVisualCharts.js';
 
 export type FocusCoordCallback = (coord: HexCoord3D) => void;
 
@@ -17,6 +18,7 @@ export class PhylogenyModal {
   private isOpen: boolean = false;
   private onFocusCoord?: FocusCoordCallback;
   private currentTelemetry?: ISimulationTelemetry;
+  private readonly visualCharts: PhylogenyVisualCharts = new PhylogenyVisualCharts();
 
   constructor(onFocusCoord?: FocusCoordCallback) {
     this.onFocusCoord = onFocusCoord;
@@ -116,6 +118,7 @@ export class PhylogenyModal {
 
   public updateLive(telemetry: ISimulationTelemetry): void {
     this.currentTelemetry = telemetry;
+    this.visualCharts.recordSnapshot(telemetry);
     if (this.isOpen) {
       this.updateContent(telemetry);
     }
@@ -155,6 +158,12 @@ export class PhylogenyModal {
       velocityEl.textContent = vel.toFixed(2);
     }
 
+    // 1b. Interactive SVG Muller Ribbon Plot & LCA Branching Cladogram
+    const chartsEl = document.getElementById('phylo-visual-charts');
+    if (chartsEl) {
+      this.visualCharts.renderInto(chartsEl, telemetry);
+    }
+
     // 2. Clades List
     const cladesListEl = document.getElementById('phylo-clades-list');
     if (cladesListEl && telemetry.clades) {
@@ -164,7 +173,7 @@ export class PhylogenyModal {
         cladesListEl.innerHTML = telemetry.clades.map((clade: ICladeSummary) => {
           const shortId = clade.cladeId.length > 18 ? `${clade.cladeId.slice(0, 8)}...${clade.cladeId.slice(-6)}` : clade.cladeId;
           return `
-            <div class="phylo-clade-row">
+            <div class="phylo-clade-row" data-clade-id="${clade.cladeId}">
               <div class="clade-cell-id">
                 <span class="clade-color-dot" style="background: ${clade.color}; box-shadow: 0 0 6px ${clade.color};"></span>
                 <span class="clade-id-text" title="${clade.cladeId}">${shortId}</span>
@@ -197,6 +206,9 @@ export class PhylogenyModal {
             }
           });
         });
+        if (chartsEl) {
+          this.visualCharts.bindRowLinking(chartsEl, cladesListEl);
+        }
       }
     }
 

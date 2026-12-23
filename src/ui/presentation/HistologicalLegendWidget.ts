@@ -6,11 +6,13 @@
 
 import { HistologicalStain } from '../../engine/kinematics/ColonyKinematicsRecorder.js';
 import { getStainLegendSpec, IStainLegendSpec } from '../../visualizers/presentation/StainPaletteRegistry.js';
+import { IBatteryPercentileBounds } from '../../visualizers/scivis/DynamicStainScaler.js';
 
 export class HistologicalLegendWidget {
   private readonly el: HTMLElement;
   private activeStain: HistologicalStain = 'morphology';
   private visible: boolean = false;
+  private batteryBounds?: IBatteryPercentileBounds;
 
   constructor(parent: HTMLElement = document.body) {
     const existing = document.getElementById('histological-legend-widget');
@@ -32,6 +34,17 @@ export class HistologicalLegendWidget {
     this.render();
   }
 
+  public setBatteryBounds(bounds: IBatteryPercentileBounds): void {
+    const prev = this.batteryBounds;
+    if (prev && prev.p5 === bounds.p5 && prev.p50 === bounds.p50 && prev.p95 === bounds.p95) {
+      return;
+    }
+    this.batteryBounds = bounds;
+    if (this.activeStain === 'battery') {
+      this.render();
+    }
+  }
+
   public setVisible(isVisible: boolean): void {
     this.visible = isVisible;
     this.el.classList.toggle('hidden', !isVisible);
@@ -46,7 +59,7 @@ export class HistologicalLegendWidget {
   }
 
   private render(): void {
-    const spec = getStainLegendSpec(this.activeStain);
+    const spec = getStainLegendSpec(this.activeStain, this.batteryBounds);
     const bodyHtml = spec.mode === 'gradient'
       ? this.buildGradientHtml(spec)
       : this.buildChipsHtml(spec);

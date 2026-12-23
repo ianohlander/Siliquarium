@@ -59,6 +59,7 @@ export function buildPhylogenyModalMarkup(): string {
 
       <!-- Tab Content: Active Clades -->
       <div id="phylo-pane-clades" class="phylo-tab-pane">
+        <div id="phylo-visual-charts" class="phylo-charts-container"></div>
         <div class="phylo-clade-table-header">
           <span>CLADE ID &amp; FOUNDER</span>
           <span>SPECIES TAXON (HOMAGE)</span>

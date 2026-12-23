@@ -12,6 +12,7 @@ import { PoreWorkshop } from '../core/domain/PoreWorkshop.js';
 import { MotifScanner } from '../core/paleontology/MotifScanner.js';
 import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
 import { HistologicalLegendWidget } from './presentation/HistologicalLegendWidget.js';
+import { IBatteryPercentileBounds } from '../visualizers/scivis/DynamicStainScaler.js';
 import {
   binTimelinePips,
   renderBinnedPipsHtml,
@@ -1058,10 +1059,15 @@ export class ChroniclePlaybackBar {
   }
 
   public setStain(stain: HistologicalStain): void {
+    this.legendWidget.setStain(stain);
     if (!this.drawerEl) return;
     const stainBtns = this.drawerEl.querySelectorAll('.chronicle-stain-btn');
     stainBtns.forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-stain') === stain);
     });
+  }
+
+  public setBatteryBounds(bounds: IBatteryPercentileBounds): void {
+    this.legendWidget.setBatteryBounds(bounds);
   }
 }

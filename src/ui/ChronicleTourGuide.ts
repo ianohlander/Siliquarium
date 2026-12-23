@@ -47,6 +47,10 @@ import { PoreWorkshop } from '../core/domain/PoreWorkshop.js';
 import { MotifScanner } from '../core/paleontology/MotifScanner.js';
 import { MotifType } from '../core/paleontology/NetworkMotif.js';
 import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
+import {
+  ITourSpotlightSpec,
+  computeTourCameraFraming
+} from '../visualizers/scivis/TourEventSpotlightRenderer.js';
 
 export type TourStopCategory =
   | 'MULTICELLULAR_MOTILITY'
@@ -143,6 +147,7 @@ export interface IChronicleTourCallbacks {
   readonly onToast?: (message: string) => void;
   readonly onLensChange?: (lens: LensViewMode) => void;
   readonly onStainChange?: (stain: HistologicalStain) => void;
+  readonly onTourSpotlightChange?: (spotlight: ITourSpotlightSpec | null) => void;
 }
 
 export class ChronicleTourGuide {
@@ -241,6 +246,7 @@ export class ChronicleTourGuide {
     this.isExploring = false;
     this.isDirectorsCut = false;
     this.containerEl?.classList.add('hidden');
+    this.callbacks.onTourSpotlightChange?.(null);
     this.recorder.pause();
   }
 
@@ -324,12 +330,19 @@ export class ChronicleTourGuide {
     const lensToApply = initialAspect ? initialAspect.lens : (stop.recommendedLens ?? 'plasmodium');
     const stainToApply = initialAspect ? initialAspect.stain : stop.recommendedStain;
 
-    // 1. Smoothly glide camera to the phenomenon
+    // 1. Smoothly glide camera to the focal event cluster (offset right of left Tour card)
     const worldPos = SeafloorRenderer3D.axialToWorld(stop.targetCoord);
-    this.camera.smoothFlyTo(worldPos, {
-      distance: stop.cameraDistance,
-      elevation: stop.cameraElevation ?? 0.75,
+    const azimuth = stop.cameraAzimuth ?? this.camera.azimuth;
+    const framed = computeTourCameraFraming(worldPos, stop.cameraDistance, azimuth);
+    this.camera.smoothFlyTo(framed.target, {
+      distance: framed.distance,
+      elevation: stop.cameraElevation ?? 0.72,
       azimuth: stop.cameraAzimuth
+    });
+    this.callbacks.onTourSpotlightChange?.({
+      category: stop.category,
+      worldPos,
+      label: stop.title
     });
 
     // 2. Set Time Scrubber & A-B Looping

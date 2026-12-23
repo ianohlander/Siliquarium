@@ -23,6 +23,27 @@ import {
   computeSporeRenderSpec,
   computeSpotlightAlphaMultiplier
 } from './presentation/VisualClarityConfig.js';
+import {
+  IDarkFieldStageContext,
+  resolveSubstrateVisualStyle,
+  resolveWaterCapVisualStyle
+} from './scivis/DarkFieldStagePolicy.js';
+import {
+  getBioLensBehavior,
+  drawPlasmodiumBridge,
+  drawPotentialContourField,
+  drawVascularPinNode
+} from './scivis/BioLensStylePolicy.js';
+import {
+  IBatteryPercentileBounds,
+  computeFluxThreshold,
+  resolveVascularEdgeStyle
+} from './scivis/DynamicStainScaler.js';
+import {
+  SAFARI_GHOST_STYLE,
+  resolveOkabeItoRoleMeta
+} from './scivis/SafariFocusPolicy.js';
+import { ITourSpotlightSpec } from './scivis/TourEventSpotlightRenderer.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -72,6 +93,19 @@ export class SeafloorRenderer3D {
   public readonly kinematicsOverlay: KinematicsOverlay = new KinematicsOverlay();
   public lastBillboardRect: { x: number; y: number; w: number; h: number; topology: string | null } | null = null;
   public onMorphologyClick?: (topology: string) => void;
+  public tourSpotlight: ITourSpotlightSpec | null = null;
+  public onBatteryBoundsUpdate?: (bounds: IBatteryPercentileBounds) => void;
+
+  private getDarkFieldContext(): IDarkFieldStageContext {
+    return {
+      isChronicleMode: this.isChronicleMode,
+      activeStain: this.kinematicsRecorder?.currentStain ?? 'morphology',
+      isSafariMode: this.isChromaIsolated(),
+      hasRoleFilter: this.highlightedRoleName !== null,
+      isTourActive: this.tourSpotlight !== null,
+      activeLensMode: this.activeLensMode,
+    };
+  }
 
   public setLensMode(mode: LensViewMode): void {
     this.activeLensMode = mode;
@@ -91,17 +125,7 @@ export class SeafloorRenderer3D {
   }
 
   public getRoleMeta(roleName: string): { color: string; glyph: string; fill: string } {
-    if (roleName.includes('Trophocyte')) {
-      return { color: '#f59e0b', glyph: '🌾', fill: 'rgba(245, 158, 11, 0.28)' };
-    } else if (roleName.includes('Somatic Shield')) {
-      return { color: '#38bdf8', glyph: '🛡️', fill: 'rgba(56, 189, 248, 0.28)' };
-    } else if (roleName.includes('Pacemaker')) {
-      return { color: '#ec4899', glyph: '⚡', fill: 'rgba(236, 72, 153, 0.28)' };
-    } else if (roleName.includes('Basalt Anchor')) {
-      return { color: '#10b981', glyph: '⚓', fill: 'rgba(16, 185, 129, 0.28)' };
-    } else {
-      return { color: '#06b6d4', glyph: '💎', fill: 'rgba(6, 182, 212, 0.28)' };
-    }
+    return resolveOkabeItoRoleMeta(roleName);
   }
 
   public getEffectiveTargetCoord(): HexCoord3D | null {
@@ -378,7 +402,9 @@ export class SeafloorRenderer3D {
             pinnedCladeId: this.kinematicsRecorder.pinnedLineageId,
             pinnedBodyId: this.kinematicsRecorder.pinnedBodyId,
             isLineageIsolation: this.kinematicsRecorder.isLineageIsolation,
-            lensMode: this.activeLensMode
+            lensMode: this.activeLensMode,
+            tourSpotlight: this.tourSpotlight,
+            onBatteryBoundsUpdate: this.onBatteryBoundsUpdate
           }
         );
       }
@@ -1081,6 +1107,13 @@ export class SeafloorRenderer3D {
       }
     }
 
+    const dfCtx = this.getDarkFieldContext();
+    const lensBehavior = getBioLensBehavior(this.activeLensMode);
+    if (isAqueous) {
+      const waterCap = resolveWaterCapVisualStyle(hex.pore, dfCtx);
+      if (!waterCap.visible) return;
+    }
+
     const col = this.colonyByCoordKey.get(hex.pore.coord.toKey());
     const role = col?.differentiatedRoles?.find(r => r.coord.equals(hex.pore.coord));
     const isRoleMatch = this.highlightedRoleName && role && (role.roleName === this.highlightedRoleName);
@@ -1090,32 +1123,46 @@ export class SeafloorRenderer3D {
     for (let i = 1; i < 6; i++) this.ctx.lineTo(hex.topScreenVertices[i].x, hex.topScreenVertices[i].y);
     this.ctx.closePath();
 
+    const isVent = this.isVentNozzle(hex.pore.coord);
+    const subStyle = isAqueous
+      ? resolveWaterCapVisualStyle(hex.pore, dfCtx)
+      : resolveSubstrateVisualStyle(hex.pore, isVent, dfCtx);
+
     if (this.highlightedRoleName) {
       if (isRoleMatch) {
         const meta = this.getRoleMeta(role!.roleName);
         this.ctx.fillStyle = meta.fill;
         this.ctx.strokeStyle = meta.color;
-        this.ctx.lineWidth = 2.8;
+        this.ctx.lineWidth = 2.6;
       } else if (this.muteNonSpecificRoles) {
-        // Mute non-specific cells in the colony with translucent fill so they don't occlude background/subterranean cells
-        this.ctx.fillStyle = 'rgba(8, 13, 24, 0.20)';
-        this.ctx.strokeStyle = 'rgba(51, 65, 85, 0.18)';
-        this.ctx.lineWidth = 0.6;
+        this.ctx.fillStyle = SAFARI_GHOST_STYLE.hexFill;
+        this.ctx.strokeStyle = SAFARI_GHOST_STYLE.hexStroke;
+        this.ctx.lineWidth = 0.5;
       } else {
-        this.ctx.fillStyle = this.getPoreColor(hex.pore);
-        this.ctx.strokeStyle = isSelected ? '#38bdf8' : (isHovered ? '#fbbf24' : (hex.pore.isBasalt ? (hex.pore.coord.z > 0 ? '#64748b' : (hex.pore.coord.z < 0 ? '#334155' : '#1e293b')) : (isAqueous ? 'rgba(56, 189, 248, 0.05)' : (hex.pore.coord.z < 0 ? '#38bdf833' : '#1e293b'))));
-        this.ctx.lineWidth = isSelected ? 3.0 : (isHovered ? 2.0 : (hex.pore.isBasalt && hex.pore.coord.z > 0 ? 1.5 : 1.0));
+        this.ctx.fillStyle = subStyle.fillStyle;
+        this.ctx.strokeStyle = isSelected ? '#38bdf8' : (isHovered ? '#fbbf24' : subStyle.strokeStyle);
+        this.ctx.lineWidth = isSelected ? 2.6 : (isHovered ? 1.8 : 1.0);
       }
+    } else if (isIsolated && role) {
+      const meta = this.getRoleMeta(role.roleName);
+      this.ctx.fillStyle = '#0d1624';
+      this.ctx.strokeStyle = isSelected ? '#ffffff' : meta.color;
+      this.ctx.lineWidth = isSelected ? 2.4 : 1.2;
     } else {
-      this.ctx.fillStyle = this.getPoreColor(hex.pore);
-      this.ctx.strokeStyle = isSelected ? '#38bdf8' : (isHovered ? '#fbbf24' : (hex.pore.isBasalt ? (hex.pore.coord.z > 0 ? '#64748b' : (hex.pore.coord.z < 0 ? '#334155' : '#1e293b')) : (isAqueous ? 'rgba(56, 189, 248, 0.05)' : (hex.pore.coord.z < 0 ? '#38bdf833' : '#1e293b'))));
-      this.ctx.lineWidth = isSelected ? 3.0 : (isHovered ? 2.0 : (hex.pore.isBasalt && hex.pore.coord.z > 0 ? 1.5 : 1.0));
+      this.ctx.fillStyle = subStyle.fillStyle;
+      this.ctx.strokeStyle = isSelected ? '#38bdf8' : (isHovered ? '#fbbf24' : subStyle.strokeStyle);
+      this.ctx.lineWidth = isSelected ? 2.6 : (isHovered ? 1.8 : ('lineWidth' in subStyle ? subStyle.lineWidth : 1.0));
     }
-    this.ctx.fill();
 
-    // Border stroke: Suppressed on fading cells so wireframe ghost borders never linger
-    if (alpha >= 0.20 || isSelected) {
-      const baseWidth = isSelected ? 3.0 : (isHovered ? 2.0 : (hex.pore.isBasalt && hex.pore.coord.z > 0 ? 1.5 : 1.0));
+    const suppressFill = ('suppressFill' in subStyle && subStyle.suppressFill) || lensBehavior.hideHexFill;
+    if (!suppressFill) {
+      this.ctx.fill();
+    }
+
+    // Border stroke: Suppressed on fading cells or organic plasmodium occupied hexes
+    const suppressOutline = lensBehavior.suppressHexOutline && hex.pore.state === PoreState.OCCUPIED && !isSelected && !isHovered;
+    if (!suppressOutline && (alpha >= 0.20 || isSelected)) {
+      const baseWidth = isSelected ? 2.6 : (isHovered ? 1.8 : 1.0);
       this.ctx.lineWidth = Math.max(0.2, baseWidth * Math.min(1.0, alpha * 2.0));
       this.ctx.stroke();
     }
@@ -1301,20 +1348,30 @@ export class SeafloorRenderer3D {
 
     // 0. Unified Multi-Pore Colony Gestalt: Luminous Connective Envelope & Member Reticles
     if (colonyHexes.length > 1) {
-      // A. Thick luminous cytoplasmic bridge conduits linking adjacent member pores
+      // A. Cytoplasmic bridge conduits linking adjacent member pores (ghost-muted during role isolation)
+      const isGhostMuted = Boolean(this.highlightedRoleName);
+      const isDenseColony = colonyHexes.length > 24;
       for (let a = 0; a < colonyHexes.length; a++) {
         for (let b = a + 1; b < colonyHexes.length; b++) {
           const pA = colonyHexes[a], pB = colonyHexes[b];
           if (pA.pore.coord.distanceTo(pB.pore.coord) === 1) {
-            const corridorGrad = this.ctx.createLinearGradient(
-              pA.centerScreen.x, pA.centerScreen.y,
-              pB.centerScreen.x, pB.centerScreen.y
-            );
-            corridorGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
-            corridorGrad.addColorStop(0.5, 'rgba(168, 85, 247, 0.70)');
-            corridorGrad.addColorStop(1, 'rgba(56, 189, 248, 0.45)');
-            this.ctx.strokeStyle = corridorGrad;
-            this.ctx.lineWidth = Math.max(3.5, projRadius * 0.40);
+            if (isGhostMuted) {
+              this.ctx.strokeStyle = SAFARI_GHOST_STYLE.conduitStroke;
+              this.ctx.lineWidth = SAFARI_GHOST_STYLE.conduitLineWidth;
+            } else if (isDenseColony) {
+              this.ctx.strokeStyle = 'rgba(168, 85, 247, 0.16)';
+              this.ctx.lineWidth = 1.1;
+            } else {
+              const corridorGrad = this.ctx.createLinearGradient(
+                pA.centerScreen.x, pA.centerScreen.y,
+                pB.centerScreen.x, pB.centerScreen.y
+              );
+              corridorGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+              corridorGrad.addColorStop(0.5, 'rgba(168, 85, 247, 0.55)');
+              corridorGrad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
+              this.ctx.strokeStyle = corridorGrad;
+              this.ctx.lineWidth = Math.max(2.0, projRadius * 0.25);
+            }
             this.ctx.beginPath();
             this.ctx.moveTo(pA.centerScreen.x, pA.centerScreen.y);
             this.ctx.lineTo(pB.centerScreen.x, pB.centerScreen.y);
@@ -1882,10 +1939,17 @@ export class SeafloorRenderer3D {
     }
 
     // Continuous syncytial bridges and envelopes for established macro-silicoids
-    if (this.filterSyncytium !== 'off' && telemetry.syncytialColonies && telemetry.syncytialColonies.length > 0) {
+    const lensBehavior = getBioLensBehavior(this.activeLensMode);
+    if (this.filterSyncytium !== 'off' && (lensBehavior.showInterCellBeams || lensBehavior.showSyncytialMembrane) && telemetry.syncytialColonies && telemetry.syncytialColonies.length > 0) {
       for (const col of telemetry.syncytialColonies) {
         if (col.memberCoords.length < 2) continue;
         const memberKeySet = new Set(col.memberCoords.map(c => c.toKey()));
+        const colEdgeFluxes: number[] = [];
+        for (const c of col.memberCoords) {
+          const a = hexMap.get(c.toKey());
+          if (a) colEdgeFluxes.push(a.pore.energy * 2);
+        }
+        const highwayThreshold = computeFluxThreshold(colEdgeFluxes, lensBehavior.fluxHighwayQuantile);
 
         for (const c of col.memberCoords) {
           const aKey = c.toKey();
@@ -1904,81 +1968,66 @@ export class SeafloorRenderer3D {
               const isDirectlyConnected = this.selectedCoord !== null &&
                 (a.pore.coord.equals(this.selectedCoord) || b.pore.coord.equals(this.selectedCoord));
 
-              if (this.filterSyncytium === 'selected' && !isDirectlyConnected) {
-                continue; // completely hide unselected conduits in 'selected' clarity mode
-              }
-
-              if (this.selectedCoord !== null && !isDirectlyConnected) {
-                // Background syncytial network: render thin, subtle, non-intrusive filament
-                this.ctx.strokeStyle = 'rgba(139, 92, 246, 0.16)';
-                this.ctx.lineWidth = 1.2;
-                this.ctx.beginPath();
-                this.ctx.moveTo(ax, ay);
-                this.ctx.lineTo(bx, by);
-                this.ctx.stroke();
-                continue; // Skip animated glowing beads on background edges to eliminate visual clutter
-              }
-
-              if (this.activeLensMode === 'vascular') {
-                // Curved quadratic Bézier conduits connecting adjacent pores
-                const midX = (ax + bx) / 2 + Math.sin(this.plumeTime * 2.0 + c.q * 1.5) * 3.5;
-                const midY = (ay + by) / 2 + Math.cos(this.plumeTime * 2.0 + c.r * 1.5) * 3.5;
-                const energySum = a.pore.energy + b.pore.energy;
-                const tubeWidth = Math.max(3.5, Math.min(13, energySum * 0.08));
-
-                const drawCurvedPath = () => {
+              if (this.highlightedRoleName && this.muteNonSpecificRoles) {
+                const rA = col.differentiatedRoles?.find(r => r.coord.equals(a.pore.coord));
+                const rB = col.differentiatedRoles?.find(r => r.coord.equals(b.pore.coord));
+                if (rA?.roleName !== this.highlightedRoleName && rB?.roleName !== this.highlightedRoleName) {
+                  this.ctx.strokeStyle = SAFARI_GHOST_STYLE.conduitStroke;
+                  this.ctx.lineWidth = SAFARI_GHOST_STYLE.conduitLineWidth;
                   this.ctx.beginPath();
                   this.ctx.moveTo(ax, ay);
-                  if (typeof this.ctx.quadraticCurveTo === 'function') {
-                    this.ctx.quadraticCurveTo(midX, midY, bx, by);
-                  } else {
-                    this.ctx.lineTo(bx, by);
-                  }
-                };
+                  this.ctx.lineTo(bx, by);
+                  this.ctx.stroke();
+                  continue;
+                }
+              }
 
-                // Outer translucent hydraulic jacket
-                drawCurvedPath();
-                this.ctx.strokeStyle = '#c084fc';
-                this.ctx.lineWidth = tubeWidth;
-                this.ctx.lineCap = 'round';
-                this.ctx.globalAlpha = isDirectlyConnected ? 0.85 : 0.55;
-                this.ctx.stroke();
-
-                // Inner luminous core line
-                drawCurvedPath();
-                this.ctx.strokeStyle = '#ffffff';
-                this.ctx.lineWidth = Math.max(1.2, tubeWidth * 0.32);
-                this.ctx.globalAlpha = 0.90;
-                this.ctx.stroke();
-
-                // Directional animated shuttle streaming chevrons
-                drawCurvedPath();
-                this.ctx.strokeStyle = '#fef08a';
-                this.ctx.lineWidth = 1.8;
-                this.ctx.setLineDash([4, 6]);
-                this.ctx.lineDashOffset = -this.plumeTime * 14;
-                this.ctx.globalAlpha = 0.85;
-                this.ctx.stroke();
-                this.ctx.setLineDash([]);
+              if (this.activeLensMode === 'plasmodium') {
+                drawPlasmodiumBridge(this.ctx, { x: ax, y: ay, r: 10 }, { x: bx, y: by, r: 10 }, 'rgba(16, 185, 129, 0.55)');
                 continue;
               }
 
-              // Lens-aware width and style:
-              let outerWidth = isDirectlyConnected ? 5.5 : (this.calmMotionEnabled ? 2.0 : 2.8);
-              let outerAlpha = isDirectlyConnected ? 0.90 : 0.35;
-              let innerWidth = isDirectlyConnected ? 2.5 : 1.2;
-
-              if (this.activeLensMode === 'plasmodium' || this.activeLensMode === 'hybrid') {
-                // Organic slime mold fleshy syncytial bridge
-                outerWidth = Math.max(7.0, Math.min(22.0, isDirectlyConnected ? 12.0 : 8.5));
-                outerAlpha = isDirectlyConnected ? 0.75 : 0.42;
-                innerWidth = Math.max(2.0, outerWidth * 0.35);
+              if (this.filterSyncytium === 'selected' && !isDirectlyConnected && this.activeLensMode !== 'vascular') {
+                continue;
               }
 
-              // Outer glowing envelope conduit
-              this.ctx.strokeStyle = (this.activeLensMode === 'plasmodium' || this.activeLensMode === 'hybrid')
-                ? `rgba(16, 185, 129, ${outerAlpha})`
-                : `rgba(139, 92, 246, ${outerAlpha})`;
+              if (this.activeLensMode === 'vascular' || this.activeLensMode === 'hybrid') {
+                const energySum = a.pore.energy + b.pore.energy;
+                const edgeStyle = resolveVascularEdgeStyle(energySum, highwayThreshold, 'morphology');
+                const midX = (ax + bx) / 2 + Math.sin(this.plumeTime * 1.8 + c.q * 1.3) * 2.5;
+                const midY = (ay + by) / 2 + Math.cos(this.plumeTime * 1.8 + c.r * 1.3) * 2.5;
+                this.ctx.save();
+                this.ctx.beginPath();
+                this.ctx.moveTo(ax, ay);
+                if (typeof this.ctx.quadraticCurveTo === 'function') {
+                  this.ctx.quadraticCurveTo(midX, midY, bx, by);
+                } else {
+                  this.ctx.lineTo(bx, by);
+                }
+                this.ctx.strokeStyle = edgeStyle.strokeStyle;
+                this.ctx.lineWidth = isDirectlyConnected ? Math.max(2.4, edgeStyle.lineWidth) : edgeStyle.lineWidth;
+                this.ctx.lineCap = 'round';
+                this.ctx.globalAlpha = isDirectlyConnected ? 0.90 : edgeStyle.alpha;
+                this.ctx.stroke();
+                if (edgeStyle.isHighway) {
+                  this.ctx.strokeStyle = edgeStyle.chevronColor;
+                  this.ctx.lineWidth = 1.2;
+                  this.ctx.setLineDash([4, 6]);
+                  this.ctx.lineDashOffset = -this.plumeTime * 12;
+                  this.ctx.globalAlpha = 0.85;
+                  this.ctx.stroke();
+                  this.ctx.setLineDash([]);
+                }
+                this.ctx.restore();
+                continue;
+              }
+
+              // Fallback conduit stroke
+              const outerWidth = isDirectlyConnected ? 4.5 : (this.calmMotionEnabled ? 1.8 : 2.4);
+              const outerAlpha = isDirectlyConnected ? 0.85 : 0.30;
+              const innerWidth = isDirectlyConnected ? 2.0 : 1.0;
+
+              this.ctx.strokeStyle = `rgba(139, 92, 246, ${outerAlpha})`;
               this.ctx.lineWidth = outerWidth;
               this.ctx.lineCap = 'round';
               this.ctx.lineJoin = 'round';
@@ -1987,8 +2036,7 @@ export class SeafloorRenderer3D {
               this.ctx.lineTo(bx, by);
               this.ctx.stroke();
 
-              // Inner luminous core
-              this.ctx.strokeStyle = isDirectlyConnected ? '#ffffff' : ((this.activeLensMode === 'plasmodium') ? '#6ee7b7' : '#d8b4fe');
+              this.ctx.strokeStyle = isDirectlyConnected ? '#ffffff' : '#d8b4fe';
               this.ctx.lineWidth = innerWidth;
               this.ctx.lineCap = 'round';
               this.ctx.beginPath();
@@ -2148,31 +2196,15 @@ export class SeafloorRenderer3D {
 
     const breath = 1.0 + breathAmp * Math.sin(this.plumeTime * breathRate + phase);
 
-    // Potential Lens Continuous Scalar Heatmap Pass
+    // Potential Lens Continuous Scalar Heatmap Pass (Cividis/Inferno contours + sampling rings)
     if (this.activeLensMode === 'potential') {
-      const fieldR = Math.min(85, bodyR * breath * 2.3);
-      const grad = this.ctx.createRadialGradient(cx, cy, bodyR * 0.2, cx, cy, fieldR);
-      const ratio = Math.min(1.0, hex.pore.energy / 100);
-      const hasActiveOperon = hex.pore.operonStates?.some(Boolean) || hex.pore.primaryActive;
-      if (hasActiveOperon || ratio > 0.7) {
-        grad.addColorStop(0, 'rgba(244, 63, 94, 0.70)');
-        grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.35)');
-        grad.addColorStop(1, 'transparent');
-      } else if (ratio > 0.35) {
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.60)');
-        grad.addColorStop(0.55, 'rgba(16, 185, 129, 0.30)');
-        grad.addColorStop(1, 'transparent');
-      } else {
-        grad.addColorStop(0, 'rgba(139, 92, 246, 0.50)');
-        grad.addColorStop(0.55, 'rgba(30, 27, 75, 0.20)');
-        grad.addColorStop(1, 'transparent');
-      }
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, fieldR, 0, Math.PI * 2);
-      this.ctx.fillStyle = grad;
-      this.ctx.globalAlpha = origAlpha * 0.75;
-      this.ctx.fill();
+      drawPotentialContourField(
+        this.ctx,
+        { x: cx, y: cy, radius: bodyR * breath, energy: hex.pore.energy, color: '#38bdf8' },
+        origAlpha
+      );
       this.ctx.globalAlpha = origAlpha;
+      return;
     }
 
     // Differentiated Anatomical Role Isolation Mode
@@ -2182,21 +2214,15 @@ export class SeafloorRenderer3D {
 
       if (!isRoleMatch) {
         if (this.muteNonSpecificRoles) {
-          // Heavily muted non-specific cell: translucent dark slate disc with faint boundary
-          this.ctx.globalAlpha = origAlpha * 0.16;
+          // True Safari Ghost-Muting: 8% neutral cool-grey (#475569), never neon wireframes
+          this.ctx.globalAlpha = origAlpha * SAFARI_GHOST_STYLE.opacity;
           this.ctx.beginPath();
           this.ctx.arc(cx, cy, bodyR, 0, Math.PI * 2);
-          this.ctx.fillStyle = '#0f172a';
+          this.ctx.fillStyle = SAFARI_GHOST_STYLE.cellFill;
           this.ctx.fill();
-          this.ctx.strokeStyle = 'rgba(71, 85, 105, 0.30)';
-          this.ctx.lineWidth = 0.8;
+          this.ctx.strokeStyle = SAFARI_GHOST_STYLE.cellStroke;
+          this.ctx.lineWidth = 0.7;
           this.ctx.stroke();
-
-          this.ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
-          this.ctx.beginPath();
-          this.ctx.arc(cx, cy, Math.max(1.5, bodyR * 0.16), 0, Math.PI * 2);
-          this.ctx.fill();
-
           this.ctx.globalAlpha = origAlpha;
           return;
         }
@@ -2331,46 +2357,10 @@ export class SeafloorRenderer3D {
       this.ctx.globalAlpha = origAlpha;
 
     } else if (this.activeLensMode === 'vascular') {
-      // 🧬 VASCULAR RIBBON LENS: Central Hydraulic Pumping Node
-      const nodeR = Math.max(3.5, bodyR * 0.58);
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, nodeR, 0, Math.PI * 2);
-      this.ctx.fillStyle = '#1e1b4b'; // Deep indigo vascular chamber
-      this.ctx.fill();
-
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, nodeR * (1.0 + 0.10 * Math.sin(this.plumeTime * 4.0 + phase)), 0, Math.PI * 2);
-      this.ctx.strokeStyle = '#c084fc'; // Royal violet
-      this.ctx.lineWidth = isSelected ? 2.8 : 1.8;
-      this.ctx.stroke();
-
-    } else if (this.activeLensMode === 'potential') {
-      // 🌌 METABOLIC POTENTIAL LENS: Diffuse Energetic Cloud Node
-      const potR = bodyR * breath;
-      const potGrad = this.ctx.createRadialGradient(cx, cy, potR * 0.1, cx, cy, potR);
-      const ratio = Math.min(1.0, hex.pore.energy / 100);
-      if (ratio > 0.6) {
-        potGrad.addColorStop(0, '#f43f5e');
-        potGrad.addColorStop(0.8, '#f59e0b');
-        potGrad.addColorStop(1, 'rgba(245, 158, 11, 0.2)');
-      } else if (ratio > 0.3) {
-        potGrad.addColorStop(0, '#38bdf8');
-        potGrad.addColorStop(0.8, '#10b981');
-        potGrad.addColorStop(1, 'rgba(16, 185, 129, 0.2)');
-      } else {
-        potGrad.addColorStop(0, '#8b5cf6');
-        potGrad.addColorStop(0.8, '#312e81');
-        potGrad.addColorStop(1, 'rgba(49, 46, 129, 0.2)');
-      }
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, potR, 0, Math.PI * 2);
-      this.ctx.fillStyle = potGrad;
-      this.ctx.globalAlpha = origAlpha * 0.90;
-      this.ctx.fill();
-      this.ctx.strokeStyle = isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.4)';
-      this.ctx.lineWidth = 1.0;
-      this.ctx.stroke();
+      // 🧬 VASCULAR RIBBON LENS: Minimal muted neutral grey pin-node (r = 3px)
+      drawVascularPinNode(this.ctx, cx, cy, isSelected);
       this.ctx.globalAlpha = origAlpha;
+      return;
 
     } else {
       // ⬡ LATTICE LENS: Crisp Discrete Hexagonal/Circular Pore Channel Node
@@ -2590,31 +2580,10 @@ export class SeafloorRenderer3D {
     }
   }
 
-  private getPoreColor(pore: IPoreTelemetry): string {
-    if (this.currentVent) {
-      const isPrimary = pore.coord.equals(this.currentVent.nozzleCoord);
-      const isOffshoot = this.currentVent.offshootCoords?.some(c => pore.coord.equals(c));
-      if (isPrimary || isOffshoot) {
-        return '#f97316'; // Active hydrothermal vent orifice
-      }
-    }
-    if (pore.isBasalt) {
-      if (pore.coord.z > 0) return '#1e293b'; // Distinct volcanic charcoal for vertical substrate
-      if (pore.coord.z < 0) return '#060a14'; // Dense subterranean bedrock
-      return '#0c1424';
-    }
-    if (pore.isAqueous) {
-      if (pore.hasSpore) return 'rgba(234, 179, 8, 0.7)';
-      if (pore.state === PoreState.OCCUPIED) return 'rgba(16, 185, 129, 0.65)';
-      return 'rgba(6, 182, 212, 0.015)';
-    }
-    if (pore.state === PoreState.OCCUPIED) {
-      const charge = Math.min(1.0, pore.energy / 100);
-      return charge > 0.6 ? '#10b981' : (charge > 0.3 ? '#06b6d4' : '#eab308');
-    }
-    if (pore.state === PoreState.CARCASS) return '#64748b';
-    if (pore.coord.z < 0) return '#091020'; // Habitable subterranean trench cavity
-    return '#172033';
+  private isVentNozzle(coord: HexCoord3D): boolean {
+    if (!this.currentVent) return false;
+    if (coord.equals(this.currentVent.nozzleCoord)) return true;
+    return this.currentVent.offshootCoords?.some(c => coord.equals(c)) ?? false;
   }
 
   private drawThermalPlume(nozzleCoord: HexCoord3D, flux: number, w: number, h: number): void {

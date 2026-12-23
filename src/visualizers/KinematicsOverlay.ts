@@ -17,10 +17,25 @@ import {
 } from '../engine/kinematics/ColonyKinematicsRecorder.js';
 import {
   resolveCellStainStyle,
-  resolveHullStainStyle,
-  resolveConduitStainColor
+  resolveHullStainStyle
 } from './presentation/StainPaletteRegistry.js';
 import { computeRoleGlyphMetrics } from './presentation/VisualClarityConfig.js';
+import {
+  IBatteryPercentileBounds,
+  computeBatteryPercentiles,
+  computeFluxThreshold,
+  resolveVascularEdgeStyle
+} from './scivis/DynamicStainScaler.js';
+import {
+  drawPotentialContourField,
+  drawVascularPinNode
+} from './scivis/BioLensStylePolicy.js';
+import {
+  ITourSpotlightSpec,
+  IScreenLabelCandidate,
+  drawTourEventSpotlight,
+  selectNonOverlappingLabels
+} from './scivis/TourEventSpotlightRenderer.js';
 
 export interface IKinematicRenderContext {
   ctx: CanvasRenderingContext2D;
@@ -42,10 +57,13 @@ export interface IKinematicOverlayOptions {
   pinnedBodyId?: string | null;
   isLineageIsolation?: boolean;
   lensMode?: LensViewMode;
+  tourSpotlight?: ITourSpotlightSpec | null;
+  onBatteryBoundsUpdate?: (bounds: IBatteryPercentileBounds) => void;
 }
 
 export class KinematicsOverlay {
   private pulsePhase: number = 0;
+  private currentBatteryBounds?: IBatteryPercentileBounds;
 
   /**
    * Main rendering pass for the Chronicle / Macro-Kinematics View.
@@ -60,8 +78,17 @@ export class KinematicsOverlay {
     const pinnedBodyId = options.pinnedBodyId ?? null;
     const isLineageIsolation = options.isLineageIsolation ?? false;
     const lensMode = options.lensMode ?? 'hybrid';
+    const tourSpotlight = options.tourSpotlight ?? null;
 
     this.pulsePhase = (this.pulsePhase + 0.05) % (Math.PI * 2);
+
+    // Live population [P5, P50, P95] contrast-stretching for Battery PMF stain
+    const allEnergies: number[] = [];
+    for (const b of frame.bodies) {
+      for (const c of b.cells) allEnergies.push(c.energy);
+    }
+    this.currentBatteryBounds = computeBatteryPercentiles(allEnergies);
+    options.onBatteryBoundsUpdate?.(this.currentBatteryBounds);
 
     // 1. Render Ghost Slime Tracks (Centroid History Ribbons)
     if (toggles.ghostTrails) {
@@ -69,8 +96,15 @@ export class KinematicsOverlay {
     }
 
     // 2. Render Macro Slime Hulls & Histological Stains for each Body
+    const dimNonFocalForTour = tourSpotlight !== null && (pinnedCladeId !== null || pinnedBodyId !== null);
     for (const body of frame.bodies) {
-      this.drawBodySlimeHull(renderCtx, body, { stain, pinnedCladeId, pinnedBodyId, isLineageIsolation, lensMode });
+      this.drawBodySlimeHull(renderCtx, body, {
+        stain,
+        pinnedCladeId,
+        pinnedBodyId,
+        isLineageIsolation: isLineageIsolation || dimNonFocalForTour,
+        lensMode
+      });
     }
 
     // 3. Render Tactical Predatory Encirclement Arcs
@@ -95,15 +129,37 @@ export class KinematicsOverlay {
       this.drawTrophicRays(renderCtx, frame);
     }
 
-    // 7. Render Centroid Velocity Heading Vectors & Floating Badges
+    // 7. Render Centroid Velocity Heading Vectors & Capped Non-Overlapping Badges (<= 3)
+    const badgeCandidates: (IScreenLabelCandidate & { body: IKinematicBody })[] = [];
     for (const body of frame.bodies) {
       const isPinned = (body.bodyId === pinnedBodyId) || (pinnedCladeId !== null && body.cladeId === pinnedCladeId);
       if (!isLineageIsolation || isPinned) {
         this.drawVelocityVector(renderCtx, body);
       }
-      // Badges: ONLY render if toggle is active AND organism is pinned by user!
       if (toggles.speciesBadges && isPinned) {
-        this.drawSpeciesBadge(renderCtx, body, true);
+        const screen = renderCtx.camera.project(body.centroid, renderCtx.w, renderCtx.h);
+        if (screen && screen.depth > 0) {
+          badgeCandidates.push({
+            id: body.bodyId,
+            x: screen.x,
+            y: screen.y - 59,
+            width: 210,
+            height: 36,
+            priority: body.bodyId === pinnedBodyId ? 1000 : body.cells.length,
+            body,
+          });
+        }
+      }
+    }
+    for (const chosen of selectNonOverlappingLabels(badgeCandidates, 3)) {
+      this.drawSpeciesBadge(renderCtx, chosen.body, true);
+    }
+
+    // 7b. Render Guided Tour Pulsing Target Reticle & High-Contrast Event Glyph
+    if (tourSpotlight) {
+      const spotScreen = renderCtx.camera.project(tourSpotlight.worldPos, renderCtx.w, renderCtx.h);
+      if (spotScreen && spotScreen.depth > 0) {
+        drawTourEventSpotlight(renderCtx.ctx, spotScreen, tourSpotlight, this.pulsePhase);
       }
     }
 
@@ -262,25 +318,7 @@ export class KinematicsOverlay {
       // LENS: LATTICE (Discrete Cellular / Atomic CPK Spheres)
       // ---------------------------------------------------------------------
       if (lensMode === 'lattice') {
-        // Dashed proximity links between adjacent cells
-        ctx.beginPath();
-        ctx.setLineDash([4, 4]);
-        for (let i = 0; i < projectedCells.length; i++) {
-          for (let j = i + 1; j < projectedCells.length; j++) {
-            const pA = projectedCells[i], pB = projectedCells[j];
-            if (pA.cell.coord.distanceTo(pB.cell.coord) === 1) {
-              ctx.moveTo(pA.screen.x, pA.screen.y);
-              ctx.lineTo(pB.screen.x, pB.screen.y);
-            }
-          }
-        }
-        ctx.strokeStyle = body.color;
-        ctx.lineWidth = 1.2;
-        ctx.globalAlpha = 0.35;
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Discrete cellular droplet per pore
+        // Discrete cellular spheres with 0 inter-cell beams
         for (const p of projectedCells) {
           const { cell, screen, radius } = p;
           const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
@@ -387,71 +425,72 @@ export class KinematicsOverlay {
         }
       }
       // ---------------------------------------------------------------------
-      // LENS: VASCULAR (Cytoplasmic Tubular Reticulum & Streaming Ribbons)
+      // LENS: VASCULAR (Top-K High-Flux Highways + Stain-Respecting Nodes)
       // ---------------------------------------------------------------------
       else if (lensMode === 'vascular') {
-        // Curved quadratic Bézier conduits connecting adjacent pores
+        const edgeFluxes: number[] = [];
+        for (let i = 0; i < projectedCells.length; i++) {
+          for (let j = i + 1; j < projectedCells.length; j++) {
+            if (projectedCells[i].cell.coord.distanceTo(projectedCells[j].cell.coord) === 1) {
+              edgeFluxes.push(projectedCells[i].cell.energy + projectedCells[j].cell.energy);
+            }
+          }
+        }
+        const highwayThreshold = computeFluxThreshold(edgeFluxes, 0.82);
+
+        // Curved quadratic Bézier conduits: cull low-flux edges, highlight top 18% highways
         for (let i = 0; i < projectedCells.length; i++) {
           for (let j = i + 1; j < projectedCells.length; j++) {
             const pA = projectedCells[i], pB = projectedCells[j];
             if (pA.cell.coord.distanceTo(pB.cell.coord) === 1) {
-              const midX = (pA.screen.x + pB.screen.x) / 2 + Math.sin(this.pulsePhase + i * 1.5) * 3.5;
-              const midY = (pA.screen.y + pB.screen.y) / 2 + Math.cos(this.pulsePhase + j * 1.5) * 3.5;
               const energySum = pA.cell.energy + pB.cell.energy;
-              const tubeWidth = Math.max(3.5, Math.min(13, energySum * 0.08));
+              const edgeStyle = resolveVascularEdgeStyle(energySum, highwayThreshold, stain);
+              const midX = (pA.screen.x + pB.screen.x) / 2 + Math.sin(this.pulsePhase + i * 1.5) * 2.8;
+              const midY = (pA.screen.y + pB.screen.y) / 2 + Math.cos(this.pulsePhase + j * 1.5) * 2.8;
 
-              // Outer translucent hydraulic jacket
               ctx.beginPath();
               ctx.moveTo(pA.screen.x, pA.screen.y);
               ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
-              ctx.strokeStyle = resolveConduitStainColor(stain, energySum > 110);
-              ctx.lineWidth = tubeWidth;
+              ctx.strokeStyle = edgeStyle.strokeStyle;
+              ctx.lineWidth = edgeStyle.lineWidth;
               ctx.lineCap = 'round';
-              ctx.globalAlpha = isPinned ? 0.70 : 0.48;
+              ctx.globalAlpha = edgeStyle.alpha;
               ctx.stroke();
 
-              // Inner luminous core line
-              ctx.beginPath();
-              ctx.moveTo(pA.screen.x, pA.screen.y);
-              ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
-              ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = Math.max(1.2, tubeWidth * 0.32);
-              ctx.globalAlpha = 0.85;
-              ctx.stroke();
-
-              // Directional animated shuttle streaming chevrons
-              ctx.beginPath();
-              ctx.moveTo(pA.screen.x, pA.screen.y);
-              ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
-              ctx.strokeStyle = '#fef08a';
-              ctx.lineWidth = 1.8;
-              ctx.setLineDash([4, 6]);
-              ctx.lineDashOffset = -this.pulsePhase * 12;
-              ctx.globalAlpha = 0.80;
-              ctx.stroke();
-              ctx.setLineDash([]);
+              // Directional animated shuttle chevrons ONLY on high-flux highways
+              if (edgeStyle.isHighway && (stain === 'vascular' || stain === 'morphology')) {
+                ctx.beginPath();
+                ctx.moveTo(pA.screen.x, pA.screen.y);
+                ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
+                ctx.strokeStyle = edgeStyle.chevronColor;
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([4, 6]);
+                ctx.lineDashOffset = -this.pulsePhase * 12;
+                ctx.globalAlpha = 0.82;
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
             }
           }
         }
 
-        // Spherical logic and metabolic pumping nodes at each pore center
+        // Nodes: NEVER overwrite histological stains; muted grey pins in morphology mode
         for (const p of projectedCells) {
-          const { screen, radius } = p;
-          const nodeR = Math.max(4, radius * 0.5);
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, nodeR, 0, Math.PI * 2);
-          ctx.fillStyle = p.cell.roleColor;
-          ctx.globalAlpha = 0.85;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, nodeR, 0, Math.PI * 2);
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.6;
-          ctx.globalAlpha = 0.95;
-          ctx.stroke();
-
+          const { cell, screen, radius } = p;
+          if (stain === 'morphology') {
+            drawVascularPinNode(ctx, screen.x, screen.y, isPinned);
+          } else {
+            const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
+            const nodeR = Math.max(4.5, radius * 0.58);
+            ctx.beginPath();
+            ctx.arc(screen.x, screen.y, nodeR, 0, Math.PI * 2);
+            ctx.fillStyle = fillColor;
+            ctx.globalAlpha = 0.90;
+            ctx.fill();
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
       }
@@ -459,42 +498,24 @@ export class KinematicsOverlay {
       // LENS: POTENTIAL (Continuous Metabolic & GRN Scalar Isosurface)
       // ---------------------------------------------------------------------
       else if (lensMode === 'potential') {
-        // Continuous energy density and operon expression heatmap
         for (const p of projectedCells) {
           const { cell, screen, radius } = p;
-          const ratio = Math.min(1.0, Math.max(0, cell.energy / 100));
-          const hasActiveOperon = cell.operonStates.some(Boolean) || cell.primaryActive;
-          const fieldR = radius * 2.3;
-
-          const grad = ctx.createRadialGradient(screen.x, screen.y, radius * 0.2, screen.x, screen.y, fieldR);
-          if (hasActiveOperon || ratio > 0.7) {
-            grad.addColorStop(0, 'rgba(244, 63, 94, 0.75)'); // Scarlet high potential
-            grad.addColorStop(0.55, 'rgba(245, 158, 11, 0.40)'); // Amber
-            grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
-          } else if (ratio > 0.35) {
-            grad.addColorStop(0, 'rgba(56, 189, 248, 0.65)'); // Cyan medium potential
-            grad.addColorStop(0.55, 'rgba(16, 185, 129, 0.32)'); // Emerald
-            grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-          } else {
-            grad.addColorStop(0, 'rgba(139, 92, 246, 0.55)'); // Violet low potential
-            grad.addColorStop(0.55, 'rgba(30, 27, 75, 0.22)');
-            grad.addColorStop(1, 'rgba(30, 27, 75, 0.0)');
+          drawPotentialContourField(
+            ctx,
+            { x: screen.x, y: screen.y, radius, energy: cell.energy, color: body.color },
+            isPinned ? 0.95 : 0.78
+          );
+          if (stain !== 'morphology') {
+            const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
+            ctx.beginPath();
+            ctx.arc(screen.x, screen.y, Math.max(4, radius * 0.52), 0, Math.PI * 2);
+            ctx.fillStyle = fillColor;
+            ctx.globalAlpha = 0.88;
+            ctx.fill();
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
           }
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, fieldR, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.globalAlpha = isPinned ? 0.75 : 0.55;
-          ctx.fill();
-        }
-
-        // Inner glowing core markers
-        for (const p of projectedCells) {
-          ctx.beginPath();
-          ctx.arc(p.screen.x, p.screen.y, p.radius * 0.45, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.globalAlpha = 0.85;
-          ctx.fill();
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
       }
@@ -529,35 +550,46 @@ export class KinematicsOverlay {
           ctx.fill();
         }
 
-        // B. Internal curved vascular ribbons & streaming chevrons
+        // B. Top-decile internal vascular highways (or full Top-K in vascular stain)
+        const hybridFluxes: number[] = [];
+        for (let i = 0; i < projectedCells.length; i++) {
+          for (let j = i + 1; j < projectedCells.length; j++) {
+            if (projectedCells[i].cell.coord.distanceTo(projectedCells[j].cell.coord) === 1) {
+              hybridFluxes.push(projectedCells[i].cell.energy + projectedCells[j].cell.energy);
+            }
+          }
+        }
+        const hybridThreshold = computeFluxThreshold(hybridFluxes, stain === 'vascular' ? 0.80 : 0.90);
         for (let i = 0; i < projectedCells.length; i++) {
           for (let j = i + 1; j < projectedCells.length; j++) {
             const pA = projectedCells[i], pB = projectedCells[j];
             if (pA.cell.coord.distanceTo(pB.cell.coord) === 1) {
-              const midX = (pA.screen.x + pB.screen.x) / 2 + Math.sin(this.pulsePhase + i) * 2.5;
-              const midY = (pA.screen.y + pB.screen.y) / 2 + Math.cos(this.pulsePhase + j) * 2.5;
-              const highFlux = (pA.cell.energy + pB.cell.energy) > 110;
+              const energySum = pA.cell.energy + pB.cell.energy;
+              const edgeStyle = resolveVascularEdgeStyle(energySum, hybridThreshold, stain);
+              const midX = (pA.screen.x + pB.screen.x) / 2 + Math.sin(this.pulsePhase + i) * 2.2;
+              const midY = (pA.screen.y + pB.screen.y) / 2 + Math.cos(this.pulsePhase + j) * 2.2;
 
               ctx.beginPath();
               ctx.moveTo(pA.screen.x, pA.screen.y);
               ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
-              ctx.strokeStyle = resolveConduitStainColor(stain, highFlux);
-              ctx.lineWidth = stain === 'vascular' ? 3.2 : 2.2;
+              ctx.strokeStyle = edgeStyle.strokeStyle;
+              ctx.lineWidth = edgeStyle.lineWidth;
               ctx.lineCap = 'round';
-              ctx.globalAlpha = stain === 'vascular' ? 0.90 : 0.42;
+              ctx.globalAlpha = edgeStyle.alpha;
               ctx.stroke();
 
-              // Streaming chevrons
-              ctx.beginPath();
-              ctx.moveTo(pA.screen.x, pA.screen.y);
-              ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
-              ctx.strokeStyle = stain === 'vascular' ? '#f8fafc' : '#cbd5e1';
-              ctx.lineWidth = stain === 'vascular' ? 1.5 : 1.0;
-              ctx.setLineDash([3, 5]);
-              ctx.lineDashOffset = -this.pulsePhase * 10;
-              ctx.globalAlpha = stain === 'vascular' ? 0.90 : 0.45;
-              ctx.stroke();
-              ctx.setLineDash([]);
+              if (edgeStyle.isHighway && stain === 'vascular') {
+                ctx.beginPath();
+                ctx.moveTo(pA.screen.x, pA.screen.y);
+                ctx.quadraticCurveTo(midX, midY, pB.screen.x, pB.screen.y);
+                ctx.strokeStyle = edgeStyle.chevronColor;
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 5]);
+                ctx.lineDashOffset = -this.pulsePhase * 10;
+                ctx.globalAlpha = 0.85;
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
             }
           }
         }
@@ -633,7 +665,7 @@ export class KinematicsOverlay {
     defaultColor: string,
     stain: HistologicalStain
   ): { fillColor: string; strokeColor: string } {
-    const resolved = resolveCellStainStyle(cell, defaultColor, stain);
+    const resolved = resolveCellStainStyle(cell, defaultColor, stain, this.currentBatteryBounds);
     return { fillColor: resolved.fillColor, strokeColor: resolved.strokeColor };
   }
 

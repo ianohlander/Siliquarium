@@ -22,12 +22,18 @@ export class CircuitMicroscopeView {
   private animPhase: number = 0;
   private zoomLevel: number = 1.0;
   private fontScale: number = 1.0;
+  private compactMode: boolean = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
+    this.compactMode = canvas.id === 'canvas-safari-netlist';
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Failed to obtain 2D canvas context for Circuit Microscope.');
     this.ctx = ctx;
+  }
+
+  public setCompactMode(compact: boolean): void {
+    this.compactMode = compact;
   }
 
   public setZoomLevel(zoom: number): void {
@@ -94,8 +100,12 @@ export class CircuitMicroscopeView {
   public render(pore: IPoreTelemetry | null, vent: IVentTelemetry): void {
     const parent = this.canvas.parentElement;
     const parentW = parent ? parent.clientWidth : 0;
-    const baseW = Math.max(500, parentW > 520 ? Math.min(parentW - 24, 760) : 500);
-    const baseH = (pore && pore.hasOrganelle) ? 720 : 590;
+    const parentH = parent ? parent.clientHeight : 0;
+    const baseW = Math.max(460, parentW > 480 ? Math.min(parentW - 12, 760) : 460);
+    const defaultH = (pore && pore.hasOrganelle) ? 720 : 590;
+    const baseH = this.compactMode
+      ? Math.max(280, parentH > 260 ? parentH - 4 : 330)
+      : defaultH;
 
     const desiredW = Math.round(baseW * this.zoomLevel);
     const desiredH = Math.round(baseH * this.zoomLevel);
@@ -246,6 +256,36 @@ export class CircuitMicroscopeView {
       isSyncytium: pore.isSyncytium ?? false,
       isDifferentiated: pore.isDifferentiated ?? false
     });
+
+    // Compact docked Safari mode: crisp 2-line header (<= 46px) so live logic schematic fills >= 65% above the fold
+    if (this.compactMode) {
+      this.ctx.fillStyle = taxon.auraColor;
+      this.ctx.font = this.font(13, 'bold', 'italic');
+      this.ctx.textAlign = 'left';
+      const organelleTag = pore.hasOrganelle ? ' + Organelle' : '';
+      this.drawTextFitted(`${taxon.binomialName} · ${analysis.motifName}${organelleTag}`, 12, 18, w - 24);
+
+      this.ctx.fillStyle = '#94a3b8';
+      this.ctx.font = this.font(10.5);
+      this.drawTextFitted(
+        `Pore [${pore.coord.q},${pore.coord.r},${pore.coord.z}] · Gen ${pore.generation} · ${analysis.gateCount} Active Gates · ${pore.energy} mV`,
+        12,
+        34,
+        w - 24
+      );
+
+      const compactTop = 44;
+      const ribbonH = 54;
+      const schematicH = Math.max(150, h - compactTop - ribbonH - 8);
+      this.drawSchematicNetlist(
+        analysis,
+        { x: 10, y: compactTop, width: w - 20, height: schematicH },
+        `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`,
+        '#38bdf8'
+      );
+      this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 4, width: w - 20, height: ribbonH });
+      return;
+    }
 
     // 1. Header & Species Taxonomy
     this.ctx.fillStyle = taxon.auraColor;

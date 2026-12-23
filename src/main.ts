@@ -640,9 +640,15 @@ class SiliquariumApp {
         },
         onStainChange: (stain) => {
           this.world.getKinematicsRecorder().setStain(stain);
+        },
+        onTourSpotlightChange: (spotlight) => {
+          this.seafloorRenderer.tourSpotlight = spotlight;
         }
       }
     );
+    this.seafloorRenderer.onBatteryBoundsUpdate = (bounds) => {
+      this.chroniclePlaybackBar.setBatteryBounds(bounds);
+    };
     const expandCadBtn = document.getElementById('safari-btn-expand-cad');
     expandCadBtn?.addEventListener('click', () => {
       if (this.selectedPoreCoord) {
