@@ -11,6 +11,10 @@ import { CircuitTopology, ICircuitAnalysis } from './CircuitTopology.js';
 import { TaxonomyNomenclature, ISpeciesTaxon } from '../core/paleontology/TaxonomyNomenclature.js';
 import { CodonType } from '../core/codons/CodonTable.js';
 import { CodonTranslator } from '../core/codons/CodonTranslator.js';
+import {
+  drawPorinSourceBadge,
+  drawDualOperonRibbon
+} from './presentation/CircuitMicroscopePolish.js';
 
 export class CircuitMicroscopeView {
   private readonly canvas: HTMLCanvasElement;
@@ -91,7 +95,7 @@ export class CircuitMicroscopeView {
     const parent = this.canvas.parentElement;
     const parentW = parent ? parent.clientWidth : 0;
     const baseW = Math.max(500, parentW > 520 ? Math.min(parentW - 24, 760) : 500);
-    const baseH = (pore && pore.hasOrganelle) ? 690 : 590;
+    const baseH = (pore && pore.hasOrganelle) ? 720 : 590;
 
     const desiredW = Math.round(baseW * this.zoomLevel);
     const desiredH = Math.round(baseH * this.zoomLevel);
@@ -296,7 +300,7 @@ export class CircuitMicroscopeView {
       );
 
       // Dual Genome Tape & Gene Expression Ribbons
-      this.drawDualGeneExpressionViewer(pore, analysis, organelleAnalysis, { x: 16, y: h - 74, width: w - 32, height: 68 });
+      this.drawDualGeneExpressionViewer(pore, analysis, organelleAnalysis, { x: 16, y: h - 92, width: w - 32, height: 84 });
     } else {
       const schematicH = Math.max(130, h - curY - 84);
       let netlistTitle = `🧬 ACTIVE PHENOTYPIC NETLIST (${analysis.gateCount} Gates Built)`;
@@ -486,10 +490,7 @@ export class CircuitMicroscopeView {
         this.ctx.fill();
         this.ctx.stroke();
 
-        this.ctx.fillStyle = node.isHigh ? '#ffffff' : '#94a3b8';
-        this.ctx.font = this.font(11.5, 'bold');
-        this.ctx.textAlign = 'right';
-        this.ctx.fillText(node.label, pos.x - 12, pos.y + 4);
+        drawPorinSourceBadge(this.ctx, node, pos, this.fontScale);
       } else if (node.type === 'gate') {
         // Logic Gate Body (Integrated circuit chip)
         const chipW = Math.max(66, Math.round(58 * this.fontScale));
@@ -702,110 +703,13 @@ export class CircuitMicroscopeView {
     orgAnalysis: ICircuitAnalysis,
     bounds: { x: number; y: number; width: number; height: number }
   ): void {
-    const { x, y, width, height } = bounds;
-    this.ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
-    this.ctx.strokeStyle = '#a855f7';
-    this.ctx.lineWidth = 1.2;
-    this.ctx.beginPath();
-    this.ctx.roundRect(x, y, width, height, 6);
-    this.ctx.fill();
-    this.ctx.stroke();
-
-    const hostTrans = CodonTranslator.translateTape(pore.tapeBitstring);
-    const orgTrans = CodonTranslator.translateTape(pore.organelleTape ?? '');
-    const totalCodons = hostTrans.instructions.length + orgTrans.instructions.length;
-
-    this.ctx.fillStyle = '#c084fc';
-    this.ctx.font = this.font(11, 'bold');
-    this.ctx.textAlign = 'left';
-    this.drawTextFitted(
-      `🧬 DUAL-OPERON GENE VIEWER: Host [${hostTrans.instructions.length}c] (Cyan) + Organelle Symbiont [${orgTrans.instructions.length}c] (Purple):`,
-      x + 8,
-      y + 13,
-      width - 16
-    );
-
-    const codonW = Math.min(48, Math.floor((width - 16) / Math.max(1, totalCodons)));
-    let currentX = x + 8;
-    const cy = y + 19;
-    const pillH = height - 25;
-
-    // Render Host genes
-    let gateSlotIndex = 0;
-    hostTrans.instructions.forEach(inst => {
-      const pillW = codonW - 2;
-      const type = inst.definition.type;
-      let label = inst.definition.label;
-      let isExpressed = false;
-      let borderCol = '#0284c7';
-      let bgCol = 'rgba(2, 132, 199, 0.15)';
-      let textCol = '#38bdf8';
-
-      if (type === CodonType.GATE_AND || type === CodonType.GATE_OR || type === CodonType.GATE_NOT) {
-        const matchingNode = hostAnalysis.nodes.find(n => n.type === 'gate' && n.slot === gateSlotIndex);
-        isExpressed = matchingNode ? matchingNode.isHigh : false;
-        gateSlotIndex++;
-        bgCol = isExpressed ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.16)';
-        borderCol = isExpressed ? '#10b981' : '#f43f5e';
-        textCol = isExpressed ? '#34d399' : '#fb7185';
-        label = isExpressed ? `${label}: 1` : `${label}: 0`;
-      }
-
-      this.ctx.fillStyle = bgCol;
-      this.ctx.fillRect(currentX, cy, pillW, pillH);
-      this.ctx.strokeStyle = borderCol;
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(currentX, cy, pillW, pillH);
-
-      this.ctx.fillStyle = textCol;
-      this.ctx.font = this.font(pillW < 36 ? 7.5 : 8.5, 'bold');
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText(label, currentX + pillW / 2, cy + 14);
-
-      this.ctx.fillStyle = '#64748b';
-      this.ctx.font = this.font(7, 'normal');
-      this.ctx.fillText(inst.definition.bitPattern.slice(0, 4), currentX + pillW / 2, cy + 28);
-
-      currentX += codonW;
-    });
-
-    // Render Organelle genes
-    let orgGateSlot = 0;
-    orgTrans.instructions.forEach(inst => {
-      const pillW = codonW - 2;
-      const type = inst.definition.type;
-      let label = inst.definition.label;
-      let isExpressed = false;
-      let borderCol = '#9333ea';
-      let bgCol = 'rgba(147, 51, 234, 0.2)';
-      let textCol = '#d8b4fe';
-
-      if (type === CodonType.GATE_AND || type === CodonType.GATE_OR || type === CodonType.GATE_NOT) {
-        const matchingNode = orgAnalysis.nodes.find(n => n.type === 'gate' && n.slot === orgGateSlot);
-        isExpressed = matchingNode ? matchingNode.isHigh : false;
-        orgGateSlot++;
-        bgCol = isExpressed ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.16)';
-        borderCol = isExpressed ? '#10b981' : '#f43f5e';
-        textCol = isExpressed ? '#34d399' : '#fb7185';
-        label = isExpressed ? `${label}: 1` : `${label}: 0`;
-      }
-
-      this.ctx.fillStyle = bgCol;
-      this.ctx.fillRect(currentX, cy, pillW, pillH);
-      this.ctx.strokeStyle = borderCol;
-      this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(currentX, cy, pillW, pillH);
-
-      this.ctx.fillStyle = textCol;
-      this.ctx.font = this.font(pillW < 36 ? 7.5 : 8.5, 'bold');
-      this.ctx.textAlign = 'center';
-      this.ctx.fillText(label, currentX + pillW / 2, cy + 14);
-
-      this.ctx.fillStyle = '#a855f7';
-      this.ctx.font = this.font(7, 'normal');
-      this.ctx.fillText(inst.definition.bitPattern.slice(0, 4), currentX + pillW / 2, cy + 28);
-
-      currentX += codonW;
+    drawDualOperonRibbon(this.ctx, {
+      hostTape: pore.tapeBitstring,
+      organelleTape: pore.organelleTape ?? '',
+      hostAnalysis,
+      organelleAnalysis: orgAnalysis,
+      bounds,
+      fontScale: this.fontScale,
     });
   }
 }

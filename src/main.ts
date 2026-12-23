@@ -43,6 +43,8 @@ import { DeepLabController } from './ui/DeepLabController.js';
 import { PedagogicalCourseController } from './ui/PedagogicalCourseController.js';
 import { BrowserDownloadBridge } from './ui/BrowserDownloadBridge.js';
 import { BrowserLocalStorageProvider } from './ui/BrowserLocalStorageProvider.js';
+import { SpecimenFocusCoordinator } from './ui/presentation/SpecimenFocusCoordinator.js';
+import { TopBarOverflowMenu } from './ui/presentation/TopBarOverflowMenu.js';
 import { SimulationSnapshotManager } from './engine/storage/SimulationSnapshotManager.js';
 import { EnvironmentPresetRegistry } from './engine/storage/EnvironmentPresetRegistry.js';
 
@@ -468,6 +470,20 @@ class SiliquariumApp {
       }
       if (this.circuitAutopsyModal.isOpen()) {
         this.circuitAutopsyModal.syncPore(exemplar.coord, tele);
+      }
+      if (this.microscopeView) {
+        const pore = tele.pores.find(p => p.coord.equals(exemplar.coord)) ?? null;
+        this.microscopeView.render(pore, tele.vent);
+      }
+    });
+
+    new TopBarOverflowMenu();
+    this.controls.syncFilterUI();
+    SpecimenFocusCoordinator.getInstance().subscribe((focusState) => {
+      if (focusState === null) {
+        this.selectedPoreCoord = null;
+        this.seafloorRenderer.setSelectedCoord(null);
+        this.seafloorRenderer.safariTargetCoord = null;
       }
     });
 

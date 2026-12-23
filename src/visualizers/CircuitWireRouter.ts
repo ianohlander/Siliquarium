@@ -65,8 +65,8 @@ export class CircuitWireRouter {
           color: '#f59e0b',
           path: [
             { x: 0.16, y: porinYMap.A },
-            { x: 0.25, y: porinYMap.A },
-            { x: 0.25, y: g0.y - 0.05 },
+            { x: 0.22, y: porinYMap.A },
+            { x: 0.22, y: g0.y - 0.05 },
             { x: g0.x - 0.06, y: g0.y - 0.05 }
           ]
         });
@@ -81,8 +81,8 @@ export class CircuitWireRouter {
           color: '#06b6d4',
           path: [
             { x: 0.16, y: porinYMap.B },
-            { x: 0.25, y: porinYMap.B },
-            { x: 0.25, y: g0.y + 0.05 },
+            { x: 0.255, y: porinYMap.B },
+            { x: 0.255, y: g0.y + 0.05 },
             { x: g0.x - 0.06, y: g0.y + 0.05 }
           ]
         });
@@ -99,8 +99,8 @@ export class CircuitWireRouter {
             color: '#f43f5e',
             path: [
               { x: 0.16, y: porinYMap.T },
-              { x: 0.28, y: porinYMap.T },
-              { x: 0.28, y: notGate.y },
+              { x: 0.29, y: porinYMap.T },
+              { x: 0.29, y: notGate.y },
               { x: notGate.x - 0.06, y: notGate.y }
             ]
           });
@@ -108,15 +108,17 @@ export class CircuitWireRouter {
       }
 
       // Authentic inter-gate connection wires directly from PoreWorkshop Stack-AST edges
-      for (const edge of astEdges) {
+      astEdges.forEach((edge, edgeIdx) => {
         const fromNodeId = wsGateIdToNodeId.get(edge.fromGateId);
         const toNodeId = wsGateIdToNodeId.get(edge.toGateId);
-        if (!fromNodeId || !toNodeId) continue;
+        if (!fromNodeId || !toNodeId) return;
         const curr = nodes.find(n => n.id === fromNodeId)!;
         const next = nodes.find(n => n.id === toNodeId)!;
         const isFeedbackEdge = edge.fromGateId >= edge.toGateId;
         const isHigh = curr.isHigh;
-        const pinYOffset = edge.inputPin === 'A' ? -0.04 : 0.04;
+        const pinYOffset = edge.inputPin === 'A' ? -0.045 : 0.045;
+        const laneMidX = (curr.x + next.x) / 2 + ((edgeIdx % 3) - 1) * 0.018;
+        const feedbackRoofY = 0.10 + (edgeIdx % 3) * 0.025;
         wires.push({
           id: `wire_${fromNodeId}_${toNodeId}_${edge.inputPin}`,
           fromId: curr.id,
@@ -127,18 +129,18 @@ export class CircuitWireRouter {
           path: isFeedbackEdge
             ? [
                 { x: curr.x + 0.04, y: curr.y - 0.06 },
-                { x: curr.x + 0.04, y: 0.12 },
-                { x: next.x, y: 0.12 },
+                { x: curr.x + 0.04, y: feedbackRoofY },
+                { x: next.x, y: feedbackRoofY },
                 { x: next.x, y: next.y - 0.08 }
               ]
             : [
                 { x: curr.x + 0.06, y: curr.y },
-                { x: (curr.x + next.x) / 2, y: curr.y },
-                { x: (curr.x + next.x) / 2, y: next.y + pinYOffset },
+                { x: laneMidX, y: curr.y },
+                { x: laneMidX, y: next.y + pinYOffset },
                 { x: next.x - 0.06, y: next.y + pinYOffset }
               ]
         });
-      }
+      });
 
       // Output wire to Battery
       const finalGate = nodes.find(n => n.id === `gate_${gates.length - 1}`)!;

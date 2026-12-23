@@ -1439,12 +1439,12 @@
       font-weight: 700;
     }
 
-    /* Floating CAD Tool Palette (Wireframe Studio Left Deck) */
+    /* Floating CAD Tool Palette (Wireframe Studio Left Deck - clears left camera toolbar) */
     .studio-cad-palette {
       display: none;
       position: absolute;
       top: 60px;
-      left: 14px;
+      left: 72px;
       width: 170px;
       max-height: calc(100vh - 120px);
       overflow-y: auto !important;
@@ -2189,13 +2189,14 @@
       text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
     }
 
-    /* Milestone Toast Notification */
+    /* Milestone & Geo Event Toast Notification (Upper-Right Stack — clears bottom telemetry & center canvas) */
     .milestone-toast {
-      position: absolute;
-      top: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 460px;
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      left: auto;
+      transform: none;
+      width: 390px;
       max-width: calc(100vw - 32px);
       box-sizing: border-box;
       background: rgba(9, 14, 26, 0.96);
@@ -3958,6 +3959,14 @@
       right: 536px;
     }
 
+    /* Dock Naturalist Field Scope in upper-left viewport in Safari Mode so it never collides with Co-Pilot controls */
+    body.mode-safari .naturalist-field-scope {
+      right: auto;
+      left: 74px;
+      top: 72px;
+      width: min(380px, calc(50vw - 90px));
+    }
+
     @media (max-width: 1024px) {
       body:has(#microscope-panel.open) .naturalist-field-scope,
       #microscope-panel.open ~ .naturalist-field-scope {
@@ -4200,17 +4209,20 @@
 
     .naturalist-toast {
       position: fixed;
-      bottom: 60px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 72px;
+      right: 16px;
+      left: auto;
+      bottom: auto;
+      transform: none;
       background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(8px);
       border: 1px solid #10b981;
       color: #e2e8f0;
-      padding: 8px 18px;
-      border-radius: 9999px;
+      padding: 8px 16px;
+      border-radius: 10px;
       font-family: monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      max-width: 380px;
       z-index: 120;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(16, 185, 129, 0.3);
       pointer-events: none;
@@ -5606,7 +5618,7 @@
       height: 100vh;
       background: rgba(3, 7, 18, 0.98);
       backdrop-filter: blur(24px);
-      z-index: 100;
+      z-index: 120;
       display: flex;
       flex-direction: column;
       color: #f8fafc;
@@ -6126,15 +6138,17 @@
     .chronicle-track-wrapper {
       position: relative;
       width: 100%;
-      height: 22px;
+      min-height: 38px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 4px;
     }
 
     .chronicle-loop-highlight {
       position: absolute;
-      top: 5px;
-      height: 12px;
+      bottom: 0;
+      height: 10px;
       background: rgba(245, 158, 11, 0.28);
       border-left: 2px solid #f59e0b;
       border-right: 2px solid #f59e0b;
@@ -6145,22 +6159,43 @@
     }
 
     .chronicle-event-pips {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 100%;
-      pointer-events: none;
+      position: relative;
+      width: 100%;
+      height: 22px;
+      overflow: hidden;
+      pointer-events: auto;
       z-index: 3;
+      flex-shrink: 0;
     }
 
     .chronicle-event-pip {
       position: absolute;
-      top: -2px;
+      top: 1px;
       transform: translateX(-50%);
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       line-height: 1;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
       filter: drop-shadow(0 0 3px rgba(0,0,0,0.8));
+      transition: transform 0.12s ease;
+    }
+
+    .chronicle-event-pip:hover {
+      transform: translateX(-50%) scale(1.12);
+      z-index: 6;
+    }
+
+    .chronicle-pip-count {
+      font-size: 0.56rem;
+      font-family: monospace;
+      font-weight: 800;
+      opacity: 0.92;
     }
 
     .chronicle-event-pip.pip-logic {
@@ -6747,9 +6782,10 @@
     .chronicle-drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      pointer-events: none;
       z-index: 99;
       opacity: 1;
       transition: opacity 0.25s ease;
@@ -6957,8 +6993,10 @@
 
     .chronicle-zen-exit-pill {
       position: fixed;
-      top: 16px;
-      right: 20px;
+      top: 12px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
       z-index: 120;
       transition: opacity 0.2s ease;
       animation: tourFadeIn 0.25s ease;
@@ -6998,9 +7036,9 @@
     .chronicle-tour-hud {
       position: fixed;
       top: 60px;
-      left: 24px;
+      left: 74px;
       max-width: 500px;
-      width: calc(100vw - 48px);
+      width: calc(100vw - 96px);
       z-index: 95;
       pointer-events: auto;
       animation: tourFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -7401,8 +7439,8 @@
 
     .tour-aspect-pills-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(2, minmax(135px, 1fr));
+      gap: 6px;
     }
 
     .tour-aspect-btn {
@@ -7448,11 +7486,12 @@
     }
 
     .tour-aspect-btn-label {
-      font-size: 0.66rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.25;
       flex: 1;
     }
 
@@ -8772,6 +8811,100 @@
       background: #334155;
       color: #fff;
     }
+    /* Compact Histological Stain Legend Bar (1-line non-obstructive pill) */
+    .histological-legend-pill {
+      position: fixed;
+      top: 106px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: rgba(9, 14, 26, 0.90);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .hist-legend-title {
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hist-legend-sep {
+      color: #334155;
+    }
+
+    .hist-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+    }
+
+    .hist-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .hist-legend-gradient-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hist-legend-bar {
+      width: 110px;
+      height: 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .hist-legend-stop {
+      font-size: 0.66rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    /* Compact Header Tools Overflow Popover */
+    .hud-tools-popover {
+      position: fixed;
+      top: 64px;
+      right: 16px;
+      z-index: 65;
+      width: 240px;
+      background: rgba(9, 14, 26, 0.98);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-tools-popover .telemetry-item {
+      width: 100%;
+      flex-direction: row !important;
+      justify-content: space-between;
+      align-items: center !important;
+      padding: 6px 10px !important;
+    }
+
   </style>
 </head>
 <body class="mode-observatory">
@@ -8873,7 +9006,7 @@
       </div>
     </div>
 
-    <!-- Telemetry Actions & Flyout Toggles -->
+    <!-- Telemetry Actions & Flyout Toggles (Compact, Zero-Clip at 1920px & 1440px) -->
     <div class="telemetry-actions" id="telemetry-actions">
       <div class="telemetry-item" id="hud-course-btn" style="cursor: pointer; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.16);" title="BIO/CS 101: Interactive Laboratory Tutorial &amp; Practical Guide (Hotkey: T)">
         <span class="telemetry-label" style="color: #fbbf24; font-weight: 700; display:flex; align-items:center; gap:3px;">
@@ -8882,62 +9015,70 @@
         <span class="telemetry-val" style="color: #fef3c7; font-size: 0.65rem;">Interactive ▸</span>
       </div>
 
-      <div class="telemetry-item" id="hud-docs-btn" style="cursor: pointer; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14);" title="Open Documentation &amp; Field Guides">
-        <span class="telemetry-label" style="color: #38bdf8; font-weight: 700; display:flex; align-items:center; gap:3px;">
-          <span>📚 Docs</span>
-          <span id="hud-docs-chevron" style="font-size:0.60rem;">▾</span>
-        </span>
-        <span class="telemetry-val" style="color: #e0f2fe; font-size: 0.65rem;">Guides ↗</span>
-      </div>
-
-      <div class="telemetry-item" id="hud-stats-btn" style="cursor: pointer; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12);" title="Detailed Ecosystem Statistics &amp; Biometrics Modal">
-        <span class="telemetry-label" style="color:#34d399;display:flex;align-items:center;gap:3px;">
-          <span>📊 Stats</span>
-          <span id="hud-stats-chevron" style="font-size:0.60rem;">▾</span>
-        </span>
-        <span class="telemetry-val" id="hud-stats-preview" style="color:#10b981;font-size:0.65rem;">Details ↗</span>
-      </div>
-
-      <div class="telemetry-item" id="hud-branches-btn" style="cursor: pointer; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.14);" title="Evolutionary Version Control, Timelines &amp; Simulation Saves (Hotkey: B)">
-        <span class="telemetry-label" style="color: #c084fc; font-weight: 700; display:flex; align-items:center; gap:3px;">
-          <span>🌿 Branches</span>
-        </span>
-        <span class="telemetry-val font-mono" id="hud-branch-preview" style="color: #e9d5ff; font-size: 0.65rem;">main ▾</span>
-      </div>
-
-      <div class="telemetry-item hud-optional-item" id="hud-discoveries-btn" style="cursor: pointer; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1);" title="Circuit Paleontology Discoveries Drawer">
-        <span class="telemetry-label" style="color: #fbbf24;">🏆 Discoveries</span>
-        <span class="telemetry-val" id="hud-discoveries-count" style="color: #fbbf24; font-size:0.65rem;">0 / 10</span>
-      </div>
-
-      <div class="telemetry-item hud-optional-item" id="hud-naturalist-btn" style="cursor: pointer; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.12);" title="Open Seafloor Naturalist &amp; Evolutionary Guide (Hotkey: A)">
+      <div class="telemetry-item" id="hud-naturalist-btn" style="cursor: pointer; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(168, 85, 247, 0.4); background: rgba(168, 85, 247, 0.12);" title="Open Seafloor Naturalist &amp; Evolutionary Guide (Hotkey: A)">
         <span class="telemetry-label" style="color: #d8b4fe;">✨ Guide</span>
         <span class="telemetry-val" id="hud-naturalist-status" style="color: #c084fc; font-size:0.65rem;">Active</span>
       </div>
 
-      <button id="btn-toggle-audio" class="telemetry-item" style="cursor: pointer; padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.7); display:flex; flex-direction:row; align-items:center; gap:4px; font-family:monospace; font-size:0.70rem; color:#38bdf8;" title="Toggle Hydrophone Ambient Drone &amp; Interaction Sonification">
-        <span style="font-size:0.85rem;">🔊</span>
-        <span>Audio</span>
+      <button type="button" class="telemetry-item" id="hud-tools-menu-btn" aria-haspopup="true" aria-expanded="false" style="cursor: pointer; padding: 2px 9px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.82);" title="Open Utility Tools (Docs, Stats, Branches, Discoveries, Audio, Engine, View Mode)">
+        <span class="telemetry-label" style="color: #38bdf8; font-weight: 700;">🧰 Tools</span>
+        <span class="telemetry-val" style="color: #e0f2fe; font-size: 0.65rem;">More ▾</span>
       </button>
-
-      <div class="telemetry-item" id="hud-server-mode-btn" style="cursor: pointer; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(14, 165, 233, 0.45); background: rgba(14, 165, 233, 0.12);" title="Toggle Engine Architecture: In-Browser Local Engine vs Autonomous Headless Server Daemon">
-        <span class="telemetry-label" style="color: #38bdf8; display:flex; align-items:center; gap:3px;">
-          <span id="hud-server-mode-dot">💻</span>
-          <span>Engine</span>
-        </span>
-        <span class="telemetry-val" id="hud-server-mode-label" style="color: #38bdf8; font-size:0.65rem;">Local Mode</span>
-      </div>
-
-      <div class="telemetry-item" id="hud-fullscreen-btn" style="cursor: pointer; padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1);" title="Toggle Fullscreen Clean View (Hotkey: Esc to exit)">
-        <span class="telemetry-label" style="color:var(--accent-cyan);">View Mode</span>
-        <span class="telemetry-val" id="hud-fullscreen-status" style="color: #38bdf8; font-size:0.65rem;">Normal ⛶</span>
-      </div>
 
       <!-- Hidden legacy telemetry hooks -->
       <span id="hud-vent-temp" style="display:none;">350°C • Steady</span>
       <span id="hud-geo-event-btn" style="display:none;"></span>
     </div>
   </header>
+
+  <!-- Secondary Header Utility Tools Popover (All IDs preserved & DOM-reachable) -->
+  <div id="hud-tools-popover" class="hud-tools-popover hidden" role="menu" aria-label="Secondary Utility Controls">
+    <div class="telemetry-item" id="hud-docs-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14);" title="Open Documentation &amp; Field Guides">
+      <span class="telemetry-label" style="color: #38bdf8; font-weight: 700; display:flex; align-items:center; gap:3px;">
+        <span>📚 Docs</span>
+        <span id="hud-docs-chevron" style="font-size:0.60rem;">▾</span>
+      </span>
+      <span class="telemetry-val" style="color: #e0f2fe; font-size: 0.65rem;">Guides ↗</span>
+    </div>
+
+    <div class="telemetry-item" id="hud-stats-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12);" title="Detailed Ecosystem Statistics &amp; Biometrics Modal">
+      <span class="telemetry-label" style="color:#34d399;display:flex;align-items:center;gap:3px;">
+        <span>📊 Stats</span>
+        <span id="hud-stats-chevron" style="font-size:0.60rem;">▾</span>
+      </span>
+      <span class="telemetry-val" id="hud-stats-preview" style="color:#10b981;font-size:0.65rem;">Details ↗</span>
+    </div>
+
+    <div class="telemetry-item" id="hud-branches-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(139, 92, 246, 0.45); background: rgba(139, 92, 246, 0.14);" title="Evolutionary Version Control, Timelines &amp; Simulation Saves (Hotkey: B)">
+      <span class="telemetry-label" style="color: #c084fc; font-weight: 700; display:flex; align-items:center; gap:3px;">
+        <span>🌿 Branches</span>
+      </span>
+      <span class="telemetry-val font-mono" id="hud-branch-preview" style="color: #e9d5ff; font-size: 0.65rem;">main ▾</span>
+    </div>
+
+    <div class="telemetry-item" id="hud-discoveries-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1);" title="Circuit Paleontology Discoveries Drawer">
+      <span class="telemetry-label" style="color: #fbbf24;">🏆 Discoveries</span>
+      <span class="telemetry-val" id="hud-discoveries-count" style="color: #fbbf24; font-size:0.65rem;">0 / 10</span>
+    </div>
+
+    <button id="btn-toggle-audio" class="telemetry-item" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.7); font-family:monospace; font-size:0.70rem; color:#38bdf8;" title="Toggle Hydrophone Ambient Drone &amp; Interaction Sonification">
+      <span>🔊 Audio</span>
+      <span style="font-size:0.65rem;color:#94a3b8;">Toggle</span>
+    </button>
+
+    <div class="telemetry-item" id="hud-server-mode-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(14, 165, 233, 0.45); background: rgba(14, 165, 233, 0.12);" title="Toggle Engine Architecture: In-Browser Local Engine vs Autonomous Headless Server Daemon">
+      <span class="telemetry-label" style="color: #38bdf8; display:flex; align-items:center; gap:3px;">
+        <span id="hud-server-mode-dot">💻</span>
+        <span>Engine</span>
+      </span>
+      <span class="telemetry-val" id="hud-server-mode-label" style="color: #38bdf8; font-size:0.65rem;">Local Mode</span>
+    </div>
+
+    <div class="telemetry-item" id="hud-fullscreen-btn" role="menuitem" style="cursor: pointer; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.1);" title="Toggle Fullscreen Clean View (Hotkey: Esc to exit)">
+      <span class="telemetry-label" style="color:var(--accent-cyan);">View Mode</span>
+      <span class="telemetry-val" id="hud-fullscreen-status" style="color: #38bdf8; font-size:0.65rem;">Normal ⛶</span>
+    </div>
+  </div>
 
   <!-- Documentation Quick-Access Menu Dropdown -->
   <div id="hud-docs-panel" class="stats-dropdown-panel hidden" style="width: 360px; z-index: 60;">
@@ -9798,9 +9939,9 @@
         <button id="layer-spores" class="layer-pill layer-active" title="Toggle Pelagic Spores (Hotkey: S)">🟡 Spores</button>
         <button id="layer-water" class="layer-pill layer-active" title="Toggle Water Column (Hotkey: W)">💧 Water</button>
         <button id="layer-bedrock" class="layer-pill layer-active" title="Toggle Basalt Bedrock (Hotkey: B)">⬛ Bedrock</button>
-        <button id="btn-toggle-conduits" class="btn-transport" style="border-color:#8b5cf6;color:#c084fc;font-size:0.70rem;" title="Filter Syncytial Conduits &amp; Lines (Cycle: All -> Selected Only -> Off)">🟣 Lines: All</button>
+        <button id="btn-toggle-conduits" class="btn-transport" style="border-color:#00e5ff;color:#38bdf8;font-size:0.70rem;" title="Filter Syncytial Conduits &amp; Lines (Cycle: Selected -> Off -> All)">🎯 Lines: Selected</button>
         <button id="btn-toggle-auras" class="btn-transport" style="border-color:#10b981;color:#34d399;font-size:0.70rem;" title="Toggle Bioluminescent Metabolic Auras">✨ Auras: ON</button>
-        <button id="btn-toggle-trophic" class="btn-transport" style="border-color:#f43f5e;color:#fb7185;font-size:0.70rem;" title="Toggle Predation / Scavenging Trophic Rays">⚡ Rays: ON</button>
+        <button id="btn-toggle-trophic" class="btn-transport" style="border-color:#334155;color:#64748b;font-size:0.70rem;" title="Toggle Predation / Scavenging Trophic Rays (Opt-in)">⚪ Rays: OFF</button>
       </div>
 
       <!-- Discreet Environmental Status Pill (Wireframe Screen 1) -->

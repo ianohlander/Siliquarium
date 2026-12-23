@@ -126,7 +126,7 @@ export class ColonyKinematicsRecorder {
 
   // Visual Overlay Toggles
   public overlayToggles = {
-    trophicRays: true,
+    trophicRays: false, // Opt-in: silence converging cyan ray starburst by default
     slimeStreaming: true,
     apoptosisHalos: true,
     ghostTrails: true,

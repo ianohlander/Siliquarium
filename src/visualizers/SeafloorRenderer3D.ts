@@ -18,6 +18,11 @@ import {
 import { TaxonomyNomenclature } from '../core/paleontology/TaxonomyNomenclature.js';
 import { KinematicsOverlay } from './KinematicsOverlay.js';
 import { ColonyKinematicsRecorder, LensViewMode } from '../engine/kinematics/ColonyKinematicsRecorder.js';
+import {
+  VISUAL_CLARITY_DEFAULTS,
+  computeSporeRenderSpec,
+  computeSpotlightAlphaMultiplier
+} from './presentation/VisualClarityConfig.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -116,9 +121,9 @@ export class SeafloorRenderer3D {
   }
 
   // Visual filter and noise reduction controls
-  public filterSyncytium: 'all' | 'selected' | 'off' = 'all';
+  public filterSyncytium: 'all' | 'selected' | 'off' = VISUAL_CLARITY_DEFAULTS.syncytiumFilter;
   public filterShowAuras: boolean = true;
-  public filterShowTrophicRays: boolean = true;
+  public filterShowTrophicRays: boolean = VISUAL_CLARITY_DEFAULTS.showTrophicRays;
   public filterShowStreamingBeads: boolean = true;
   private currentVent: IVentTelemetry | null = null;
   private readonly activePreyCoords: Set<string> = new Set();
@@ -1557,11 +1562,17 @@ export class SeafloorRenderer3D {
   }
 
   private drawPelagicSpore(cx: number, cy: number, radius: number): void {
-    const r = Math.max(3, radius * 0.25 * (1.0 + 0.15 * Math.sin(this.plumeTime * 4)));
-    const grad = this.ctx.createRadialGradient(cx, cy, 1, cx, cy, r * 2.0);
-    grad.addColorStop(0, '#fef08a'); grad.addColorStop(0.6, '#eab308'); grad.addColorStop(1, 'rgba(234, 179, 8, 0)');
-    this.ctx.fillStyle = grad; this.ctx.beginPath();
-    this.ctx.arc(cx, cy, r * 2.0, 0, Math.PI * 2); this.ctx.fill();
+    const spec = computeSporeRenderSpec(radius);
+    const prevAlpha = this.ctx.globalAlpha;
+    this.ctx.globalAlpha = prevAlpha * spec.alpha;
+    this.ctx.fillStyle = spec.coreColor;
+    this.ctx.beginPath();
+    this.ctx.arc(cx, cy, spec.radius, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.strokeStyle = spec.rimColor;
+    this.ctx.lineWidth = 0.7;
+    this.ctx.stroke();
+    this.ctx.globalAlpha = prevAlpha;
   }
 
   private drawDynamicActionBorders(hex: IProjectedHex, radius: number): void {
@@ -2101,9 +2112,10 @@ export class SeafloorRenderer3D {
       return;
     }
 
-    if (this.selectedCoord !== null && !isTarget) {
-      // Focus dimming: Dim non-selected cells so target silicoid and its colony pop with high contrast
-      this.ctx.globalAlpha = origAlpha * (this.calmMotionEnabled ? 0.40 : 0.55);
+    const hasActiveSpotlight = this.selectedCoord !== null || this.safariTargetCoord !== null;
+    if (hasActiveSpotlight && !isTarget) {
+      // 3D Spotlight dimming: Dim non-focal cells to ~22% opacity so focused specimen & colony pop
+      this.ctx.globalAlpha = origAlpha * computeSpotlightAlphaMultiplier(true, false);
     }
 
     const col = this.colonyByCoordKey.get(hex.pore.coord.toKey());
@@ -2250,17 +2262,20 @@ export class SeafloorRenderer3D {
       isSyncytium: hex.pore.isSyncytium
     });
 
-    // 1. Outer bioluminescent energetic aura with taxonomic species signature
+    // 1. Outer bioluminescent energetic aura with capped alpha for crisp dense boundaries
     if (this.filterShowAuras) {
-      const auraR = Math.min(60, bodyR * breath * 1.30);
-      const auraGrad = this.ctx.createRadialGradient(cx, cy, bodyR * 0.35, cx, cy, auraR);
+      const auraR = Math.min(48, bodyR * breath * VISUAL_CLARITY_DEFAULTS.auraRadiusFactor);
+      const auraGrad = this.ctx.createRadialGradient(cx, cy, bodyR * 0.45, cx, cy, auraR);
       auraGrad.addColorStop(0, taxon.auraColor);
       auraGrad.addColorStop(0.65, taxon.accentColor);
       auraGrad.addColorStop(1, 'transparent');
+      const auraPrevAlpha = this.ctx.globalAlpha;
+      this.ctx.globalAlpha = Math.min(auraPrevAlpha, VISUAL_CLARITY_DEFAULTS.auraMaxAlpha);
       this.ctx.fillStyle = auraGrad;
       this.ctx.beginPath();
       this.ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
       this.ctx.fill();
+      this.ctx.globalAlpha = auraPrevAlpha;
     }
 
     // 2. Cellular lipid membrane & cytoplasm body - Dynamic Multi-Lens Morphological Depiction!

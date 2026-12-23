@@ -24,6 +24,7 @@ import { BioBank } from '../engine/storage/BioBank.js';
 import { GlossaryModal } from './GlossaryModal.js';
 import { AudioSynthesizer } from './AudioSynthesizer.js';
 import { NaturalistAdvancedScanner } from './NaturalistAdvancedScanner.js';
+import { SpecimenFocusCoordinator } from './presentation/SpecimenFocusCoordinator.js';
 
 export type FocusCoordFn = (coord: HexCoord3D) => void;
 
@@ -1307,6 +1308,18 @@ export class NaturalistAssistant {
     this.onFocusCoord?.(exemplar.coord);
     this.close();
     this.openFieldScope(exemplar);
+    this.updateSafariCoPilotDOM(exemplar);
+    const tele = this.currentTelemetry ?? this.world.exportTelemetry();
+    for (const listener of this.safariSpecimenListeners) {
+      listener(exemplar, tele, false);
+    }
+    SpecimenFocusCoordinator.getInstance().focus({
+      coord: exemplar.coord,
+      specimenId: exemplar.id,
+      title: exemplar.title,
+      subtitle: exemplar.subtitle,
+      source: fromSafari ? 'safari-copilot' : 'naturalist-drawer',
+    });
   }
 
   /**
@@ -1384,6 +1397,9 @@ export class NaturalistAssistant {
     }
     document.body.classList.remove('has-field-scope-active');
     this.currentScopeExemplar = null;
+    if (!document.body.classList.contains('mode-safari')) {
+      SpecimenFocusCoordinator.getInstance().clear();
+    }
     if (this.wasRunningBeforeOpen && this.loop && !this.loop.isRunning()) {
       this.loop.start();
       this.wasRunningBeforeOpen = false;
@@ -1454,10 +1470,21 @@ export class NaturalistAssistant {
     const exemplar = this.activeExemplars[this.currentSafariIndex];
     this.currentScopeExemplar = exemplar;
     this.updateSafariCoPilotDOM(exemplar);
+    if (this.fieldScopeEl && !this.fieldScopeEl.classList.contains('hidden')) {
+      this.openFieldScope(exemplar);
+    }
     const tele = this.currentTelemetry ?? this.world.exportTelemetry();
     for (const listener of this.safariSpecimenListeners) {
       listener(exemplar, tele, skipFlyTo);
     }
+    SpecimenFocusCoordinator.getInstance().focus({
+      coord: exemplar.coord,
+      specimenId: exemplar.id,
+      title: exemplar.title,
+      subtitle: exemplar.subtitle,
+      source: 'safari-copilot',
+      skipCameraFlyTo: skipFlyTo,
+    });
   }
 
   public selectSpecimenByCoord(coord: HexCoord3D, skipFlyTo: boolean = false): boolean {

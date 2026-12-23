@@ -11,6 +11,12 @@ import { ColonyKinematicsRecorder, HistologicalStain, LensViewMode } from '../en
 import { PoreWorkshop } from '../core/domain/PoreWorkshop.js';
 import { MotifScanner } from '../core/paleontology/MotifScanner.js';
 import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
+import { HistologicalLegendWidget } from './presentation/HistologicalLegendWidget.js';
+import {
+  binTimelinePips,
+  renderBinnedPipsHtml,
+  IRawTimelinePip
+} from './presentation/ScrubberPipBinner.js';
 
 export interface IChronicleBarCallbacks {
   readonly onFrameChange?: (frameIndex: number) => void;
@@ -52,10 +58,12 @@ export class ChroniclePlaybackBar {
   private pinnedCladeBadge: HTMLElement | null = null;
   private oscilloscopeEl: HTMLElement | null = null;
   private scopeBtnEl: HTMLButtonElement | null = null;
+  private readonly legendWidget: HistologicalLegendWidget;
 
   constructor(recorder: ColonyKinematicsRecorder, callbacks: IChronicleBarCallbacks = {}) {
     this.recorder = recorder;
     this.callbacks = callbacks;
+    this.legendWidget = new HistologicalLegendWidget();
     this.initDOM();
   }
 
@@ -232,7 +240,7 @@ export class ChroniclePlaybackBar {
           <div class="chronicle-drawer-card">
             <div class="chronicle-card-header">👁️ DYNAMIC OVERLAYS</div>
             <div class="chronicle-toggles-grid">
-              <button class="chronicle-toggle-btn active" data-toggle="trophicRays" title="Trophic Feeding Siphons & Predation Beams">⚡ Trophic Rays</button>
+              <button class="chronicle-toggle-btn" data-toggle="trophicRays" title="Trophic Feeding Siphons & Predation Beams (Opt-in)">⚡ Trophic Rays</button>
               <button class="chronicle-toggle-btn active" data-toggle="slimeStreaming" title="Treadmilling Forward Token Streaming Chevrons">🌊 Slime Streaming</button>
               <button class="chronicle-toggle-btn active" data-toggle="apoptosisHalos" title="Trailing-Edge Programmed Apoptosis Dissolution Halos">👻 Apoptosis Halos</button>
               <button class="chronicle-toggle-btn active" data-toggle="ghostTrails" title="Ghost Slime Centroid Path History">👣 Ghost Trails</button>
@@ -454,6 +462,7 @@ export class ChroniclePlaybackBar {
       btn.addEventListener('click', () => {
         const stain = btn.getAttribute('data-stain') as HistologicalStain;
         this.recorder.setStain(stain);
+        this.legendWidget.setStain(stain);
         stainBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         this.callbacks.onStainChange?.(stain);
@@ -552,6 +561,8 @@ export class ChroniclePlaybackBar {
   public show(): void {
     this.isVisible = true;
     this.containerEl?.classList.remove('hidden');
+    this.legendWidget.setStain(this.recorder.currentStain);
+    this.legendWidget.setVisible(true);
     this.updateTransportUI();
     this.updateLoopUI();
     this.updatePinUI();
@@ -561,6 +572,7 @@ export class ChroniclePlaybackBar {
   public hide(): void {
     this.isVisible = false;
     this.containerEl?.classList.add('hidden');
+    this.legendWidget.setVisible(false);
     this.toggleDrawer(false);
     this.toggleZenMode(false);
     this.toggleOscilloscope(false);
@@ -693,6 +705,11 @@ export class ChroniclePlaybackBar {
     if (this.isOscilloscopeOpen && this.oscilloscopeEl) {
       this.renderOscilloscopeContent(currentFrame);
     }
+
+    // 7. Keep Histological Legend synchronized when Tour or Lab changes stain
+    if (this.legendWidget.getActiveStain() !== this.recorder.currentStain) {
+      this.legendWidget.setStain(this.recorder.currentStain);
+    }
   }
 
   public rebuildEventPips(): void {
@@ -704,15 +721,7 @@ export class ChroniclePlaybackBar {
       return;
     }
 
-    interface IPipItem {
-      frameIndex: number;
-      pct: number;
-      tip: string;
-      icon: string;
-      track: 'logic' | 'trophic' | 'symbiosis' | 'chelation' | 'shock';
-    }
-
-    const rawPips: IPipItem[] = [];
+    const rawPips: IRawTimelinePip[] = [];
     const step = Math.max(1, Math.floor(count / 300));
     for (let i = 0; i < count; i += step) {
       const f = allFrames[i];
@@ -792,34 +801,8 @@ export class ChroniclePlaybackBar {
       return;
     }
 
-    // Cluster pips that lie within <= 2.0% timeline distance
-    const clusters: IPipItem[][] = [];
-    let currentCluster: IPipItem[] = [rawPips[0]];
-
-    for (let i = 1; i < rawPips.length; i++) {
-      const pip = rawPips[i];
-      if (pip.pct - currentCluster[0].pct <= 2.0) {
-        currentCluster.push(pip);
-      } else {
-        clusters.push(currentCluster);
-        currentCluster = [pip];
-      }
-    }
-    clusters.push(currentCluster);
-
-    let pipsHtml = '';
-    for (const cluster of clusters) {
-      const firstPip = cluster[0];
-      const avgPct = cluster.reduce((sum, p) => sum + p.pct, 0) / cluster.length;
-      if (cluster.length === 1) {
-        pipsHtml += `<div class="chronicle-event-pip pip-${firstPip.track}" data-frame="${firstPip.frameIndex}" style="left:${firstPip.pct.toFixed(2)}%; cursor:pointer;" title="Frame ${firstPip.frameIndex}: ${firstPip.tip}">${firstPip.icon}</div>`;
-      } else {
-        const uniqueIcons = Array.from(new Set(cluster.map(p => p.icon))).join('');
-        const tooltip = `Milestone Cluster (${cluster.length} events):\n` + cluster.map(p => `• Frame ${p.frameIndex}: [${p.track.toUpperCase()}] ${p.tip}`).join('\n');
-        pipsHtml += `<div class="chronicle-event-pip pip-cluster" data-frame="${firstPip.frameIndex}" style="left:${avgPct.toFixed(2)}%; cursor:pointer;" title="${tooltip}">${uniqueIcons}×${cluster.length}</div>`;
-      }
-    }
-    this.eventPipsContainer.innerHTML = pipsHtml;
+    const bins = binTimelinePips(rawPips, 20);
+    this.eventPipsContainer.innerHTML = renderBinnedPipsHtml(bins);
 
     // Attach click handlers to pips so clicking scrubs directly to the event frame
     this.eventPipsContainer.querySelectorAll('.chronicle-event-pip').forEach(el => {
