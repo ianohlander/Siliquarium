@@ -10,6 +10,7 @@ import {
   IKinematicFrame
 } from '../engine/kinematics/ColonyKinematicsRecorder.js';
 import type { IChronicleTourStop, TourStopCategory } from './ChronicleTourGuide.js';
+import { EmergentOrganismRecognizer } from './EmergentOrganismRecognizer.js';
 import {
   EvolutionaryFeatureDetector,
   IGenomeFeatureProfile,
@@ -88,6 +89,42 @@ const STOP_TEMPLATES: Readonly<Record<NovelEvolutionaryFeature, IStopTemplate>> 
     title: 'High-Dimensional Sensory Connectome',
     subtitle: 'Cross-Modal Integration of 4+ Environmental Channels',
     narrative: 'This organism wires four or more distinct sensory input channels into its internal logic, integrating chemical, thermal, acoustic, and quorum cues into coordinated responses.'
+  },
+  CONDITIONAL_ROUTER_MUX: {
+    category: 'CONDITIONAL_ROUTER_MUX',
+    badge: 'SIGNAL ROUTER',
+    badgeColor: '#0ea5e9',
+    icon: '🎛️',
+    title: 'Context-Switching Conditional Router',
+    subtitle: 'Multiplexer-Like Sensory Routing (3+ Inputs)',
+    narrative: 'This specimen uses gated AND/OR/NOT branches to switch between sensory streams based on environmental context.'
+  },
+  QUORUM_SOCIAL_COORDINATOR: {
+    category: 'QUORUM_SOCIAL_COORDINATOR',
+    badge: 'QUORUM SENSING',
+    badgeColor: '#14b8a6',
+    icon: '📢',
+    title: 'Quorum-Sensing Social Coordinator',
+    subtitle: 'Diffusible Pheromone & Density-Aware Regulation',
+    narrative: 'Integrates local quorum/redox pheromone density (IN7) into multi-fragment gene expression to coordinate collective timing.'
+  },
+  SUBSTRATE_D_NITROGEN_CATALYST: {
+    category: 'SUBSTRATE_D_NITROGEN_CATALYST',
+    badge: 'SUBSTRATE D',
+    badgeColor: '#84cc16',
+    icon: '⚗️',
+    title: 'Ammoniotrophic Nitrogen-Catalyst Specialist',
+    subtitle: 'Stream D Secondary Nitrogen-Donor Metabolism',
+    narrative: 'Expresses specialized Stream D porins coupled to catalytic circuits, exploiting secondary nitrogen-donor gradients.'
+  },
+  MULTIMODAL_PHYSICAL_SENSOR: {
+    category: 'MULTIMODAL_PHYSICAL_SENSOR',
+    badge: 'MULTI-SENSOR',
+    badgeColor: '#f43f5e',
+    icon: '👁️',
+    title: 'Multi-Modal Physical Precursor Sensor',
+    subtitle: 'Concurrent IR, Acoustic, Mechano & Redox Sensing',
+    narrative: 'Combines two or more physical sensory porin modalities to detect multi-stage geological precursors before toxic surges arrive.'
   }
 });
 
@@ -115,6 +152,7 @@ export class ChronicleAdvancedStopCurator {
     for (const [feature, match] of bestByFeature.entries()) {
       stops.push(ChronicleAdvancedStopCurator.buildStop(feature, match, frames));
     }
+    stops.push(...EmergentOrganismRecognizer.curateEmergentStops(frames));
     return stops;
   }
 
@@ -123,6 +161,8 @@ export class ChronicleAdvancedStopCurator {
     frameIndex: number,
     pct: number
   ): IScrubberPipItem | null {
+    const emergentPip = EmergentOrganismRecognizer.detectEmergentTimelinePip(frame, frameIndex, pct);
+    if (emergentPip) return emergentPip;
     for (const body of frame.bodies) {
       for (const cell of body.cells) {
         if (!cell.tapeBitstring) continue;

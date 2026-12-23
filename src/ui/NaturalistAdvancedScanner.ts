@@ -6,6 +6,7 @@
  */
 
 import { IPoreTelemetry } from '../engine/SimulationTelemetry.js';
+import { EmergentOrganismRecognizer } from './EmergentOrganismRecognizer.js';
 import {
   EvolutionaryFeatureDetector,
   IGenomeFeatureProfile,
@@ -98,6 +99,54 @@ const FEATURE_DESCRIPTORS: Readonly<Record<NovelEvolutionaryFeature, IFeatureExe
     ecologicalRole: 'Multi-Modal Sensory-Motor Integration & Proto-Cognition',
     citation: 'White, J. G., et al. (1986). Phil. Trans. R. Soc. B 314, 1-340.',
     fieldMarks: ['4+ distinct IN0–IN7 sensory channels wired', 'Cross-modal environmental filtering', 'Emergent reflex connectome topology']
+  },
+  CONDITIONAL_ROUTER_MUX: {
+    id: 'ga_conditional_router',
+    category: 'circuit',
+    badge: 'SIGNAL ROUTER',
+    badgeColor: '#0ea5e9',
+    title: 'Context-Switching Conditional Router',
+    subtitle: 'Multiplexer-Like Gating • Control-Switched Sensory Routing',
+    naturalFunction: 'Combines AND, OR, and NOT gating across three or more inputs to selectively route one sensory stream over another depending on environmental context.',
+    ecologicalRole: 'Adaptive Context Switching & Conditional Pathway Selection',
+    citation: 'Ptashne, M. (2004). A Genetic Switch. Cold Spring Harbor Laboratory Press.',
+    fieldMarks: ['3+ inputs gated by AND/OR/NOT branches', 'Context-dependent pathway switching', 'Dynamic metabolic mode selection']
+  },
+  QUORUM_SOCIAL_COORDINATOR: {
+    id: 'ga_quorum_coordinator',
+    category: 'super',
+    badge: 'QUORUM SENSING',
+    badgeColor: '#14b8a6',
+    title: 'Quorum-Sensing Social Coordinator',
+    subtitle: 'Density-Aware Signaling • Diffusible Pheromone Channel (IN7)',
+    naturalFunction: 'Couples the diffusible quorum/redox signaling channel (IN7) into multi-fragment gene regulation, allowing population-density awareness and coordinated colony timing.',
+    ecologicalRole: 'Population Density Sensing & Collective Behavioral Timing',
+    citation: 'Waters, C. M., & Bassler, B. L. (2005). Annu. Rev. Cell Dev. Biol. 21, 319-346.',
+    fieldMarks: ['Active IN7 quorum/redox coupling', 'Multi-fragment density-responsive regulation', 'Collective biofilm or sporulation coordination']
+  },
+  SUBSTRATE_D_NITROGEN_CATALYST: {
+    id: 'ga_substrate_d_catalyst',
+    category: 'trophic',
+    badge: 'SUBSTRATE D',
+    badgeColor: '#84cc16',
+    title: 'Ammoniotrophic Nitrogen-Catalyst Specialist',
+    subtitle: 'PORIN_STREAM_D Exploiter • Secondary Nitrogen Donor Metabolism',
+    naturalFunction: 'Expresses specialized Stream D nitrogen-donor porins coupled to catalytic logic, extracting additional metabolic energy from cold-seep and peripheral ammonia gradients.',
+    ecologicalRole: 'Secondary Nitrogen-Donor Catabolism & Peripheral Niche Exploitation',
+    citation: 'Konneke, M., et al. (2005). Nature 437, 543-546.',
+    fieldMarks: ['Active PORIN_STREAM_D codon expression', 'Catalytic coupling to secondary nitrogen flux', 'Thrives in cold-seep and margin gradients']
+  },
+  MULTIMODAL_PHYSICAL_SENSOR: {
+    id: 'ga_multimodal_sensor',
+    category: 'circuit',
+    badge: 'MULTI-SENSOR',
+    badgeColor: '#f43f5e',
+    title: 'Multi-Modal Physical Precursor Sensor',
+    subtitle: 'Cross-Sensory Porins • IR, Acoustic, Mechano & Redox Coupling',
+    naturalFunction: 'Simultaneously expresses two or more physical sensory porin modalities (infrared thermal flux, baro-acoustic tremors, mechanical contact, or redox dipole), enabling early precursor detection.',
+    ecologicalRole: 'Multi-Modal Physical Precursor Sensing & Early-Warning Filtering',
+    citation: 'Tagkopoulos, I., Liu, Y. C., & Tavazoie, S. (2008). Science 320, 1313-1317.',
+    fieldMarks: ['2+ distinct physical sensory porin types', 'Seismic-thermal precursor sensitivity', 'Cross-modal environmental awareness']
   }
 });
 
@@ -124,6 +173,7 @@ export class NaturalistAdvancedScanner {
     for (const [feature, hit] of bestByFeature.entries()) {
       exemplars.push(NaturalistAdvancedScanner.buildExemplar(feature, hit));
     }
+    exemplars.push(...EmergentOrganismRecognizer.scanLiveExemplars(occupied));
     return exemplars;
   }
 

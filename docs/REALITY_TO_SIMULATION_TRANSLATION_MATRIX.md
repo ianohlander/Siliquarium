@@ -644,18 +644,91 @@ Life did not remain solitary single cells forever. Living pores evolved to coope
 
 ---
 
-## 6. Master Summary Table: The Quick Reference Rosetta Stone
+## 6. Deep-Sea Biomes, Continuous Gradients & Allopatric Speciation
+
+Real ocean floors are not uniform flat plains. Distinct hydrothermal fields, cold seeps, basalt ridges, and deep ocean currents create overlapping physical and chemical micro-environments. Siliquarium models these environmental subtleties in explicit physical terms so that organisms face genuine, spatially structured selection pressures without any target-function smuggling ($I_+ = 0$).
+
+---
+
+### 6.1 Coexisting Hydrothermal & Abyssal Biomes
+
+Rather than cycling the entire seafloor through one uniform chemical state, Siliquarium supports four distinct regional biomes (`BiomeProfile.ts`) with continuous scalar profiles:
+
+| Biome Profile | 🌿 Natural Geological Analog | Temperature | pH | Dominant Chemistry & Physical Regime | Primary Ecological Niche |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Alkaline Serpentinite** | *Lost City* warm alkaline vent field | $75^\circ\text{C}$ | $9.6$ | High Stream A ($H_2$) & Stream C (methane), low heavy-metal toxin ($0.12$), gentle seismic activity | Stable autotrophs, `Cit+` methane exploiters, multi-organ cooperators |
+| **Acidic Black Smoker** | Volcanic mid-ocean ridge sulfide chimney | $340^\circ\text{C}$ | $3.1$ | High Stream B ($H_2S$/oxidizer), severe heavy-metal toxin ($0.80$), intense IR flux & seismic tremors | Allosteric `NOT` shields, precursor-anticipating memory latches, extremophiles |
+| **Cold Seep Methane** | Continental-margin hydrocarbon seep | $12^\circ\text{C}$ | $7.8$ | Very high Stream C (methane) & Stream D (ammonia/nitrogen donor), minimal toxicity ($0.08$) | Secondary-substrate (`Cit+` / Stream D) specialists & low-stress lineages |
+| **Anoxic Basalt Trench** | Dark abyssal fault crevice | $4^\circ\text{C}$ | $7.4$ | Scarce primary fuel ($0.15\text{--}0.30$), cold ambient water, negligible thermal IR | Ultra-low Landauer misers, detrital scavengers, cryptobiotic sleepers |
+
+---
+
+### 6.2 Continuous Scalar Gradients & Directional Plume Advection
+- 💡 **The Abstract Behavior:** **Anisotropic Gradients.** Resources and hazards vary smoothly across space and lean downstream with prevailing flow rather than switching abruptly on or off.
+- 🌿 **In Nature (Biology):** **Hydrothermal Plume Shear.** Bottom currents bend rising hydrothermal plumes sideways. Microbes living downstream of a chimney bathe in diluted nutrients and warm water, while microbes just a few centimeters upstream sit in frigid, nutrient-poor ambient seawater.
+- ⚡ **In Siliquarium (Digital Reality):** **`BiomeProfileRegistry.sampleMicroEnvironment`.** Every pore samples continuous `[0.0, 1.0]` scalar concentrations (`concentrationA..D`, `toxinConcentration`, `irFlux`, `acousticIntensity`, `redoxPotential`, `quorumSignal`) attenuated by distance and biased by the directional dot product against the active tidal advection vector (`1.0 + 0.35 * dot`).
+
+---
+
+### 6.3 Multi-Timescale Causal Precursor Chains
+- 💡 **The Abstract Behavior:** **Learnable Temporal Causality.** A harmless early signal reliably precedes a dangerous or rewarding event several time steps later, creating natural value for memory and internal clocks.
+- 🌿 **In Nature (Biology):** **Seismic & Thermal Precursors of Eruptive Plumes.** Before a submarine vent discharges a scalding heavy-metal surge, deep magma fractures generate acoustic tremors first, followed by an infrared thermal flash, followed by the arrival of toxic metal-laden fluid.
+- ⚡ **In Siliquarium (Digital Reality):** **`CausalPrecursorChain.ts`.** Generates deterministic physical cascades: an acoustic tremor (`baroAcoustic`) at $t_0$, an infrared flare (`photonIr`) at $t_0 + 5$ ticks, and a toxic heavy-metal surge (`toxinT`) at $t_0 + 10$ ticks, alongside a 180-tick rhythmic tidal current reversal. Organisms that evolve memory latches, internal clocks, or multi-modal sensors can anticipate hazards purely from physical cues.
+
+---
+
+### 6.4 Local Resource Depletion & Quorum-Sensing Pheromones
+- 💡 **The Abstract Behavior:** **Density-Dependent Feedback & Social Signaling.** Crowded populations deplete local food and release chemical cues that reveal neighborhood density.
+- 🌿 **In Nature (Biology):** **Microbial Resource Drawdown & Bacterial Quorum Sensing.** Dense bacterial biofilms exhaust local sugar faster than diffusion replenishes it—forcing rare-substrate switching—and secrete autoinducer pheromones (*Vibrio fischeri*, *Pseudomonas*) to coordinate collective behavior once a population threshold is reached.
+- ⚡ **In Siliquarium (Digital Reality):** **`LocalChemistryField.ts`.** Actively feeding cells draw down local pore concentrations (`depletionA..D`), which regenerate gradually via vent advection—creating physical negative frequency-dependent selection. Secreted `quorumSignal` molecules diffuse across the 6 planar hex neighbors and feed directly into sensory channel `IN7`.
+
+---
+
+### 6.5 Rugged 3D Geology & Twin-Basin Allopatric Speciation
+- 💡 **The Abstract Behavior:** **Geographic Isolation & Divergent Evolution.** Physical barriers divide a population into isolated sub-environments that evolve along separate trajectories, with occasional migrants testing reproductive and ecological compatibility.
+- 🌿 **In Nature (Biology):** **Mid-Ocean Ridge Fracture Zones & Allopatric Speciation.** Basalt ridges, canyons, and ocean trenches separate hydrothermal vent fields. Rarely, abyssal currents carry larval spores across the gap; over generations, isolated populations diverge into distinct species adapted to their home vent chemistry.
+- ⚡ **In Siliquarium (Digital Reality):** **`RuggedTerrainGenerator.ts` & `TwinBasinWorld.ts`.** Procedural 3D ridges, caves, and canyons break up flat seafloor monopolies, while `TwinBasinWorld` runs two biome-differentiated basins (e.g., Alkaline Serpentinite vs. Acidic Black Smoker) connected by a tidally gated `AbyssalStraitCorridor`. `SpeciationDivergenceTracker` measures live intra- vs. inter-basin Hamming distances, Wright's Fixation Index ($F_{ST}$), clade overlap, and migrant survival while preserving strict First-Law conservation ($\Delta E \equiv 0.000, \Delta M \equiv 0.000$).
+
+---
+
+## 7. Advanced Evolvable Silicoid Architectures (BooleanGA Sync & Open-Ended Bridge)
+
+With the BooleanGA v3.2.0 evolutionary kernel (`src/core/ga/`) and open-ended vent bridge (`VentCircuitBridge.ts`, `OpenEndedToolkitVault.ts`), Siliquarium’s Safari Guide and Video Scrubber now detect and spotlight the full spectrum of higher-order evolved phenotypes:
+
+| Evolved Archetype | 💡 Abstract Concept | 🌿 Natural Biological Analog | ⚡ Digital Reality in Siliquarium |
+| :--- | :--- | :--- | :--- |
+| **Operon DAG Network** | Branched intermediate reuse | Branched metabolic pathways sharing a common intermediate | Upstream prefix AST fragment writes cytoplasmic channel `T0..T5` reused by downstream fragments |
+| **Multi-Output Coordinator** | Parallel multi-organ control | Multi-function cells coordinating metabolism, division, and defense | 3+ concurrent non-trivial AST fragments driving catalysis, septum, shield, and quorum outputs |
+| **Modular Toolkit Promoter** | Reusable subroutine genes | Conserved developmental toolkit genes (*Hox*, *Pax6*) | Phase II promoter codons (`MOD0..MOD3`, `111010..111101`) invoking provenance-verified modules |
+| **Ohno Paralogue Lineage** | Duplication & divergence | Vertebrate gene families (globins, cone opsins) | Tandemly duplicated multi-codon cassettes (`>= 20` codons) allowing safe neofunctionalization |
+| **Conditional Signal Router** | Context-switched routing | Inducible genetic switches (*lac* operon) & signal multiplexers | AST fragment combining `AND`, `OR`, and `NOT` across 3+ inputs to switch pathways by context |
+| **Quorum Coordinator** | Density-aware timing | Bacterial quorum sensing (*Vibrio*, *Pseudomonas*) | Multi-fragment circuit coupling diffusible `IN7` pheromone density to collective timing |
+| **Multi-Modal Physical Sensor** | Cross-sensory integration | Mechano-thermal-chemical precursor sensing in deep-sea fauna | Concurrent expression of 2+ physical sensory porins (`PHOTON_IR`, `BARO_ACOUSTIC`, `MECHANO_TOUCH`, `ELECTRO_REDOX`) |
+| **Multicellular Proto-Nervous Organism** | Distributed body-wide signaling | Early metazoan nerve nets (*Hydra*) & *C. elegans* reflex arcs | Connected syncytial colony (`>= 2` cells) whose members carry sensory connectomes or operon DAGs |
+| **Stimulus-Driven Motile Silicoid** | Sensorimotor navigation | Chemotactic *E. coli* & phototactic *Dictyostelium* slugs | Active directional treadmilling (`CHEMOTACTIC_ADVANCE`, `THERMAL_EVASION`, `PREDATORY_ENCIRCLE`) coupled to sensory logic |
+| **Biome-Endemic Extremophile** | Specialized isolated niche | Hadal fissure & black-smoker rim extremophiles | Multi-generation lineage persisting in extreme elevation (`z < 0` or `z >= 3`) or toxic micro-biomes |
+
+---
+
+## 8. Master Summary Table: The Quick Reference Rosetta Stone
 
 | Phenomenon | 💡 The Abstract Concept | 🌿 In Nature (Biology) | ⚡ In Siliquarium (Digital Reality) |
 | :--- | :--- | :--- | :--- |
 | **Water Column** | Permeable space with zero movement resistance | Saline deep-ocean fluid ($P \sim 25\text{ MPa}$) | Clear cells with `medium === AQUEOUS_FLUID` |
 | **Basalt Bedrock** | Solid, impenetrable barrier boundary | Quenched volcanic pillow basalt rock | Impassable hexagonal pores with `isBasalt: true` |
 | **Hydrothermal Vent** | Point-source periodic fuel oscillator | Alkaline deep-sea volcanic hydrothermal chimney | Central caldera $[0,0,0]$ venting `Stream A` & `Stream B` |
-| **Living Silicoid** | Self-maintaining, energy-harvesting agent | Lithotrophic single-celled proto-microbe | Active `PoreCell` instance with CMOS netlist |
-| **Genome Safe** | Inert, protected instruction archive | Quiescent double-stranded DNA chromosome | Immutable 60-bit string in `GenomeSafe.ts` |
-| **Pore Workshop** | Active catalytic machine doing physical work | Catalytic enzyme network in rock cavity | Evaluated directed logic graph in `PoreWorkshop.ts` |
+| **Regional Biomes** | Distinct coexisting chemical habitats | Lost-City alkaline vents, black smokers, cold seeps, trenches | `BiomeProfileRegistry` continuous scalar fields (`pH`, temp, `A..D`, toxin) |
+| **Plume Advection** | Directional current shear | Abyssal bottom currents bending vent plumes | Directional dot-product bias (`1.0 + 0.35 * dot`) along tidal vector |
+| **Causal Precursor Chain** | Multi-step physical warning sequence | Seismic tremor → thermal flare → eruptive metal plume | `CausalPrecursorChain` (`t0` acoustic → `t0+5` IR → `t0+10` toxin) |
+| **Local Depletion & Quorum** | Density-dependent feedback & social cue | Microbial nutrient drawdown & autoinducer pheromones | `LocalChemistryField` per-pore drawdown + diffusing `quorumSignal` (`IN7`) |
+| **Twin-Basin Strait** | Geographic isolation & rare migration | Fracture-zone ocean corridors driving allopatric speciation | `TwinBasinWorld` + `AbyssalStraitCorridor` + live Wright's $F_{ST}$ tracker |
+| **Living Silicoid** | Self-maintaining, energy-harvesting agent | Lithotrophic single-celled proto-microbe | Active `PoreCell` instance with CMOS netlist / Prefix AST bridge |
+| **Genome Safe** | Inert, protected instruction archive | Quiescent double-stranded DNA chromosome | Immutable 6-bit codon string in `GenomeSafe.ts` |
+| **Operon Channels (`T0..T5`)** | Shared internal signal pool | Branched intracellular metabolic pathways | Cytoplasmic DAG channels reusing upstream AST outputs |
+| **Toolkit Promoters (`MOD0..MOD3`)** | Reusable genetic subroutines | Conserved *Hox* / developmental toolkit genes | Provenance-verified `BioModuleRegistry` slots & Ohno paralogues |
+| **Pore Workshop** | Active catalytic machine doing physical work | Catalytic enzyme network in rock cavity | Evaluated directed logic graph in `PoreWorkshop.ts` / `VentCircuitBridge.ts` |
 | **Cell Battery** | Finite capacitor storing usable work | Proton Motive Force ($\Delta p \approx 200\text{ mV}$) | Integer token register ($0\dots100$) in `PoreBattery.ts` |
-| **Landauer Cost** | Physical heat fee for changing information | Energetic cost of proofreading & turnover | $-1\text{ energy token}$ burned per gate flip |
+| **Landauer Cost** | Physical heat fee for changing information | Energetic cost of proofreading & turnover | $-1\text{ energy token}$ burned per physical gate flip |
 | **Cell Death (Lysis)**| Relaxation of structured order into entropy | Autolysis into scavengeable detrital corpse | Pore state $\to \text{LYSIS}$; carcass tokens left on seafloor |
 | **Cell Division** | Symmetrical replication into open space | Asexual mitosis into adjacent rock cavity | Budding into adjacent pore when $E \ge 100 \land M \ge 40$ |
 | **NOT Gate** | Inversion and veto clamp | Allosteric inhibition / poison shutdown | Primitive inverter turning toxic bit $1 \to 0$ to prevent damage |

@@ -123,51 +123,63 @@ export async function runStage26() {
   const hgtChild = OpenEndedRecombinator.conjugateHorizontalTransfer(safeA, safeB, prng);
   assert.strictEqual(hgtChild.length(), safeA.length());
 
-  // 7. Safari & Video Scrubber Guide Feature Recognition
-  // Construct a rich genome containing: deep composite AST (depth >= 4, nodes >= 7), T0 operon ref,
-  // 3+ non-trivial fragments, 4+ sensory inputs (IN0..IN3), MOD0 promoter ('111010'), and tandem cassette repeat
-  const deepFrag = '000000' + '001000' + '010000' + '010100' + '011000' + '000000' + '011100' + '100000'; // AND (OR (NOT IN0) IN1) (AND IN2 IN3)
+  // 7. Safari & Video Scrubber Guide Complete Archetype Recognition
+  // Construct a rich genome containing all 10 molecular/circuit features:
+  // deep composite router AST (AND/OR/NOT, depth >= 4, nodes >= 7), T0 operon ref, 3+ fragments,
+  // 4+ sensory inputs including IN7 (quorum), MOD0 promoter ('111010'), Stream D ('101010'),
+  // 2+ physical sensory modalities (PHOTON_IR '000110' + BARO_ACOUSTIC '010000'), and tandem repeat
+  const deepFrag = '000000' + '001000' + '010000' + '010100' + '011000' + '000000' + '011100' + '101100'; // AND (OR (NOT IN0) IN1) (AND IN2 IN7)
   const operonFrag = '000000' + '101110' + '011000'; // AND T0 IN1
-  const thirdFrag = '001000' + '010100' + '011100'; // OR IN0 IN2
+  const thirdFrag = '001000' + '010100' + '101010'; // OR IN0 IN6 (101010 = Stream D codon)
   const tandem = '000000010100' + '000000010100'; // 2-codon tandem repeat
-  const richTape = deepFrag + operonFrag + thirdFrag + '111010' + tandem + '111111111111';
+  const richTape = deepFrag + operonFrag + thirdFrag + '111010' + '000110' + tandem + '111111111111';
 
   const profile = EvolutionaryFeatureDetector.analyze(richTape);
-  assert.ok(profile.features.includes('OPERON_DAG_SHARING'), 'Must detect OPERON_DAG_SHARING');
-  assert.ok(profile.features.includes('MULTI_OUTPUT_COORDINATION'), 'Must detect MULTI_OUTPUT_COORDINATION');
-  assert.ok(profile.features.includes('CALLABLE_TOOLKIT_PROMOTER'), 'Must detect CALLABLE_TOOLKIT_PROMOTER');
-  assert.ok(profile.features.includes('OHNO_TANDEM_DUPLICATION'), 'Must detect OHNO_TANDEM_DUPLICATION');
-  assert.ok(profile.features.includes('DEEP_COMPOSITE_AST'), 'Must detect DEEP_COMPOSITE_AST');
-  assert.ok(profile.features.includes('HIGH_DIM_SENSORY_CONNECTOME'), 'Must detect HIGH_DIM_SENSORY_CONNECTOME');
+  const expectedFeatures = [
+    'OPERON_DAG_SHARING', 'MULTI_OUTPUT_COORDINATION', 'CALLABLE_TOOLKIT_PROMOTER',
+    'OHNO_TANDEM_DUPLICATION', 'DEEP_COMPOSITE_AST', 'HIGH_DIM_SENSORY_CONNECTOME',
+    'CONDITIONAL_ROUTER_MUX', 'QUORUM_SOCIAL_COORDINATOR', 'SUBSTRATE_D_NITROGEN_CATALYST',
+    'MULTIMODAL_PHYSICAL_SENSOR'
+  ];
+  for (const f of expectedFeatures) {
+    assert.ok(profile.features.includes(f), `Must detect ${f}`);
+  }
 
   const mockPore = {
-    coord: ventOrigin, state: 'OCCUPIED', isBasalt: false, isAqueous: false,
+    coord: new HexCoord3D(0, 0, 3), state: 'OCCUPIED', isBasalt: false, isAqueous: false,
     energy: 80, matter: 20, age: 50, generation: 12, gateCount: 6, gateTypes: ['AND', 'OR', 'NOT'],
-    hasSpore: false, tapeBitstring: richTape, catalyticYield: 4, toggleCount: 2, primaryActive: true
+    hasSpore: false, hasSeptum: true, isSyncytium: true, syncytiumMemberCount: 4, isDifferentiated: true,
+    tapeBitstring: richTape, catalyticYield: 4, toggleCount: 2, primaryActive: true
   };
   const safariCards = NaturalistAdvancedScanner.scanNovelGaExemplars([mockPore]);
-  assert.strictEqual(safariCards.length, 6, 'Safari guide must surface all 6 novel GA exemplar cards');
+  assert.strictEqual(safariCards.length, 13, `Safari guide must surface all 13 novel & emergent exemplar cards (got ${safariCards.length})`);
+  assert.ok(safariCards.some(c => c.id === 'emergent_multicellular_proto_nervous'), 'Safari must detect Multicellular Proto-Nervous Organism');
+  assert.ok(safariCards.some(c => c.id === 'emergent_stimulus_driven_motile'), 'Safari must detect Stimulus-Driven Motile Silicoid');
+  assert.ok(safariCards.some(c => c.id === 'emergent_biome_extremophile'), 'Safari must detect Biome-Endemic Extremophile');
 
+  const cellSnap = {
+    coord: new HexCoord3D(0, 0, 3), energy: 80, matter: 20, roleName: 'Sensory', roleColor: '#ec4899', roleGlyph: '●',
+    gateCount: 6, gateTypes: ['AND', 'OR', 'NOT'], tapeBitstring: richTape,
+    primaryActive: true, hasOrganelle: false, hasSpore: false, operonStates: [true]
+  };
   const mockFrame = {
     tick: 100, timestamp: 0, environmentalEvent: null,
     vent: { nozzleCoord: ventOrigin, streamA: true, streamB: true, toxinT: false, thermalFlux: 1 },
     bodies: [{
-      bodyId: 'b1', cladeId: 'c1', speciesName: 'Test', isMulticellularDifferentiated: false,
-      isClonalColony: false, clusterIndex: 0, organismId: 'o1', bodyTopology: 'SOLITARY',
-      color: '#06b6d4', centroid: { x: 0, y: 0, z: 0 }, velocity: { vx: 0, vy: 0, vz: 0 },
-      speed: 0, heading: 0, behavior: 'SESSILE_ANCHOR', slimeTrail: [], isEncircling: false,
-      cells: [{
-        coord: ventOrigin, energy: 80, matter: 20, roleName: 'Core', roleColor: '#06b6d4', roleGlyph: '●',
-        gateCount: 6, gateTypes: ['AND', 'OR', 'NOT'], tapeBitstring: richTape,
-        primaryActive: true, hasOrganelle: false, hasSpore: false, operonStates: [true]
-      }]
+      bodyId: 'b1', cladeId: 'c1', speciesName: 'ProtoNeuroColony', isMulticellularDifferentiated: true,
+      isClonalColony: true, clusterIndex: 0, organismId: 'o1', bodyTopology: 'BRANCHED',
+      color: '#ec4899', centroid: { x: 0, y: 0, z: 3 }, velocity: { vx: 0.2, vy: 0.1, vz: 0 },
+      speed: 0.22, heading: 0.4, behavior: 'CHEMOTACTIC_ADVANCE', slimeTrail: [], isEncircling: false,
+      cells: [cellSnap, { ...cellSnap, coord: new HexCoord3D(1, 0, 3), roleName: 'Motor' }]
     }],
     trophicRays: [], streamingChevrons: [], apoptosisHalos: []
   };
   const tourStops = ChronicleAdvancedStopCurator.curateNovelStops([mockFrame]);
-  assert.strictEqual(tourStops.length, 6, 'Video Scrubber Tour Guide must curate all 6 novel GA stops');
+  assert.strictEqual(tourStops.length, 13, `Video Scrubber Tour Guide must curate all 13 novel & emergent stops (got ${tourStops.length})`);
+  assert.ok(tourStops.some(s => s.category === 'MULTICELLULAR_PROTO_NERVOUS'), 'Video Scrubber must curate Multicellular Proto-Nervous stop');
+  assert.ok(tourStops.some(s => s.category === 'STIMULUS_DRIVEN_MOTILITY'), 'Video Scrubber must curate Stimulus-Driven Motility stop');
   const pip = ChronicleAdvancedStopCurator.detectNovelTimelinePip(mockFrame, 0, 50);
-  assert.ok(pip !== null && pip.track === 'logic', 'Video Scrubber bar must emit clickable timeline pip');
+  assert.ok(pip !== null && pip.icon === '🧭', 'Video Scrubber bar must emit stimulus-driven motility timeline pip');
 
-  console.log('    ✓ Verified Biomes, Scalar Gradients, Causal Precursors, Local Chemistry, Rugged 3D Terrain, Twin-Basin Speciation, Open-Ended GA Bridge & Nature Guides.');
+  console.log('    ✓ Verified Biomes, Scalar Gradients, Causal Precursors, Local Chemistry, Rugged 3D Terrain, Twin-Basin Speciation, Open-Ended GA Bridge & All 13 Guide Archetypes.');
 }

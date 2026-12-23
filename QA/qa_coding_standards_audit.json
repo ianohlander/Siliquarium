@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-23T02:09:14.854Z",
-  "totalFiles": 149,
+  "timestamp": "2026-12-23T02:38:50.907Z",
+  "totalFiles": 150,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -22,8 +22,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lineCount": 2506,
-      "overBudget": 2206
+      "lineCount": 2513,
+      "overBudget": 2213
     },
     {
       "file": "src/ui/LabFlyout.ts",
