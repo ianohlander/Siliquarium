@@ -10,3 +10,6 @@ export * from './storage/SimulationSnapshotManager.js';
 export * from './storage/EvolutionaryVersionManager.js';
 export * from './remote/RemoteSimulationClient.js';
 export * from '../server/HeadlessSimulationHost.js';
+export * from './environment/LocalChemistryField.js';
+export * from './environment/RuggedTerrainGenerator.js';
+export * from './speciation/index.js';

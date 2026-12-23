@@ -48,6 +48,7 @@ import { runStage22 } from './stage22_headless_server_and_remote_sync.mjs';
 import { runStage23 } from './stage23_sensory_porins_sparse_engine_and_tactical_deck.mjs';
 import { runStage24 } from './stage24_adversarial_zero_smuggling_audit.mjs';
 import { runStage25 } from './stage25_boolean_ga_sync.mjs';
+import { runStage26 } from './stage26_biomes_twin_basin_and_open_ended_bridge.mjs';
 
 console.log('=========================================');
 console.log('🐠 Siliquarium Comprehensive Test Suite');
@@ -55,7 +56,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 26;
+const totalStages = 27;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -558,6 +559,11 @@ await runAsyncStage(24, 'Testing Dembski Adversarial Zero-Smuggling Audit (I_+ =
 // Stage 25: BooleanGA v3.2.0 (GaEngine v2.0.0) Synced Genetic Algorithm & Nested Architecture Evolution
 await runAsyncStage(25, 'Testing BooleanGA v3.2.0 Synced GA Engine, Callable Vault, Lineage & BioHDL Hierarchy', async () => {
   await runStage25();
+});
+
+// Stage 26: Rich Biomes, Scalar Gradients, Rugged 3D Terrain, Twin-Basin Speciation & Open-Ended GA Bridge
+await runAsyncStage(26, 'Testing Rich Biomes, Causal Precursors, Rugged 3D Geology, Twin-Basin Speciation & Open-Ended Bridge', async () => {
+  await runStage26();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

@@ -27,6 +27,8 @@ export * from './domain/Pore.js';
 export * from './physics/PhysicalConstants.js';
 export * from './physics/VentPhysics.js';
 export * from './physics/ThermodynamicLedger.js';
+export * from './physics/BiomeProfile.js';
+export * from './physics/CausalPrecursorChain.js';
 
 // Analysis Subsystem
 export * from './analysis/CircuitAdvantageAnalyzer.js';

@@ -1,8 +1,8 @@
 {
-  "totalFiles": 134,
+  "totalFiles": 145,
   "filesBySubsystem": {
-    "core": 56,
-    "engine": 32,
+    "core": 61,
+    "engine": 38,
     "server": 3,
     "ui": 34,
     "visualizers": 8

@@ -39,3 +39,7 @@ export * from './biohdl/BioHdlHierarchyEngine.js';
 export * from './analysis/LenskiBranchEngine.js';
 export * from './analysis/QuineMcCluskey.js';
 export * from './analysis/BiomimeticAblationRunner.js';
+
+export * from './bridge/VentCircuitBridge.js';
+export * from './bridge/OpenEndedToolkitVault.js';
+export * from './bridge/OpenEndedRecombinator.js';
