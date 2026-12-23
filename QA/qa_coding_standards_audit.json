@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-23T01:29:16.314Z",
-  "totalFiles": 146,
+  "timestamp": "2026-12-23T02:09:14.854Z",
+  "totalFiles": 149,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -22,8 +22,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lineCount": 2496,
-      "overBudget": 2196
+      "lineCount": 2506,
+      "overBudget": 2206
     },
     {
       "file": "src/ui/LabFlyout.ts",
@@ -32,13 +32,13 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lineCount": 2053,
-      "overBudget": 1753
+      "lineCount": 2057,
+      "overBudget": 1757
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
-      "lineCount": 1079,
-      "overBudget": 779
+      "lineCount": 1085,
+      "overBudget": 785
     },
     {
       "file": "src/visualizers/KinematicsOverlay.ts",

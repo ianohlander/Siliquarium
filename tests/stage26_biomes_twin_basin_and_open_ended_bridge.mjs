@@ -21,6 +21,9 @@ import {
   TwinBasinWorld,
   SpeciationDivergenceTracker
 } from '../dist/engine/index.js';
+import { EvolutionaryFeatureDetector } from '../dist/ui/EvolutionaryFeatureDetector.js';
+import { NaturalistAdvancedScanner } from '../dist/ui/NaturalistAdvancedScanner.js';
+import { ChronicleAdvancedStopCurator } from '../dist/ui/ChronicleAdvancedStopCurator.js';
 
 export async function runStage26() {
   // 1. Distinct Simultaneous Biomes, Continuous Gradients & Directional Advection
@@ -120,5 +123,51 @@ export async function runStage26() {
   const hgtChild = OpenEndedRecombinator.conjugateHorizontalTransfer(safeA, safeB, prng);
   assert.strictEqual(hgtChild.length(), safeA.length());
 
-  console.log('    ✓ Verified Biomes, Scalar Gradients, Causal Precursors, Local Chemistry, Rugged 3D Terrain, Twin-Basin Speciation & Open-Ended GA Bridge.');
+  // 7. Safari & Video Scrubber Guide Feature Recognition
+  // Construct a rich genome containing: deep composite AST (depth >= 4, nodes >= 7), T0 operon ref,
+  // 3+ non-trivial fragments, 4+ sensory inputs (IN0..IN3), MOD0 promoter ('111010'), and tandem cassette repeat
+  const deepFrag = '000000' + '001000' + '010000' + '010100' + '011000' + '000000' + '011100' + '100000'; // AND (OR (NOT IN0) IN1) (AND IN2 IN3)
+  const operonFrag = '000000' + '101110' + '011000'; // AND T0 IN1
+  const thirdFrag = '001000' + '010100' + '011100'; // OR IN0 IN2
+  const tandem = '000000010100' + '000000010100'; // 2-codon tandem repeat
+  const richTape = deepFrag + operonFrag + thirdFrag + '111010' + tandem + '111111111111';
+
+  const profile = EvolutionaryFeatureDetector.analyze(richTape);
+  assert.ok(profile.features.includes('OPERON_DAG_SHARING'), 'Must detect OPERON_DAG_SHARING');
+  assert.ok(profile.features.includes('MULTI_OUTPUT_COORDINATION'), 'Must detect MULTI_OUTPUT_COORDINATION');
+  assert.ok(profile.features.includes('CALLABLE_TOOLKIT_PROMOTER'), 'Must detect CALLABLE_TOOLKIT_PROMOTER');
+  assert.ok(profile.features.includes('OHNO_TANDEM_DUPLICATION'), 'Must detect OHNO_TANDEM_DUPLICATION');
+  assert.ok(profile.features.includes('DEEP_COMPOSITE_AST'), 'Must detect DEEP_COMPOSITE_AST');
+  assert.ok(profile.features.includes('HIGH_DIM_SENSORY_CONNECTOME'), 'Must detect HIGH_DIM_SENSORY_CONNECTOME');
+
+  const mockPore = {
+    coord: ventOrigin, state: 'OCCUPIED', isBasalt: false, isAqueous: false,
+    energy: 80, matter: 20, age: 50, generation: 12, gateCount: 6, gateTypes: ['AND', 'OR', 'NOT'],
+    hasSpore: false, tapeBitstring: richTape, catalyticYield: 4, toggleCount: 2, primaryActive: true
+  };
+  const safariCards = NaturalistAdvancedScanner.scanNovelGaExemplars([mockPore]);
+  assert.strictEqual(safariCards.length, 6, 'Safari guide must surface all 6 novel GA exemplar cards');
+
+  const mockFrame = {
+    tick: 100, timestamp: 0, environmentalEvent: null,
+    vent: { nozzleCoord: ventOrigin, streamA: true, streamB: true, toxinT: false, thermalFlux: 1 },
+    bodies: [{
+      bodyId: 'b1', cladeId: 'c1', speciesName: 'Test', isMulticellularDifferentiated: false,
+      isClonalColony: false, clusterIndex: 0, organismId: 'o1', bodyTopology: 'SOLITARY',
+      color: '#06b6d4', centroid: { x: 0, y: 0, z: 0 }, velocity: { vx: 0, vy: 0, vz: 0 },
+      speed: 0, heading: 0, behavior: 'SESSILE_ANCHOR', slimeTrail: [], isEncircling: false,
+      cells: [{
+        coord: ventOrigin, energy: 80, matter: 20, roleName: 'Core', roleColor: '#06b6d4', roleGlyph: '●',
+        gateCount: 6, gateTypes: ['AND', 'OR', 'NOT'], tapeBitstring: richTape,
+        primaryActive: true, hasOrganelle: false, hasSpore: false, operonStates: [true]
+      }]
+    }],
+    trophicRays: [], streamingChevrons: [], apoptosisHalos: []
+  };
+  const tourStops = ChronicleAdvancedStopCurator.curateNovelStops([mockFrame]);
+  assert.strictEqual(tourStops.length, 6, 'Video Scrubber Tour Guide must curate all 6 novel GA stops');
+  const pip = ChronicleAdvancedStopCurator.detectNovelTimelinePip(mockFrame, 0, 50);
+  assert.ok(pip !== null && pip.track === 'logic', 'Video Scrubber bar must emit clickable timeline pip');
+
+  console.log('    ✓ Verified Biomes, Scalar Gradients, Causal Precursors, Local Chemistry, Rugged 3D Terrain, Twin-Basin Speciation, Open-Ended GA Bridge & Nature Guides.');
 }

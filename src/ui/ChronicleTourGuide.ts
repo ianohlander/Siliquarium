@@ -46,6 +46,7 @@ import { BioBank } from '../engine/storage/BioBank.js';
 import { PoreWorkshop } from '../core/domain/PoreWorkshop.js';
 import { MotifScanner } from '../core/paleontology/MotifScanner.js';
 import { MotifType } from '../core/paleontology/NetworkMotif.js';
+import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
 
 export type TourStopCategory =
   | 'MULTICELLULAR_MOTILITY'
@@ -66,6 +67,12 @@ export type TourStopCategory =
   | 'BISTABLE_LATCH_MEMORY'
   | 'ELECTRO_MECHANO_AMBUSH'
   | 'EPIGENETIC_CASTE_SWITCH'
+  | 'OPERON_DAG_NETWORK'
+  | 'MULTI_ORGAN_COORDINATOR'
+  | 'MODULAR_TOOLKIT_PROMOTER'
+  | 'OHNO_PARALOG_EXPANSION'
+  | 'DEEP_COMPOSITE_LOGIC'
+  | 'HIGH_DIM_SENSORY_CONNECTOME'
   | 'FLUKE_BLACK_SWAN_CHIMERA'
   | 'FLUKE_BLACK_SWAN_TITAN'
   | 'FLUKE_BLACK_SWAN_FISSURE_ABYSS'
@@ -2489,6 +2496,9 @@ export class ChronicleTourGuide {
         dynamicCameraFollow: false
       });
     }
+
+    // Curate stops for newly evolvable BooleanGA-synced features (operon DAGs, multi-organ, toolkit promoters, Ohno paralogues, deep logic, connectomes)
+    stops.push(...ChronicleAdvancedStopCurator.curateNovelStops(allFrames));
 
     return stops;
   }

@@ -23,6 +23,7 @@ import { SimulationLoop } from '../engine/SimulationLoop.js';
 import { BioBank } from '../engine/storage/BioBank.js';
 import { GlossaryModal } from './GlossaryModal.js';
 import { AudioSynthesizer } from './AudioSynthesizer.js';
+import { NaturalistAdvancedScanner } from './NaturalistAdvancedScanner.js';
 
 export type FocusCoordFn = (coord: HexCoord3D) => void;
 
@@ -1253,6 +1254,9 @@ export class NaturalistAssistant {
         fieldMarks: ['Neon orchid vampiric aura', 'Assimilated foreign organelle cassette', 'Lytic siphon apparatus']
       });
     }
+
+    // 15. Newly Evolvable BooleanGA-Synced Features (Operon DAG, Multi-Organ, Toolkit Promoters, Ohno Paralogues, Deep Logic, Sensory Connectomes)
+    exemplars.push(...NaturalistAdvancedScanner.scanNovelGaExemplars(occupied));
 
     // Deterministic sorting to ensure rock-solid UI layout with zero jumping or shuffling
     const CATEGORY_ORDER: Record<string, number> = {

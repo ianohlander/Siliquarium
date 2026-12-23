@@ -10,6 +10,7 @@
 import { ColonyKinematicsRecorder, HistologicalStain, LensViewMode } from '../engine/kinematics/ColonyKinematicsRecorder.js';
 import { PoreWorkshop } from '../core/domain/PoreWorkshop.js';
 import { MotifScanner } from '../core/paleontology/MotifScanner.js';
+import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
 
 export interface IChronicleBarCallbacks {
   readonly onFrameChange?: (frameIndex: number) => void;
@@ -768,16 +769,21 @@ export class ChroniclePlaybackBar {
         });
       }
 
-      // Track 5: 🧠 GRN Logic Breakthroughs
-      const logicCell = f.bodies.flatMap(b => b.cells).find(c => c.gateCount >= 3);
-      if (logicCell) {
-        rawPips.push({
-          frameIndex: i,
-          pct,
-          tip: `Logic Circuit Complexity: ${logicCell.gateCount} Gates (${logicCell.roleName || 'GRN'})`,
-          icon: '🧠',
-          track: 'logic'
-        });
+      // Track 5: 🧠 GRN Logic Breakthroughs & Newly Evolvable BooleanGA Features
+      const novelPip = ChronicleAdvancedStopCurator.detectNovelTimelinePip(f, i, pct);
+      if (novelPip) {
+        rawPips.push(novelPip);
+      } else {
+        const logicCell = f.bodies.flatMap(b => b.cells).find(c => c.gateCount >= 3);
+        if (logicCell) {
+          rawPips.push({
+            frameIndex: i,
+            pct,
+            tip: `Logic Circuit Complexity: ${logicCell.gateCount} Gates (${logicCell.roleName || 'GRN'})`,
+            icon: '🧠',
+            track: 'logic'
+          });
+        }
       }
     }
 
