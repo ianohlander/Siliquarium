@@ -38,8 +38,7 @@ const MAX_TROPHIC_RAY_WORLD_DIST = 3.5;
 const TOUR_FOCAL_ZONE_WORLD_RADIUS = 4.5;
 
 /**
- * Returns true when a 3D world position lies inside the Guided Tour focal cluster
- * (~2.5 pore radii around the active spotlight target, highlighting 4–16 focal cells).
+ * Returns true when a 3D world position lies inside the Guided Tour focal cluster.
  */
 export function isWithinTourFocalZone(
   worldPos: IVector3,
@@ -54,8 +53,7 @@ export function isWithinTourFocalZone(
 }
 
 /**
- * Filters out screen-spanning starburst rays (> 2 pore radii) and, during Guided Tours,
- * restricts interaction rays to the immediate focal cluster around the spotlight.
+ * Filters out screen-spanning starburst rays and restricts rays to the focal cluster during Tours.
  */
 export function isRayAllowedDuringTour(
   fromW: IVector3,
@@ -65,23 +63,17 @@ export function isRayAllowedDuringTour(
   const dx = toW.x - fromW.x;
   const dy = toW.y - fromW.y;
   const dz = toW.z - fromW.z;
-  if (dx * dx + dy * dy + dz * dz > MAX_TROPHIC_RAY_WORLD_DIST * MAX_TROPHIC_RAY_WORLD_DIST) {
-    return false;
-  }
+  if (dx * dx + dy * dy + dz * dz > MAX_TROPHIC_RAY_WORLD_DIST * MAX_TROPHIC_RAY_WORLD_DIST) return false;
   if (!tourSpotlight) return true;
-  const mid: IVector3 = {
-    x: (fromW.x + toW.x) * 0.5,
-    y: (fromW.y + toW.y) * 0.5,
-    z: (fromW.z + toW.z) * 0.5,
-  };
-  return isWithinTourFocalZone(mid, tourSpotlight, TOUR_FOCAL_ZONE_WORLD_RADIUS);
+  return isWithinTourFocalZone(
+    { x: (fromW.x + toW.x) * 0.5, y: (fromW.y + toW.y) * 0.5, z: (fromW.z + toW.z) * 0.5 },
+    tourSpotlight,
+    TOUR_FOCAL_ZONE_WORLD_RADIUS
+  );
 }
 
 /**
- * Computes a close-up Tour camera target with a dynamic bounding-sphere distance
- * boost for large colonies (e.g. 291-cell rosettes) and a rightward screen offset
- * compensating for the left-docked Tour card so the focal cluster sits centered
- * in the unobstructed right half (x ≈ 62–72%) without clipping.
+ * Computes close-up Tour camera target framing in the unobstructed right half (x ≈ 62–74%).
  */
 export function computeTourCameraFraming(
   focalWorldPos: IVector3,
@@ -91,16 +83,11 @@ export function computeTourCameraFraming(
 ): ITourFrameResult {
   const sizeBoost = colonyCellCount > 12 ? Math.min(10.0, Math.sqrt(colonyCellCount) * 0.48) : 0;
   const clampedDist = Math.max(9.0, Math.min(26.0, requestedDistance * 0.82 + sizeBoost));
-  // Shift camera target left in camera-right axis so focal cluster sits in right-half safe zone
   const rightX = Math.cos(cameraAzimuth);
   const rightZ = -Math.sin(cameraAzimuth);
-  const shiftMag = clampedDist * (colonyCellCount > 40 ? 0.12 : 0.09);
+  const shiftMag = clampedDist * (colonyCellCount > 40 ? 0.24 : 0.22);
   return {
-    target: {
-      x: focalWorldPos.x - rightX * shiftMag,
-      y: focalWorldPos.y,
-      z: focalWorldPos.z - rightZ * shiftMag,
-    },
+    target: { x: focalWorldPos.x - rightX * shiftMag, y: focalWorldPos.y, z: focalWorldPos.z - rightZ * shiftMag },
     distance: clampedDist,
   };
 }
@@ -117,7 +104,7 @@ const DEFAULT_LOGIC_THEME: IEventGlyphTheme = {
 };
 
 const EVENT_GLYPH_RULES: readonly IEventGlyphRule[] = [
-  { keywords: ['PREDATION', 'LYSIS', 'AUTOPHAGY', 'NECRO'], theme: { ringColor: '#ef4444', accentColor: '#fca5a5', kind: 'predation' } },
+  { keywords: ['PREDATION', 'SCAVENG', 'LYSIS', 'AUTOPHAGY', 'NECRO'], theme: { ringColor: '#f59e0b', accentColor: '#fde047', kind: 'predation' } },
   { keywords: ['BASALT', 'CHELATION', 'GEOCHEM', 'SIDEROPHORE'], theme: { ringColor: '#14b8a6', accentColor: '#5eead4', kind: 'chelation' } },
   { keywords: ['MOTILITY', 'MIGRATION', 'TREADMILL', 'SWARM'], theme: { ringColor: '#38bdf8', accentColor: '#bae6fd', kind: 'motility' } },
   { keywords: ['SPORE', 'DISPERSAL', 'RADIATION'], theme: { ringColor: '#facc15', accentColor: '#fef08a', kind: 'dispersal' } },
@@ -190,7 +177,12 @@ function drawCategoryEventGlyph(
   opts: IEventGlyphDrawOpts
 ): void {
   const { pos, baseR, theme, heading } = opts;
-  if (theme.kind === 'predation' || theme.kind === 'motility') {
+  if (theme.kind === 'predation') {
+    drawGoldenCarcassSiphon(ctx, pos, baseR, heading);
+    return;
+  }
+
+  if (theme.kind === 'motility') {
     const startX = pos.x - Math.cos(heading) * (baseR + 24);
     const startY = pos.y - Math.sin(heading) * (baseR + 24);
     const tipX = pos.x - Math.cos(heading) * (baseR * 0.45);
@@ -219,6 +211,36 @@ function drawCategoryEventGlyph(
   ctx.beginPath();
   ctx.arc(pos.x, pos.y, baseR * 1.45, 0, Math.PI * 2);
   ctx.fill();
+}
+
+function drawGoldenCarcassSiphon(
+  ctx: CanvasRenderingContext2D,
+  pos: { x: number; y: number },
+  baseR: number,
+  heading: number
+): void {
+  // Glowing golden detrital carcass core & ring
+  const glow = ctx.createRadialGradient(pos.x, pos.y, 2, pos.x, pos.y, baseR * 0.92);
+  glow.addColorStop(0, 'rgba(254, 240, 138, 0.78)');
+  glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.36)');
+  glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, baseR * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, baseR * 0.48, 0, Math.PI * 2);
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // Bright amber-gold catabolic siphon beam into carcass
+  const startX = pos.x - Math.cos(heading) * (baseR + 30);
+  const startY = pos.y - Math.sin(heading) * (baseR + 30);
+  const tipX = pos.x - Math.cos(heading) * (baseR * 0.52);
+  const tipY = pos.y - Math.sin(heading) * (baseR * 0.52);
+  drawBoldDirectionalArrow(ctx, { x: startX, y: startY }, { x: tipX, y: tipY }, '#f59e0b');
 }
 
 function drawBoldDirectionalArrow(

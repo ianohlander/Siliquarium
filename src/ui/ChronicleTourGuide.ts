@@ -148,6 +148,7 @@ export interface IChronicleTourCallbacks {
   readonly onLensChange?: (lens: LensViewMode) => void;
   readonly onStainChange?: (stain: HistologicalStain) => void;
   readonly onTourSpotlightChange?: (spotlight: ITourSpotlightSpec | null) => void;
+  readonly onRaysToggleSync?: (enabled: boolean) => void;
 }
 
 export class ChronicleTourGuide {
@@ -381,6 +382,9 @@ export class ChronicleTourGuide {
           this.recorder.toggleOverlay(toggleKey);
         }
       }
+    }
+    if (needsTrophicRays || stop.recommendedOverlays?.trophicRays === true) {
+      this.callbacks.onRaysToggleSync?.(true);
     }
     this.playbackBar.syncOverlayButtons?.();
 

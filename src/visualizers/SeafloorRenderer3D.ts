@@ -1178,7 +1178,8 @@ export class SeafloorRenderer3D {
     // Border stroke: Suppressed on fading cells or organic plasmodium occupied hexes
     const suppressOutline = lensBehavior.suppressHexOutline && hex.pore.state === PoreState.OCCUPIED && !isSelected && !isHovered;
     if (!suppressOutline && (alpha >= 0.20 || isSelected)) {
-      const baseWidth = isSelected ? 2.6 : (isHovered ? 1.8 : 1.0);
+      const styleWidth = 'lineWidth' in subStyle ? subStyle.lineWidth : 1.0;
+      const baseWidth = isSelected ? 2.6 : (isHovered ? 1.8 : styleWidth);
       this.ctx.lineWidth = Math.max(0.2, baseWidth * Math.min(1.0, alpha * 2.0));
       this.ctx.stroke();
     }
@@ -2003,7 +2004,7 @@ export class SeafloorRenderer3D {
               }
 
               if (this.activeLensMode === 'plasmodium') {
-                drawPlasmodiumBridge(this.ctx, { x: ax, y: ay, r: 10 }, { x: bx, y: by, r: 10 }, 'rgba(16, 185, 129, 0.55)');
+                drawPlasmodiumBridge(this.ctx, { x: ax, y: ay, r: 10 }, { x: bx, y: by, r: 10 }, 'rgba(16, 185, 129, 0.30)');
                 continue;
               }
 

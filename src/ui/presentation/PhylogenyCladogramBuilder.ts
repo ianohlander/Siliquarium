@@ -29,7 +29,7 @@ const TAXON_TRAIT_RULES: readonly ITaxonTraitRule[] = [
   { keywords: ['SUBSTRATE C', 'CITRATE', 'CIT+'], shortTaxon: 'Citrate Synth', traitBadge: '[Cit+]', innovationPill: '🧪 Cit+' },
   { keywords: ['ROSETTE', 'SYNCYT', 'COLONIAL', 'METAZOAN'], shortTaxon: 'Rosette Colony', traitBadge: '[Multi]', innovationPill: '🌸 Rosette' },
   { keywords: ['CONDUCTOR', 'LOVLEY', 'NANOWIRE', 'WIRE'], shortTaxon: "Lovley's Conductor", traitBadge: '[4-Gate]', innovationPill: '⚡ +PMF' },
-  { keywords: ['OHNO', 'DUPL', 'PARALOG'], shortTaxon: "Ohno's Dupl", traitBadge: '[+2x]', innovationPill: '🧬 +2x' },
+  { keywords: ['OHNO', 'DUPL', 'PARALOG'], shortTaxon: "Ohno's Duplicated", traitBadge: '[+2x]', innovationPill: '🧬 +2x' },
   { keywords: ['LENSKI', 'POTENTIAT', 'LTEE'], shortTaxon: "Lenski's Cit+", traitBadge: '[LTEE]', innovationPill: '🧪 Cit+' },
   { keywords: ['OSCILLATOR', 'PACEMAKER', 'CLOCK', 'PULSE'], shortTaxon: 'Pacemaker Osc', traitBadge: '[Osc]', innovationPill: '⚡ +Osc' },
   { keywords: ['LATCH', 'BISTABLE', 'MEMORY', 'PAVLOV'], shortTaxon: 'Bistable Latch', traitBadge: '[Mem]', innovationPill: '⚡ +Mem' },
@@ -132,7 +132,7 @@ function groupCladesByHierarchy(
 function renderInternalInnovationPill(x: number, y: number, pillText: string): string {
   const pillW = Math.max(46, pillText.length * 5.6 + 10);
   const px = x - pillW * 0.5;
-  const py = y - 16;
+  const py = Math.max(3, y - 26);
   return `
     <g class="phylo-innovation-pill">
       <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW.toFixed(1)}" height="13" rx="6" fill="rgba(15, 23, 42, 0.94)" stroke="#38bdf8" stroke-width="0.9" />

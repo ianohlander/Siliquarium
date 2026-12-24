@@ -127,11 +127,13 @@ export function renderProportionalSparklineHtml(data: ISparklineTrackData): stri
         <polygon points="${areaPts}" fill="rgba(16, 185, 129, 0.14)" />
         <polyline points="${tempPts}" fill="none" stroke="rgba(245, 158, 11, 0.78)" stroke-width="1.4" />
         <polyline points="${bioPts}" fill="none" stroke="#10b981" stroke-width="1.8" />
+        <rect x="2" y="2" width="118" height="11" rx="3" fill="rgba(7, 13, 24, 0.82)" />
+        <text x="6" y="10" text-anchor="start" font-family="monospace" font-size="7.5" font-weight="700">
+          <tspan fill="#34d399">Biomass</tspan>
+          <tspan fill="#64748b"> · </tspan>
+          <tspan fill="#fbbf24">Plume °C</tspan>
+        </text>
       </svg>
-      <div class="chronicle-spark-legend">
-        <span class="spark-leg-bio">Biomass</span>
-        <span class="spark-leg-temp">Plume °C</span>
-      </div>
       ${pinButtons}
     </div>
   `;

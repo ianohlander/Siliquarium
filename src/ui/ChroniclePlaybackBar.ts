@@ -572,6 +572,7 @@ export class ChroniclePlaybackBar {
     this.containerEl?.classList.add('hidden');
     this.legendWidget.setVisible(false);
     this.toggleDrawer(false);
+    document.body.classList.remove('chronicle-drawer-open');
     this.toggleZenMode(false);
     this.toggleOscilloscope(false);
     this.recorder.pause();
@@ -582,10 +583,9 @@ export class ChroniclePlaybackBar {
   }
 
   public toggleDrawer(open?: boolean): void {
-    if (!this.drawerEl) return;
     this.isDrawerOpen = open !== undefined ? open : !this.isDrawerOpen;
-
     document.body.classList.toggle('chronicle-drawer-open', this.isDrawerOpen);
+    if (!this.drawerEl) return;
 
     if (this.isDrawerOpen) {
       this.drawerEl.classList.remove('hidden');

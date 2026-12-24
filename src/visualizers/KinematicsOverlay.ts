@@ -39,7 +39,7 @@ import {
   isRayAllowedDuringTour
 } from './scivis/TourEventSpotlightRenderer.js';
 import { drawStainedCellSphere } from './scivis/StainedCellRenderer.js';
-import { drawTourLeaderCallouts } from './scivis/TourCalloutOverlay.js';
+import { drawTourLeaderCallouts, resolveLiveFocalAnchors } from './scivis/TourCalloutOverlay.js';
 
 export interface IKinematicRenderContext {
   ctx: CanvasRenderingContext2D;
@@ -166,7 +166,15 @@ export class KinematicsOverlay {
       if (spotScreen && spotScreen.depth > 0) {
         drawTourEventSpotlight(renderCtx.ctx, spotScreen, tourSpotlight, this.pulsePhase);
       }
-      drawTourLeaderCallouts(renderCtx.ctx, renderCtx.camera, tourSpotlight, { w: renderCtx.w, h: renderCtx.h });
+      const liveAnchors = resolveLiveFocalAnchors(frame.bodies, tourSpotlight, {
+        bodyId: pinnedBodyId,
+        cladeId: pinnedCladeId,
+      });
+      drawTourLeaderCallouts(renderCtx.ctx, renderCtx.camera, tourSpotlight, {
+        w: renderCtx.w,
+        h: renderCtx.h,
+        liveAnchors,
+      });
     }
 
     // 8. Render Environmental Event Banner if an active shock exists

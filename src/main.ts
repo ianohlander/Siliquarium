@@ -643,6 +643,10 @@ class SiliquariumApp {
         },
         onTourSpotlightChange: (spotlight) => {
           this.seafloorRenderer.tourSpotlight = spotlight;
+        },
+        onRaysToggleSync: (enabled) => {
+          this.seafloorRenderer.filterShowTrophicRays = enabled;
+          this.controls.syncFilterUI();
         }
       }
     );

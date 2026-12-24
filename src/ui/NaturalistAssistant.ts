@@ -1472,8 +1472,16 @@ export class NaturalistAssistant {
     return this.currentScopeExemplar;
   }
 
+  private clearStaleRoleHighlight(): void {
+    if (this.activeRoleHighlightName !== null) {
+      this.activeRoleHighlightName = null;
+      this.onRoleHighlightSelected?.(null);
+    }
+  }
+
   public selectSafariSpecimen(index: number, skipFlyTo: boolean = false): void {
     if (this.activeExemplars.length === 0) return;
+    this.clearStaleRoleHighlight();
     this.currentSafariIndex = (index + this.activeExemplars.length) % this.activeExemplars.length;
     const exemplar = this.activeExemplars[this.currentSafariIndex];
     this.currentScopeExemplar = exemplar;
@@ -1514,6 +1522,7 @@ export class NaturalistAssistant {
 
   public nextSafariSpecimen(): void {
     if (this.activeExemplars.length === 0) return;
+    this.clearStaleRoleHighlight();
     AudioSynthesizer.getInstance().playSafariTransition();
     if (document.body.classList.contains('mode-safari')) {
       this.selectSafariSpecimen(this.currentSafariIndex + 1);
@@ -1525,6 +1534,7 @@ export class NaturalistAssistant {
 
   public prevSafariSpecimen(): void {
     if (this.activeExemplars.length === 0) return;
+    this.clearStaleRoleHighlight();
     AudioSynthesizer.getInstance().playSafariTransition();
     if (document.body.classList.contains('mode-safari')) {
       this.selectSafariSpecimen(this.currentSafariIndex - 1);

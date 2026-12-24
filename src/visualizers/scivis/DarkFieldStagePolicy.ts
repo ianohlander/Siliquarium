@@ -31,6 +31,10 @@ export interface IWaterCapVisualStyle {
   readonly alpha: number;
 }
 
+function isNonLatticeBioLens(mode: LensViewMode): boolean {
+  return mode === 'vascular' || mode === 'plasmodium' || mode === 'potential';
+}
+
 /**
  * Determines whether confocal dark-field staging should engage automatically.
  */
@@ -75,7 +79,7 @@ export function resolveSubstrateVisualStyle(
     return resolveBasaltStyle(pore.coord.z, isDarkFieldStaged(ctx));
   }
 
-  return resolveBenthicPoreStyle(pore, isDarkFieldStaged(ctx));
+  return resolveBenthicPoreStyle(pore, isDarkFieldStaged(ctx), ctx.activeLensMode);
 }
 
 function resolveBasaltStyle(z: number, darkField: boolean): ISubstrateVisualStyle {
@@ -133,12 +137,24 @@ const CARCASS_LIGHT_STYLE: ISubstrateVisualStyle = {
   suppressFill: false,
 };
 
-function resolveBenthicPoreStyle(pore: IPoreTelemetry, darkField: boolean): ISubstrateVisualStyle {
+function resolveBenthicPoreStyle(
+  pore: IPoreTelemetry,
+  darkField: boolean,
+  activeLensMode: LensViewMode
+): ISubstrateVisualStyle {
   if (pore.state === PoreState.CARCASS) {
     return darkField ? CARCASS_DARK_STYLE : CARCASS_LIGHT_STYLE;
   }
 
   if (pore.state === PoreState.OCCUPIED) {
+    if (isNonLatticeBioLens(activeLensMode)) {
+      return {
+        fillStyle: '#0c1421',
+        strokeStyle: 'rgba(56, 130, 168, 0.14)',
+        lineWidth: 0.7,
+        suppressFill: false,
+      };
+    }
     const lineWidth = darkField ? 0.75 : 0.95;
     return {
       fillStyle: darkField ? '#0c1421' : '#122030',

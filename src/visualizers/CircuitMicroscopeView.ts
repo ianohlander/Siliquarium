@@ -15,7 +15,7 @@ import {
   drawPorinSourceBadge,
   drawDualOperonRibbon
 } from './presentation/CircuitMicroscopePolish.js';
-import { drawCompactSensorRailAndWiring } from './presentation/CompactNetlistWiring.js';
+import { createCompactNetlistProjector, drawCompactSensorRailAndWiring } from './presentation/CompactNetlistWiring.js';
 
 export class CircuitMicroscopeView {
   private readonly canvas: HTMLCanvasElement;
@@ -266,10 +266,11 @@ export class CircuitMicroscopeView {
       const organelleTag = pore.hasOrganelle ? ' + Organelle' : '';
       this.drawTextFitted(`${taxon.binomialName} · ${analysis.motifName}${organelleTag}`, 12, 18, w - 24);
 
+      const pmfMv = Math.round(pore.energy * 0.45);
       this.ctx.fillStyle = '#94a3b8';
       this.ctx.font = this.font(10.5);
       this.drawTextFitted(
-        `Pore [${pore.coord.q},${pore.coord.r},${pore.coord.z}] · Gen ${pore.generation} · ${analysis.gateCount} Active Gates · Membrane Potential (PMF): ${pore.energy} mV (${pore.energy} T)`,
+        `Pore [${pore.coord.q},${pore.coord.r},${pore.coord.z}] · Gen ${pore.generation} · ${analysis.gateCount} Active Gates · Membrane Potential (PMF): ${pmfMv} mV (${pore.energy} T)`,
         12,
         34,
         w - 24
@@ -281,7 +282,7 @@ export class CircuitMicroscopeView {
       this.drawSchematicNetlist(
         analysis,
         { x: 10, y: compactTop, width: w - 20, height: schematicH },
-        { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv: pore.energy } }
+        { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv } }
       );
       this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 4, width: w - 20, height: ribbonH });
       return;
@@ -375,7 +376,8 @@ export class CircuitMicroscopeView {
     this.ctx.fillStyle = '#cbd5e1';
     this.ctx.font = this.font(13, 'bold');
     this.ctx.textAlign = 'left';
-    this.ctx.fillText(`MEMBRANE POTENTIAL (PMF): ${pore.energy} mV (${pore.energy}/100 T)`, x, y);
+    const pmfMv = Math.round(pore.energy * 0.45);
+    this.ctx.fillText(`MEMBRANE POTENTIAL (PMF): ${pmfMv} mV (${pore.energy}/100 T)`, x, y);
 
     this.ctx.fillStyle = '#1e293b';
     this.ctx.fillRect(x, y + 4, width, 12);
@@ -469,13 +471,15 @@ export class CircuitMicroscopeView {
       contentH -= 20;
     }
 
-    // Map normalized (0..1) coordinates to screen pixels (reserve left rail in compact mode)
+    // Map normalized (0..1) coordinates to screen pixels (reserve left rail & safe vertical spacing in compact mode)
     const railOffset = compactSensor ? 82 : 0;
     const effW = Math.max(80, width - railOffset);
-    const toScreen = (pt: { x: number; y: number }) => ({
-      x: x + railOffset + pt.x * effW,
-      y: contentY + pt.y * contentH
-    });
+    const toScreen = compactSensor
+      ? createCompactNetlistProjector({ x, contentY, effW, contentH, railOffset, gateCount: analysis.gateCount })
+      : (pt: { x: number; y: number }) => ({
+          x: x + railOffset + pt.x * effW,
+          y: contentY + pt.y * contentH
+        });
 
     if (compactSensor) {
       drawCompactSensorRailAndWiring(this.ctx, {

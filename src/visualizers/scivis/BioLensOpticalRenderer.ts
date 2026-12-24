@@ -139,12 +139,13 @@ export function drawPlasmodiumCellMembrane(
   fresnel.addColorStop(1, accentColor);
 
   ctx.fillStyle = fresnel;
-  ctx.globalAlpha = alpha * 0.86;
+  // Cap stacked vent membrane fill alpha <= 0.34 so central chimney stacks stay crisp
+  ctx.globalAlpha = Math.min(0.34, alpha * 0.42);
   ctx.fill();
 
   ctx.strokeStyle = isSelected ? '#ffffff' : (isColonyMember ? '#a7f3d0' : accentColor);
   ctx.lineWidth = isSelected ? 2.8 : (isColonyMember ? 1.85 : 1.45);
-  ctx.globalAlpha = Math.min(0.95, alpha * 0.94);
+  ctx.globalAlpha = Math.min(0.88, alpha * 0.85);
   ctx.stroke();
 
   // Internal biological cell nucleus dot

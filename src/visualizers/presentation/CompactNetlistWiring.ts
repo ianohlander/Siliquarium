@@ -26,6 +26,34 @@ export interface ICompactSensorRailOptions {
   readonly toScreen: (pt: { x: number; y: number }) => { x: number; y: number };
 }
 
+export interface ICompactProjectorOpts {
+  readonly x: number;
+  readonly contentY: number;
+  readonly effW: number;
+  readonly contentH: number;
+  readonly railOffset: number;
+  readonly gateCount: number;
+}
+
+/**
+ * Builds a vertical-safe coordinate projector for compact docked Safari netlists
+ * using `rowStep = Math.min(48, availableH / Math.max(1, gateCount))` so 2-3 gate
+ * circuits sit completely inside the docked canvas with zero bottom clipping.
+ */
+export function createCompactNetlistProjector(
+  opts: ICompactProjectorOpts
+): (pt: { x: number; y: number }) => { x: number; y: number } {
+  const { x, contentY, effW, contentH, railOffset, gateCount } = opts;
+  const availableH = Math.max(36, contentH - 28);
+  const rowStep = Math.min(48, availableH / Math.max(1, gateCount));
+  const spanH = Math.min(availableH, Math.max(rowStep, gateCount * rowStep));
+  const topPad = Math.max(14, (contentH - spanH) * 0.5);
+  return (pt: { x: number; y: number }) => ({
+    x: x + railOffset + pt.x * effW,
+    y: Math.max(contentY + 14, Math.min(contentY + contentH - 14, contentY + topPad + pt.y * spanH)),
+  });
+}
+
 function buildSensorChannels(
   vent: IVentTelemetry,
   pmfMv: number,
@@ -37,7 +65,7 @@ function buildSensorChannels(
     { id: 'porin_A', tag: 'STR-A', isHigh: vent.streamA, color: '#38bdf8', frac: 0.18 },
     { id: 'porin_B', tag: 'STR-B', isHigh: vent.streamB, color: '#34d399', frac: 0.40 },
     { id: 'porin_T', tag: 'TOX-T', isHigh: vent.toxinT, color: '#f43f5e', frac: 0.62 },
-    { id: 'porin_R', tag: 'REDOX', isHigh: pmfMv >= 35, color: '#facc15', frac: 0.84 },
+    { id: 'porin_R', tag: 'REDOX', isHigh: pmfMv >= 16, color: '#facc15', frac: 0.84 },
   ];
   return defs.map(d => ({
     id: d.id,

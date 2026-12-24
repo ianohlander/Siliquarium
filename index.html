@@ -9299,6 +9299,165 @@
       color: #e0f2fe;
     }
 
+    /* Round-6 Surgical Precision Polish (9.5+/10 across 1280x720 & 1.5x DPI) */
+    /* Category 1: 1280px Top-Header Fit (zero right-edge clipping) */
+    @media (max-width: 1360px) {
+      header {
+        padding: 0 6px;
+        gap: 4px;
+      }
+      .brand-section {
+        gap: 4px;
+      }
+      .brand-logo {
+        width: 24px;
+        height: 24px;
+      }
+      .brand-title {
+        font-size: 0.80rem;
+      }
+      .portal-btn,
+      .workspace-tab,
+      .workspace-mode-btn {
+        padding: 3px 5px;
+        font-size: 0.65rem;
+        gap: 2px;
+      }
+      .portal-btn span:first-child,
+      .workspace-mode-btn .mode-icon {
+        display: none;
+      }
+      .deeplab-academic-toolbar {
+        gap: 3px;
+      }
+      .deeplab-select {
+        max-width: 118px;
+        font-size: 0.62rem;
+        padding: 2px 4px;
+      }
+      .deeplab-export-btn {
+        padding: 3px 5px;
+        font-size: 0.62rem;
+      }
+      .hud-vital-cluster {
+        padding: 2px 5px;
+        gap: 3px;
+      }
+      .telemetry-row {
+        gap: 2px;
+      }
+      .telemetry-item {
+        padding: 2px 4px !important;
+      }
+      .telemetry-label {
+        font-size: 0.50rem !important;
+      }
+      .telemetry-value {
+        font-size: 0.68rem !important;
+      }
+      .header-actions,
+      .hud-action-group {
+        gap: 3px;
+      }
+      .header-btn,
+      .hud-btn,
+      #hud-tools-more-btn {
+        padding: 3px 5px !important;
+        font-size: 0.64rem !important;
+      }
+    }
+
+    /* Category 3: Responsive 1280px Chronicle Controls Drawer (zero occlusion) */
+    @media (max-width: 1400px) {
+      .chronicle-control-drawer {
+        width: 330px;
+      }
+      body.chronicle-drawer-open .floating-layers-pill {
+        right: 344px !important;
+      }
+      body.chronicle-drawer-open .chronicle-playback-bar,
+      body.chronicle-drawer-open .chronicle-playback-dock {
+        max-width: calc(100vw - 360px) !important;
+        width: calc(100vw - 360px) !important;
+        left: 16px !important;
+        transform: none !important;
+      }
+      body.chronicle-drawer-open .histological-legend-pill {
+        left: 16px !important;
+        transform: none !important;
+        max-width: calc(100vw - 360px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Category 4: Sticky Guided Tour Playback Footer (never below 720px fold) */
+    .tour-hud-controls,
+    .tour-footer-actions {
+      position: sticky;
+      bottom: 0;
+      background: rgba(9, 14, 26, 0.96);
+      padding-top: 6px;
+      padding-bottom: 2px;
+      border-top: 1px solid rgba(51, 65, 85, 0.45);
+      z-index: 5;
+    }
+
+    /* Category 5: Above-the-Fold Phylogeny Clade Table at 720px Height */
+    @media (max-height: 780px) {
+      .phylogeny-modal-card {
+        height: 92vh;
+        max-height: 92vh !important;
+      }
+      .phylogeny-header {
+        padding: 8px 16px;
+      }
+      .phylogeny-ribbon,
+      .phylo-kpi-grid {
+        padding: 6px 16px;
+        gap: 6px;
+      }
+      .ribbon-card {
+        padding: 4px 8px;
+      }
+      .ribbon-val {
+        font-size: 0.95rem;
+      }
+      .phylo-tab-bar {
+        padding: 4px 16px 0 16px;
+      }
+      .phylo-tab-btn {
+        padding: 5px 10px;
+        font-size: 0.74rem;
+      }
+      .phylo-tab-pane {
+        padding: 8px 16px;
+        gap: 6px;
+        overflow: hidden;
+      }
+      .phylo-charts-container {
+        margin-bottom: 2px;
+      }
+      .phylo-chart-panel {
+        padding: 5px 8px;
+      }
+      .phylo-svg-chart,
+      .phylo-chart-svg {
+        max-height: 150px;
+      }
+      .phylo-clades-scroll {
+        flex: 1 1 auto;
+        min-height: 185px;
+        max-height: none;
+        overflow-y: auto;
+        gap: 4px;
+      }
+      .phylo-clade-row {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+      }
+    }
+
   </style>
 </head>
 <body class="mode-observatory">
