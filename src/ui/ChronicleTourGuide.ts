@@ -379,9 +379,12 @@ export class ChronicleTourGuide {
     // 6. Play loop automatically
     this.recorder.play();
 
-    // 7. Update UI
+    // 7. Update UI & synchronously enforce default Aspect (Lens + Stain)
     this.renderTourHUD();
     this.bindHUDEvents();
+    if (initialAspect) {
+      this.applyAspect(0);
+    }
     this.playbackBar.update();
   }
 

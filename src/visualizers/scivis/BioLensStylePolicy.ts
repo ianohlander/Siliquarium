@@ -68,7 +68,7 @@ const LENS_BEHAVIORS: Readonly<Record<LensViewMode, IBioLensBehavior>> = {
     showInterCellBeams: true,
     suppressHexOutline: false,
     hideHexFill: false,
-    fluxHighwayQuantile: 0.90,
+    fluxHighwayQuantile: 0.76,
     vascularPinRadius: 4,
     showSyncytialMembrane: true,
     showPotentialContours: false,

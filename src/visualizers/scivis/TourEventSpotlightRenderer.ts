@@ -87,11 +87,11 @@ export function computeTourCameraFraming(
   requestedDistance: number,
   cameraAzimuth: number
 ): ITourFrameResult {
-  const clampedDist = Math.max(7.5, Math.min(18.5, requestedDistance * 0.78));
-  // Shift camera target slightly left in camera-right axis so focal cluster sits in right half
+  const clampedDist = Math.max(8.5, Math.min(18.5, requestedDistance * 0.80));
+  // Shift camera target gently left in camera-right axis so focal cluster sits in right-half safe zone (x ≈ 62-72%)
   const rightX = Math.cos(cameraAzimuth);
   const rightZ = -Math.sin(cameraAzimuth);
-  const shiftMag = clampedDist * 0.18;
+  const shiftMag = clampedDist * 0.085;
   return {
     target: {
       x: focalWorldPos.x - rightX * shiftMag,

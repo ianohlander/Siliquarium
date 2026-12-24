@@ -25,8 +25,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lines": 2527,
-      "overBudget": 2227
+      "lines": 2530,
+      "overBudget": 2230
     },
     {
       "file": "src/ui/LabFlyout.ts",
@@ -35,8 +35,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lines": 2092,
-      "overBudget": 1792
+      "lines": 2105,
+      "overBudget": 1805
     },
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
@@ -133,7 +133,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 611,
+      "line": 614,
       "lines": 1915,
       "overBudget": 1855
     },
@@ -154,7 +154,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 765,
+      "line": 773,
       "lines": 533,
       "overBudget": 473
     },
@@ -203,7 +203,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "bindEvents",
-      "line": 319,
+      "line": 327,
       "lines": 301,
       "overBudget": 241
     },
@@ -294,9 +294,9 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1564,
-      "lines": 189,
-      "overBudget": 129
+      "line": 1572,
+      "lines": 194,
+      "overBudget": 134
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
@@ -490,7 +490,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "ensureElements",
-      "line": 219,
+      "line": 227,
       "lines": 99,
       "overBudget": 39
     },
@@ -651,7 +651,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 415,
+      "line": 418,
       "lines": 71,
       "overBudget": 11
     },
@@ -691,6 +691,13 @@
       "overBudget": 9
     },
     {
+      "file": "src/ui/ChronicleTourGuide.ts",
+      "function": "goToStop",
+      "line": 322,
+      "lines": 68,
+      "overBudget": 8
+    },
+    {
       "file": "src/engine/SimulationWorld.ts",
       "function": "step",
       "line": 754,
@@ -715,13 +722,6 @@
       "file": "src/ui/LabFlyout.ts",
       "function": "updateBrushIndicator",
       "line": 2203,
-      "lines": 65,
-      "overBudget": 5
-    },
-    {
-      "file": "src/ui/ChronicleTourGuide.ts",
-      "function": "goToStop",
-      "line": 322,
       "lines": 65,
       "overBudget": 5
     },
@@ -770,7 +770,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "openFieldScope",
-      "line": 1328,
+      "line": 1336,
       "lines": 62,
       "overBudget": 2
     },
@@ -835,14 +835,14 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 611,
+      "line": 614,
       "complexity": 205,
       "overBudget": 198
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 765,
+      "line": 773,
       "complexity": 120,
       "overBudget": 113
     },
@@ -891,7 +891,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "bindEvents",
-      "line": 319,
+      "line": 327,
       "complexity": 70,
       "overBudget": 63
     },
@@ -968,7 +968,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1564,
+      "line": 1572,
       "complexity": 48,
       "overBudget": 41
     },
@@ -1157,7 +1157,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 415,
+      "line": 418,
       "complexity": 28,
       "overBudget": 21
     },
@@ -1316,6 +1316,13 @@
       "overBudget": 11
     },
     {
+      "file": "src/ui/ChronicleTourGuide.ts",
+      "function": "goToStop",
+      "line": 322,
+      "complexity": 18,
+      "overBudget": 11
+    },
+    {
       "file": "src/ui/ChronicleAnalysisLabModal.ts",
       "function": "bindEvents",
       "line": 102,
@@ -1375,13 +1382,6 @@
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "initDOM",
       "line": 181,
-      "complexity": 17,
-      "overBudget": 10
-    },
-    {
-      "file": "src/ui/ChronicleTourGuide.ts",
-      "function": "goToStop",
-      "line": 322,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1486,7 +1486,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "syncSimulationRunningUI",
-      "line": 665,
+      "line": 673,
       "complexity": 15,
       "overBudget": 8
     },
@@ -1556,7 +1556,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateTelemetry",
-      "line": 695,
+      "line": 703,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1633,7 +1633,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "freezeCurrentSpecimen",
-      "line": 490,
+      "line": 493,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1794,7 +1794,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "syncSafariCoPilotVitals",
-      "line": 727,
+      "line": 735,
       "complexity": 11,
       "overBudget": 4
     },
@@ -1808,7 +1808,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "bindHUDEvents",
-      "line": 553,
+      "line": 556,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2186,7 +2186,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "cycleRoleHighlight",
-      "line": 187,
+      "line": 195,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2287,7 +2287,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 611,
+      "line": 614,
       "depth": 8,
       "overBudget": 5
     },
@@ -2350,14 +2350,14 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "bindEvents",
-      "line": 319,
+      "line": 327,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1564,
+      "line": 1572,
       "depth": 6,
       "overBudget": 3
     },
@@ -2490,7 +2490,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 765,
+      "line": 773,
       "depth": 5,
       "overBudget": 2
     },
@@ -2518,14 +2518,14 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 415,
+      "line": 418,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "bindHUDEvents",
-      "line": 553,
+      "line": 556,
       "depth": 5,
       "overBudget": 2
     },
@@ -2832,8 +2832,15 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
+      "function": "selectRoleHighlight",
+      "line": 151,
+      "depth": 4,
+      "overBudget": 1
+    },
+    {
+      "file": "src/ui/NaturalistAssistant.ts",
       "function": "freezeActiveSpecimenToBioBank",
-      "line": 1754,
+      "line": 1767,
       "depth": 4,
       "overBudget": 1
     },

@@ -155,8 +155,16 @@ export class NaturalistAssistant {
       rolesList.querySelectorAll('.safari-role-pill').forEach(p => {
         const roleAttr = p.getAttribute('data-role');
         const match = roleName ? (roleAttr === roleName) : (roleAttr === '__all__');
-        if (match) p.classList.add('active');
-        else p.classList.remove('active');
+        const el = p as HTMLElement;
+        if (match) {
+          p.classList.add('active');
+          el.style.borderColor = '#ffffff';
+          el.style.boxShadow = '0 0 0 1px rgba(255,255,255,0.45)';
+        } else {
+          p.classList.remove('active');
+          el.style.borderColor = 'rgba(148, 163, 184, 0.22)';
+          el.style.boxShadow = 'none';
+        }
       });
     }
     const clearBtn = document.getElementById('safari-role-clear-btn') as HTMLElement | null;
@@ -1699,8 +1707,13 @@ export class NaturalistAssistant {
         const allPill = document.createElement('div');
         allPill.className = 'safari-role-pill';
         allPill.setAttribute('data-role', '__all__');
-        if (!this.activeRoleHighlightName) allPill.classList.add('active');
-        allPill.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+        if (!this.activeRoleHighlightName) {
+          allPill.classList.add('active');
+          allPill.style.borderColor = '#ffffff';
+        } else {
+          allPill.style.borderColor = 'rgba(148, 163, 184, 0.22)';
+          allPill.style.boxShadow = 'none';
+        }
         allPill.innerHTML = `<span>👁️</span> <span>All Cell Fates</span> <span style="font-size:0.68rem;opacity:0.85;color:#38bdf8;">(${colony.memberCoords.length} Cells)</span> <span style="font-size:0.62rem;opacity:0.6;background:#1e293b;padding:1px 5px;border-radius:3px;margin-left:auto;font-family:monospace;">[0]</span>`;
         allPill.title = 'Click (or press [0] / Esc) to deselect role isolation and view all colony cells simultaneously';
         allPill.addEventListener('click', (ev) => {
