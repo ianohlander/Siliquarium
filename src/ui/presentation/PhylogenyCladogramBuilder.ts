@@ -1,7 +1,8 @@
 /**
  * PhylogenyCladogramBuilder: Okabe-Ito categorical palette assignment,
- * concise unique clade labeling, innovation badge detection, and multi-level
- * hierarchical LCA cladogram SVG rendering.
+ * deterministic alphanumeric clade codes (zero negative hashes), full short
+ * taxon + trait badges, and multi-level hierarchical LCA cladogram SVG with
+ * internal branch evolutionary innovation callout pills.
  */
 
 import { ICladeSummary } from '../../engine/SimulationTelemetry.js';
@@ -17,22 +18,26 @@ export const PHYLO_OKABE_ITO_PALETTE: readonly string[] = [
   '#fb923c', // Warm Orange
 ];
 
-interface ITaxonShortRule {
+interface ITaxonTraitRule {
   readonly keywords: readonly string[];
-  readonly shortName: string;
-  readonly badge: string;
+  readonly shortTaxon: string;
+  readonly traitBadge: string;
+  readonly innovationPill: string;
 }
 
-const TAXON_SHORT_RULES: readonly ITaxonShortRule[] = [
-  { keywords: ['SUBSTRATE C', 'CITRATE', 'CIT+'], shortName: 'Cit+', badge: '🧪' },
-  { keywords: ['ROSETTE', 'SYNCYT', 'COLONIAL', 'METAZOAN'], shortName: 'Rosette', badge: '🌸' },
-  { keywords: ['OSCILLATOR', 'PACEMAKER', 'CLOCK', 'PULSE'], shortName: 'Osc', badge: '⚡' },
-  { keywords: ['LATCH', 'BISTABLE', 'MEMORY', 'PAVLOV'], shortName: 'Latch', badge: '⚡' },
-  { keywords: ['CHELAT', 'BASALT', 'SIDEROPHORE', 'MINERAL'], shortName: 'Chel+', badge: '🧪' },
-  { keywords: ['SPORE', 'DISPERSAL', 'PELAGIC'], shortName: 'Spore', badge: '🌸' },
-  { keywords: ['PREDAT', 'LYSIS', 'KLEPTO', 'SCAVENG'], shortName: 'Pred', badge: '⚡' },
-  { keywords: ['INVERTER', 'NOT GATE', 'XOR', 'NAND'], shortName: 'Logic', badge: '⚡' },
-  { keywords: ['AUTOTROPH', 'PLUME', 'CHEMIOSMOTIC'], shortName: 'Auto', badge: '🧪' },
+const TAXON_TRAIT_RULES: readonly ITaxonTraitRule[] = [
+  { keywords: ['SUBSTRATE C', 'CITRATE', 'CIT+'], shortTaxon: 'Citrate Synth', traitBadge: '[Cit+]', innovationPill: '🧪 Cit+' },
+  { keywords: ['ROSETTE', 'SYNCYT', 'COLONIAL', 'METAZOAN'], shortTaxon: 'Rosette Colony', traitBadge: '[Multi]', innovationPill: '🌸 Rosette' },
+  { keywords: ['CONDUCTOR', 'LOVLEY', 'NANOWIRE', 'WIRE'], shortTaxon: "Lovley's Conductor", traitBadge: '[4-Gate]', innovationPill: '⚡ +PMF' },
+  { keywords: ['OHNO', 'DUPL', 'PARALOG'], shortTaxon: "Ohno's Dupl", traitBadge: '[+2x]', innovationPill: '🧬 +2x' },
+  { keywords: ['LENSKI', 'POTENTIAT', 'LTEE'], shortTaxon: "Lenski's Cit+", traitBadge: '[LTEE]', innovationPill: '🧪 Cit+' },
+  { keywords: ['OSCILLATOR', 'PACEMAKER', 'CLOCK', 'PULSE'], shortTaxon: 'Pacemaker Osc', traitBadge: '[Osc]', innovationPill: '⚡ +Osc' },
+  { keywords: ['LATCH', 'BISTABLE', 'MEMORY', 'PAVLOV'], shortTaxon: 'Bistable Latch', traitBadge: '[Mem]', innovationPill: '⚡ +Mem' },
+  { keywords: ['CHELAT', 'BASALT', 'SIDEROPHORE', 'MINERAL'], shortTaxon: 'Basalt Chelator', traitBadge: '[Chel+]', innovationPill: '🧪 Chel+' },
+  { keywords: ['SPORE', 'DISPERSAL', 'PELAGIC'], shortTaxon: 'Pelagic Spore', traitBadge: '[Spore]', innovationPill: '🌸 Spore' },
+  { keywords: ['PREDAT', 'LYSIS', 'KLEPTO', 'SCAVENG'], shortTaxon: 'Catabolic Siphon', traitBadge: '[Pred]', innovationPill: '⚡ Siphon' },
+  { keywords: ['INVERTER', 'NOT GATE', 'XOR', 'NAND'], shortTaxon: 'Boolean Logic', traitBadge: '[Logic]', innovationPill: '⚡ +Logic' },
+  { keywords: ['AUTOTROPH', 'PLUME', 'CHEMIOSMOTIC'], shortTaxon: 'Plume Autotroph', traitBadge: '[PMF]', innovationPill: '⚡ +PMF' },
 ];
 
 export function assignCladePaletteColor(index: number): string {
@@ -40,38 +45,56 @@ export function assignCladePaletteColor(index: number): string {
   return PHYLO_OKABE_ITO_PALETTE[safeIdx];
 }
 
-export function extractShortCladeId(cladeId: string): string {
+function hashToAlnumCode(raw: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) {
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const code = (h >>> 0).toString(36).toUpperCase().slice(0, 4).padStart(4, '0');
+  return `CL-${code}`;
+}
+
+/**
+ * Produces clean deterministic alphanumeric clade codes (e.g. "org-41" or "CL-2F9A · G24"),
+ * eliminating ugly negative hash IDs like "clade--12155-g24" with zero double hyphens.
+ */
+export function extractShortCladeId(cladeId: string, maxGen?: number): string {
   const trimmed = cladeId.trim();
   const orgMatch = trimmed.match(/^org[-_]?(\d+)/i);
   if (orgMatch) return `org-${orgMatch[1]}`;
-  const compact = trimmed.replace(/^(?:clade|lin)[-_]/i, 'c-');
-  return compact.length <= 10 ? compact : `${compact.slice(0, 6)}…${compact.slice(-3)}`;
+
+  const genMatch = trimmed.match(/g(\d+)$/i);
+  const genNum = maxGen ?? (genMatch ? parseInt(genMatch[1], 10) : undefined);
+  const code = hashToAlnumCode(trimmed);
+  return genNum !== undefined ? `${code} · G${genNum}` : code;
 }
 
 export function formatShortCladeLabel(clade: ICladeSummary): string {
   const shortId = extractShortCladeId(clade.cladeId);
   const upper = clade.dominantMotif.toUpperCase();
-  const matched = TAXON_SHORT_RULES.find(r => r.keywords.some(kw => upper.includes(kw)));
+  const matched = TAXON_TRAIT_RULES.find(r => r.keywords.some(kw => upper.includes(kw)));
   if (matched) {
-    return `${shortId} · ${matched.shortName}`;
+    return `${shortId} · ${matched.shortTaxon} ${matched.traitBadge}`;
   }
-  const firstWord = clade.dominantMotif.split(/\s+/)[0] || 'Taxon';
-  const concise = firstWord.length > 9 ? `${firstWord.slice(0, 8)}…` : firstWord;
+  const words = clade.dominantMotif.trim().split(/\s+/).slice(0, 2).join(' ');
+  const concise = words.length > 20 ? `${words.slice(0, 19)}…` : (words || 'Taxon');
   return `${shortId} · ${concise}`;
 }
 
 export function resolveCladeInnovationBadge(clade: ICladeSummary): string {
   const upper = clade.dominantMotif.toUpperCase();
-  const matched = TAXON_SHORT_RULES.find(r => r.keywords.some(kw => upper.includes(kw)));
-  if (matched) return matched.badge;
-  if (clade.maxGeneration >= 12) return '⚡';
-  return '';
+  const matched = TAXON_TRAIT_RULES.find(r => r.keywords.some(kw => upper.includes(kw)));
+  if (matched) return matched.innovationPill;
+  if (clade.maxGeneration >= 12) return '⚡ +PMF';
+  return '⚡ +Gate';
 }
 
 interface ICladoGroup {
   readonly tierIndex: number;
   readonly splitX: number;
   readonly members: readonly ICladeSummary[];
+  readonly innovationPill: string;
 }
 
 function groupCladesByHierarchy(
@@ -90,17 +113,32 @@ function groupCladesByHierarchy(
   });
 
   const spanX = leafMaxX - rootX;
+  const fallbackPills = ['⚡ +PMF', '🌸 Rosette', '🧪 Cit+'];
   return buckets
     .filter(b => b.length > 0)
     .map((members, tierIndex) => {
       const minGen = Math.min(...members.map(m => m.maxGeneration));
-      const frac = Math.max(0.22, Math.min(0.62, (minGen / maxGen) * 0.52 + tierIndex * 0.14));
+      const frac = Math.max(0.24, Math.min(0.62, (minGen / maxGen) * 0.48 + tierIndex * 0.14));
+      const lead = members[0];
       return {
         tierIndex,
         splitX: rootX + spanX * frac,
         members,
+        innovationPill: lead ? resolveCladeInnovationBadge(lead) : fallbackPills[tierIndex % fallbackPills.length],
       };
     });
+}
+
+function renderInternalInnovationPill(x: number, y: number, pillText: string): string {
+  const pillW = Math.max(46, pillText.length * 5.6 + 10);
+  const px = x - pillW * 0.5;
+  const py = y - 16;
+  return `
+    <g class="phylo-innovation-pill">
+      <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW.toFixed(1)}" height="13" rx="6" fill="rgba(15, 23, 42, 0.94)" stroke="#38bdf8" stroke-width="0.9" />
+      <text x="${x.toFixed(1)}" y="${(py + 9.2).toFixed(1)}" fill="#e0f2fe" font-size="7.2" font-family="monospace" text-anchor="middle">${pillText}</text>
+    </g>
+  `;
 }
 
 function renderCladeLeafSvg(
@@ -109,61 +147,57 @@ function renderCladeLeafSvg(
   color: string
 ): string {
   const { parentX, parentY, leafX, leafY, w } = coords;
-  const elbowX = parentX + (leafX - parentX) * 0.42;
+  const elbowX = parentX + (leafX - parentX) * 0.44;
   const label = formatShortCladeLabel(clade);
-  const badge = resolveCladeInnovationBadge(clade);
-  const badgeSvg = badge
-    ? `<text x="${(elbowX + leafX) * 0.5}" y="${leafY - 3}" font-size="8" text-anchor="middle">${badge}</text>`
-    : '';
 
   return `
     <g class="phylo-clado-branch" data-clade-id="${clade.cladeId}">
-      <path d="M ${parentX.toFixed(1)} ${parentY.toFixed(1)} C ${elbowX.toFixed(1)} ${parentY.toFixed(1)}, ${elbowX.toFixed(1)} ${leafY.toFixed(1)}, ${leafX.toFixed(1)} ${leafY.toFixed(1)}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="0.9" />
-      ${badgeSvg}
-      <circle cx="${leafX.toFixed(1)}" cy="${leafY.toFixed(1)}" r="3.6" fill="${color}" stroke="#070d18" stroke-width="1" />
-      <text x="${(leafX + 7).toFixed(1)}" y="${(leafY + 3).toFixed(1)}" fill="#e2e8f0" font-size="8.8" font-family="monospace">${label}</text>
-      <text x="${w - 8}" y="${(leafY + 3).toFixed(1)}" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="end">n=${clade.population} · G${clade.maxGeneration}</text>
+      <path d="M ${parentX.toFixed(1)} ${parentY.toFixed(1)} C ${elbowX.toFixed(1)} ${parentY.toFixed(1)}, ${elbowX.toFixed(1)} ${leafY.toFixed(1)}, ${leafX.toFixed(1)} ${leafY.toFixed(1)}" fill="none" stroke="${color}" stroke-width="2.1" stroke-opacity="0.92" />
+      <circle cx="${leafX.toFixed(1)}" cy="${leafY.toFixed(1)}" r="3.8" fill="${color}" stroke="#070d18" stroke-width="1" />
+      <text x="${(leafX + 8).toFixed(1)}" y="${(leafY + 3).toFixed(1)}" fill="#e2e8f0" font-size="9.4" font-family="monospace">${label}</text>
+      <text x="${w - 8}" y="${(leafY + 3).toFixed(1)}" fill="#94a3b8" font-size="8.4" font-family="monospace" text-anchor="end">n=${clade.population} · G${clade.maxGeneration}</text>
     </g>
   `;
 }
 
 /**
- * Builds a true multi-depth hierarchical LCA branching cladogram SVG.
- * Root LCA -> internal founder/radiation split nodes -> derived sub-clades scaled
- * horizontally by origination generation, with concise unique labels and innovation badges.
+ * Builds a multi-depth hierarchical LCA branching cladogram SVG with clean
+ * alphanumeric clade codes, full short taxa + trait badges, and internal branch
+ * evolutionary innovation callout pills.
  */
 export function buildHierarchicalCladogramSvg(
   clades: readonly ICladeSummary[],
   colorMap: ReadonlyMap<string, string>
 ): string {
-  const w = 420;
-  const h = 156;
-  const rootX = 24;
+  const w = 560;
+  const h = 176;
+  const rootX = 28;
   const rootY = h / 2;
-  const leafMaxX = 186;
+  const leafMaxX = 224;
   const maxGen = Math.max(1, ...clades.map(c => c.maxGeneration));
   const groups = groupCladesByHierarchy(clades, maxGen, rootX, leafMaxX);
-  const stepY = (h - 22) / Math.max(1, clades.length);
+  const stepY = (h - 24) / Math.max(1, clades.length);
 
   const trunkPaths: string[] = [];
   const leafNodes: string[] = [];
   let rowIdx = 0;
 
   for (const grp of groups) {
-    const firstY = 14 + rowIdx * stepY + stepY * 0.42;
-    const lastY = 14 + (rowIdx + grp.members.length - 1) * stepY + stepY * 0.42;
+    const firstY = 16 + rowIdx * stepY + stepY * 0.42;
+    const lastY = 16 + (rowIdx + grp.members.length - 1) * stepY + stepY * 0.42;
     const nodeY = (firstY + lastY) * 0.5;
     const midX = rootX + (grp.splitX - rootX) * 0.5;
 
     trunkPaths.push(
-      `<path d="M ${rootX} ${rootY} C ${midX.toFixed(1)} ${rootY}, ${midX.toFixed(1)} ${nodeY.toFixed(1)}, ${grp.splitX.toFixed(1)} ${nodeY.toFixed(1)}" fill="none" stroke="#475569" stroke-width="1.8" />`,
-      `<circle cx="${grp.splitX.toFixed(1)}" cy="${nodeY.toFixed(1)}" r="2.8" fill="#94a3b8" stroke="#070d18" stroke-width="1" />`
+      `<path d="M ${rootX} ${rootY} C ${midX.toFixed(1)} ${rootY}, ${midX.toFixed(1)} ${nodeY.toFixed(1)}, ${grp.splitX.toFixed(1)} ${nodeY.toFixed(1)}" fill="none" stroke="#475569" stroke-width="1.9" />`,
+      `<circle cx="${grp.splitX.toFixed(1)}" cy="${nodeY.toFixed(1)}" r="3.2" fill="#38bdf8" stroke="#070d18" stroke-width="1" />`,
+      renderInternalInnovationPill(grp.splitX, nodeY, grp.innovationPill)
     );
 
     for (const clade of grp.members) {
-      const leafY = 14 + rowIdx * stepY + stepY * 0.42;
-      const genRatio = Math.max(0.28, clade.maxGeneration / maxGen);
-      const leafX = Math.max(grp.splitX + 22, rootX + (leafMaxX - rootX) * genRatio);
+      const leafY = 16 + rowIdx * stepY + stepY * 0.42;
+      const genRatio = Math.max(0.30, clade.maxGeneration / maxGen);
+      const leafX = Math.max(grp.splitX + 26, rootX + (leafMaxX - rootX) * genRatio);
       const color = colorMap.get(clade.cladeId) ?? assignCladePaletteColor(rowIdx);
       leafNodes.push(renderCladeLeafSvg(clade, { parentX: grp.splitX, parentY: nodeY, leafX, leafY, w }, color));
       rowIdx++;
@@ -174,8 +208,8 @@ export function buildHierarchicalCladogramSvg(
     <svg viewBox="0 0 ${w} ${h}" class="phylo-svg-chart" role="img" aria-label="Hierarchical LCA Branching Cladogram">
       <rect x="0" y="0" width="${w}" height="${h}" fill="#070d18" stroke="#1e293b" stroke-width="1" rx="3" />
       ${trunkPaths.join('')}
-      <circle cx="${rootX}" cy="${rootY}" r="4.5" fill="#38bdf8" />
-      <text x="${rootX}" y="${rootY + 14}" fill="#64748b" font-size="7.5" text-anchor="middle">LCA</text>
+      <circle cx="${rootX}" cy="${rootY}" r="4.8" fill="#38bdf8" />
+      <text x="${rootX}" y="${rootY + 15}" fill="#64748b" font-size="8" text-anchor="middle">LCA</text>
       ${leafNodes.join('')}
     </svg>
   `;

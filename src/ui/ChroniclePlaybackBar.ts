@@ -13,11 +13,8 @@ import { MotifScanner } from '../core/paleontology/MotifScanner.js';
 import { ChronicleAdvancedStopCurator } from './ChronicleAdvancedStopCurator.js';
 import { HistologicalLegendWidget } from './presentation/HistologicalLegendWidget.js';
 import { IBatteryPercentileBounds } from '../visualizers/scivis/DynamicStainScaler.js';
-import {
-  binTimelinePips,
-  renderBinnedPipsHtml,
-  IRawTimelinePip
-} from './presentation/ScrubberPipBinner.js';
+import { IRawTimelinePip } from './presentation/ScrubberPipBinner.js';
+import { renderProportionalSparklineHtml } from './presentation/ScrubberSparklineTrack.js';
 
 export interface IChronicleBarCallbacks {
   readonly onFrameChange?: (frameIndex: number) => void;
@@ -588,6 +585,8 @@ export class ChroniclePlaybackBar {
     if (!this.drawerEl) return;
     this.isDrawerOpen = open !== undefined ? open : !this.isDrawerOpen;
 
+    document.body.classList.toggle('chronicle-drawer-open', this.isDrawerOpen);
+
     if (this.isDrawerOpen) {
       this.drawerEl.classList.remove('hidden');
       this.drawerEl.classList.add('open');
@@ -797,15 +796,12 @@ export class ChroniclePlaybackBar {
       }
     }
 
-    if (rawPips.length === 0) {
-      this.eventPipsContainer.innerHTML = '';
-      return;
-    }
+    this.eventPipsContainer.innerHTML = renderProportionalSparklineHtml({
+      frames: allFrames,
+      rawPips
+    });
 
-    const bins = binTimelinePips(rawPips, 20);
-    this.eventPipsContainer.innerHTML = renderBinnedPipsHtml(bins);
-
-    // Attach click handlers to pips so clicking scrubs directly to the event frame
+    // Attach click handlers to proportional event pins so clicking scrubs directly to the event frame
     this.eventPipsContainer.querySelectorAll('.chronicle-event-pip').forEach(el => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1069,5 +1065,28 @@ export class ChroniclePlaybackBar {
 
   public setBatteryBounds(bounds: IBatteryPercentileBounds): void {
     this.legendWidget.setBatteryBounds(bounds);
+  }
+
+  public setObservatoryPotentialLegend(active: boolean): void {
+    this.legendWidget.setPotentialLensMode(active);
+    this.legendWidget.setVisible(active);
+  }
+
+  public clearPin(): void {
+    this.recorder.pinBody(null);
+    this.recorder.pinLineage(null);
+    this.updatePinUI();
+    this.callbacks.onPinLineage?.(null);
+  }
+
+  public syncOverlayButtons(): void {
+    if (!this.drawerEl) return;
+    const toggleBtns = this.drawerEl.querySelectorAll('.chronicle-toggle-btn[data-toggle]');
+    toggleBtns.forEach(btn => {
+      const key = btn.getAttribute('data-toggle') as keyof typeof this.recorder.overlayToggles;
+      if (key && this.recorder.overlayToggles[key] !== undefined) {
+        btn.classList.toggle('active', Boolean(this.recorder.overlayToggles[key]));
+      }
+    });
   }
 }

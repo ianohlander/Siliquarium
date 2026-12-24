@@ -55,8 +55,8 @@ export function resolveSubstrateVisualStyle(
   if (ctx.activeLensMode === 'potential' && !isVent) {
     return {
       fillStyle: '#080e18',
-      strokeStyle: 'rgba(51, 65, 85, 0.16)',
-      lineWidth: 0.7,
+      strokeStyle: 'rgba(56, 130, 168, 0.08)',
+      lineWidth: 0.65,
       suppressFill: true,
     };
   }
@@ -81,12 +81,12 @@ export function resolveSubstrateVisualStyle(
 function resolveBasaltStyle(z: number, darkField: boolean): ISubstrateVisualStyle {
   if (darkField) {
     const fill = z > 0 ? '#0d1624' : (z < 0 ? '#070c15' : '#0a111c');
-    const stroke = z > 0 ? 'rgba(56, 130, 168, 0.16)' : 'rgba(30, 58, 76, 0.14)';
-    return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.75, suppressFill: false };
+    const stroke = z > 0 ? 'rgba(56, 130, 168, 0.09)' : 'rgba(56, 130, 168, 0.07)';
+    return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.65, suppressFill: false };
   }
   const fill = z > 0 ? '#152333' : (z < 0 ? '#070c16' : '#0d1726');
-  const stroke = z > 0 ? 'rgba(100, 116, 139, 0.30)' : 'rgba(51, 65, 85, 0.22)';
-  return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.95, suppressFill: false };
+  const stroke = z > 0 ? 'rgba(56, 130, 168, 0.10)' : 'rgba(56, 130, 168, 0.08)';
+  return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.75, suppressFill: false };
 }
 
 function resolveOccupiedHairline(energy: number, darkField: boolean): string {
@@ -103,18 +103,18 @@ function resolveVacantBenthicStyle(z: number, darkField: boolean): ISubstrateVis
   if (darkField) {
     return {
       fillStyle: z < 0 ? '#070d18' : '#0a111c',
-      strokeStyle: 'rgba(30, 58, 76, 0.16)',
-      lineWidth: 0.7,
+      strokeStyle: 'rgba(56, 130, 168, 0.08)',
+      lineWidth: 0.65,
       suppressFill: false,
     };
   }
   if (z < 0) {
-    return { fillStyle: '#080f1c', strokeStyle: 'rgba(56, 189, 248, 0.14)', lineWidth: 0.85, suppressFill: false };
+    return { fillStyle: '#080f1c', strokeStyle: 'rgba(56, 130, 168, 0.08)', lineWidth: 0.7, suppressFill: false };
   }
   return {
     fillStyle: '#101b2b',
-    strokeStyle: 'rgba(71, 85, 105, 0.20)',
-    lineWidth: 0.85,
+    strokeStyle: 'rgba(56, 130, 168, 0.09)',
+    lineWidth: 0.75,
     suppressFill: false,
   };
 }

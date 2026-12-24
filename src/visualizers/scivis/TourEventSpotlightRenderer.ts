@@ -78,20 +78,23 @@ export function isRayAllowedDuringTour(
 }
 
 /**
- * Computes a close-up Tour camera target with a rightward screen offset
+ * Computes a close-up Tour camera target with a dynamic bounding-sphere distance
+ * boost for large colonies (e.g. 291-cell rosettes) and a rightward screen offset
  * compensating for the left-docked Tour card so the focal cluster sits centered
- * in the unobstructed right half (x ≈ 62–68%) without clipping the right edge.
+ * in the unobstructed right half (x ≈ 62–72%) without clipping.
  */
 export function computeTourCameraFraming(
   focalWorldPos: IVector3,
   requestedDistance: number,
-  cameraAzimuth: number
+  cameraAzimuth: number,
+  colonyCellCount: number = 0
 ): ITourFrameResult {
-  const clampedDist = Math.max(8.5, Math.min(18.5, requestedDistance * 0.80));
-  // Shift camera target gently left in camera-right axis so focal cluster sits in right-half safe zone (x ≈ 62-72%)
+  const sizeBoost = colonyCellCount > 12 ? Math.min(10.0, Math.sqrt(colonyCellCount) * 0.48) : 0;
+  const clampedDist = Math.max(9.0, Math.min(26.0, requestedDistance * 0.82 + sizeBoost));
+  // Shift camera target left in camera-right axis so focal cluster sits in right-half safe zone
   const rightX = Math.cos(cameraAzimuth);
   const rightZ = -Math.sin(cameraAzimuth);
-  const shiftMag = clampedDist * 0.085;
+  const shiftMag = clampedDist * (colonyCellCount > 40 ? 0.12 : 0.09);
   return {
     target: {
       x: focalWorldPos.x - rightX * shiftMag,

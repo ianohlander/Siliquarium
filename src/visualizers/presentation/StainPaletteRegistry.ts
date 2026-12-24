@@ -179,9 +179,10 @@ const STAIN_LEGENDS: Readonly<Record<HistologicalStain, IStainLegendSpec>> = {
     title: 'GRN Operons',
     mode: 'chips',
     chips: [
-      { color: '#10b981', label: 'Active Operon' },
-      { color: '#a855f7', label: 'Dual / Oscillator' },
-      { color: '#475569', label: 'Repressed / Idle' },
+      { color: '#10b981', label: 'Primary Core' },
+      { color: '#a855f7', label: 'Dual / Osc Ring' },
+      { color: '#f59e0b', label: 'Multi-Gate Ring' },
+      { color: '#475569', label: 'Repressed' },
     ],
   },
   vascular: {

@@ -1,6 +1,6 @@
 /**
  * PhylogenyVisualCharts: Interactive SVG Full-Run Time-Aligned Muller Ribbon Plot
- * and Multi-Level Hierarchical LCA Cladogram for the Evolutionary Phylogeny Explorer.
+ * (with Linear | Sqrt | Log10 scale toggle) and Multi-Level Hierarchical LCA Cladogram.
  */
 
 import { ISimulationTelemetry, ICladeSummary } from '../../engine/SimulationTelemetry.js';
@@ -9,19 +9,35 @@ import {
   buildHierarchicalCladogramSvg,
   formatShortCladeLabel,
 } from './PhylogenyCladogramBuilder.js';
+import {
+  MullerScaleMode,
+  ICladeShareSnapshot,
+  scaleCladeShares,
+  buildOriginFounderSnapshot,
+  buildBackfilledSeries,
+  buildRibbonPath,
+} from './MullerRibbonGeometry.js';
 
-export interface ICladeShareSnapshot {
-  readonly tick: number;
-  readonly shares: ReadonlyMap<string, number>;
-}
+export type { MullerScaleMode, ICladeShareSnapshot };
 
 const MAX_HISTORY_POINTS = 72;
-const MAX_RIBBON_CLADES = 8;
+const MAX_RIBBON_CLADES = 10;
 
 export class PhylogenyVisualCharts {
   private readonly history: ICladeShareSnapshot[] = [];
   private readonly cladeColors: Map<string, string> = new Map();
   private nextColorIdx: number = 0;
+  private mullerScale: MullerScaleMode = 'sqrt';
+  private lastTelemetry: ISimulationTelemetry | null = null;
+  private lastListContainer: HTMLElement | null = null;
+
+  public getMullerScale(): MullerScaleMode {
+    return this.mullerScale;
+  }
+
+  public setMullerScale(mode: MullerScaleMode): void {
+    this.mullerScale = mode;
+  }
 
   public getCladeColor(cladeId: string): string {
     const existing = this.cladeColors.get(cladeId);
@@ -57,16 +73,10 @@ export class PhylogenyVisualCharts {
     return tick - last.tick < minStep;
   }
 
-  /**
-   * Thins intermediate snapshots while strictly preserving index 0 (earliest tick)
-   * and the latest snapshot so the Muller plot always spans the entire run from Tick 0.
-   */
   private downsamplePreservingOrigin(): void {
     const kept: ICladeShareSnapshot[] = [this.history[0]];
     for (let i = 1; i < this.history.length - 1; i++) {
-      if (i % 2 === 0) {
-        kept.push(this.history[i]);
-      }
+      if (i % 2 === 0) kept.push(this.history[i]);
     }
     kept.push(this.history[this.history.length - 1]);
     this.history.length = 0;
@@ -74,6 +84,7 @@ export class PhylogenyVisualCharts {
   }
 
   public renderInto(container: HTMLElement, telemetry: ISimulationTelemetry): void {
+    this.lastTelemetry = telemetry;
     this.recordSnapshot(telemetry);
     const clades = (telemetry.clades ?? []).slice(0, MAX_RIBBON_CLADES);
     if (clades.length === 0) {
@@ -86,10 +97,19 @@ export class PhylogenyVisualCharts {
     const mullerSvg = this.buildMullerPlotSvg(clades, series);
     const cladoSvg = buildHierarchicalCladogramSvg(clades, this.cladeColors);
 
+    const scaleBtns = (['linear', 'sqrt', 'log10'] as const).map(mode => {
+      const label = mode === 'linear' ? 'Linear' : (mode === 'sqrt' ? 'Sqrt' : 'Log10');
+      const active = this.mullerScale === mode ? 'active' : '';
+      return `<button type="button" class="phylo-scale-btn ${active}" data-muller-scale="${mode}">${label}</button>`;
+    }).join('');
+
     container.innerHTML = `
       <div class="phylo-charts-grid">
         <div class="phylo-chart-panel">
-          <div class="phylo-chart-title">MULLER CLADE SHARE OVER EPOCH TICKS (0–100%)</div>
+          <div class="phylo-chart-header-row">
+            <div class="phylo-chart-title">MULLER CLADE SHARE OVER EPOCH TICKS (0–100%)</div>
+            <div class="phylo-scale-toggle" role="group" aria-label="Muller Plot Scale">${scaleBtns}</div>
+          </div>
           ${mullerSvg}
         </div>
         <div class="phylo-chart-panel">
@@ -98,9 +118,27 @@ export class PhylogenyVisualCharts {
         </div>
       </div>
     `;
+
+    this.bindScaleToggle(container);
+  }
+
+  private bindScaleToggle(container: HTMLElement): void {
+    const btns = container.querySelectorAll<HTMLButtonElement>('.phylo-scale-btn');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-muller-scale') as MullerScaleMode | null;
+        if (!mode || mode === this.mullerScale || !this.lastTelemetry) return;
+        this.mullerScale = mode;
+        this.renderInto(container, this.lastTelemetry);
+        if (this.lastListContainer) {
+          this.bindRowLinking(container, this.lastListContainer);
+        }
+      });
+    });
   }
 
   public bindRowLinking(chartContainer: HTMLElement, listContainer: HTMLElement): void {
+    this.lastListContainer = listContainer;
     const elements = chartContainer.querySelectorAll<SVGElement>('[data-clade-id]');
     elements.forEach(el => {
       const cladeId = el.getAttribute('data-clade-id');
@@ -128,10 +166,10 @@ export class PhylogenyVisualCharts {
     clades: readonly ICladeSummary[],
     series: readonly ICladeShareSnapshot[]
   ): string {
-    const w = 440;
-    const h = 156;
-    const padL = 32;
-    const padR = 10;
+    const w = 560;
+    const h = 176;
+    const padL = 34;
+    const padR = 12;
     const padT = 10;
     const padB = 22;
     const plotW = w - padL - padR;
@@ -140,6 +178,7 @@ export class PhylogenyVisualCharts {
     const minTick = series[0].tick;
     const maxTick = Math.max(minTick + 1, series[series.length - 1].tick);
     const xCoords = series.map(s => padL + ((s.tick - minTick) / (maxTick - minTick)) * plotW);
+    const scaledSeries = series.map(s => scaleCladeShares(s.shares, clades, this.mullerScale));
     const cumulativeBottom = series.map(() => 0);
 
     const paths = clades.map(clade => {
@@ -147,7 +186,7 @@ export class PhylogenyVisualCharts {
       const topYs: number[] = [];
       const botYs: number[] = [];
       for (let i = 0; i < series.length; i++) {
-        const share = series[i].shares.get(clade.cladeId) ?? 0;
+        const share = scaledSeries[i].get(clade.cladeId) ?? 0;
         const y0 = padT + plotH * (1 - cumulativeBottom[i]);
         const nextCum = Math.min(1, cumulativeBottom[i] + share);
         const y1 = padT + plotH * (1 - nextCum);
@@ -157,7 +196,7 @@ export class PhylogenyVisualCharts {
       }
       const d = buildRibbonPath(xCoords, topYs, botYs);
       const shortLbl = formatShortCladeLabel(clade);
-      return `<path d="${d}" fill="${color}" fill-opacity="0.78" stroke="${color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${shortLbl} — ${clade.dominantMotif} (${clade.population} cells)</title></path>`;
+      return `<path d="${d}" fill="${color}" fill-opacity="0.80" stroke="${color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${shortLbl} — ${clade.dominantMotif} (${clade.population} cells)</title></path>`;
     });
 
     const midTick = Math.round((minTick + maxTick) / 2);
@@ -176,62 +215,9 @@ export class PhylogenyVisualCharts {
   }
 }
 
-function buildOriginFounderSnapshot(clades: readonly ICladeSummary[]): ICladeShareSnapshot {
-  const shares = new Map<string, number>();
-  const founder = [...clades].sort((a, b) => a.maxGeneration - b.maxGeneration)[0];
-  clades.forEach(c => {
-    shares.set(c.cladeId, c.cladeId === founder.cladeId ? 0.88 : 0.02);
-  });
-  return { tick: 0, shares: normalizeShareMap(shares) };
-}
-
-function buildBackfilledSeries(
-  clades: readonly ICladeSummary[],
-  currentTick: number
-): readonly ICladeShareSnapshot[] {
-  const totalPop = Math.max(1, clades.reduce((s, c) => s + c.population, 0));
-  const midTick = Math.round(currentTick * 0.5);
-  const origin = buildOriginFounderSnapshot(clades);
-  const midShares = new Map<string, number>();
-  const nowShares = new Map<string, number>();
-
-  clades.forEach(c => {
-    const startShare = origin.shares.get(c.cladeId) ?? 0.05;
-    const finalShare = c.population / totalPop;
-    midShares.set(c.cladeId, (startShare + finalShare) * 0.5);
-    nowShares.set(c.cladeId, finalShare);
-  });
-
-  return [
-    origin,
-    { tick: midTick, shares: normalizeShareMap(midShares) },
-    { tick: Math.max(1, currentTick), shares: normalizeShareMap(nowShares) },
-  ];
-}
-
-function normalizeShareMap(map: Map<string, number>): ReadonlyMap<string, number> {
-  let total = 0;
-  map.forEach(v => { total += v; });
-  if (total <= 0) return map;
-  const normalized = new Map<string, number>();
-  map.forEach((v, k) => normalized.set(k, v / total));
-  return normalized;
-}
-
-function buildRibbonPath(xs: readonly number[], topYs: readonly number[], botYs: readonly number[]): string {
-  const forward = xs.map((x, i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${topYs[i].toFixed(1)}`);
-  const backward: string[] = [];
-  for (let i = xs.length - 1; i >= 0; i--) {
-    backward.push(`L ${xs[i].toFixed(1)} ${botYs[i].toFixed(1)}`);
-  }
-  return `${forward.join(' ')} ${backward.join(' ')} Z`;
-}
-
 function highlightCladeRow(listEl: HTMLElement, cladeId: string, active: boolean): void {
   const row = listEl.querySelector<HTMLElement>(`.phylo-clade-row[data-clade-id="${cladeId}"]`);
-  if (row) {
-    row.classList.toggle('phylo-row-linked-hover', active);
-  }
+  if (row) row.classList.toggle('phylo-row-linked-hover', active);
 }
 
 function scrollToCladeRow(listEl: HTMLElement, cladeId: string): void {

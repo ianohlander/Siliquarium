@@ -38,6 +38,8 @@ import {
   isWithinTourFocalZone,
   isRayAllowedDuringTour
 } from './scivis/TourEventSpotlightRenderer.js';
+import { drawStainedCellSphere } from './scivis/StainedCellRenderer.js';
+import { drawTourLeaderCallouts } from './scivis/TourCalloutOverlay.js';
 
 export interface IKinematicRenderContext {
   ctx: CanvasRenderingContext2D;
@@ -158,12 +160,13 @@ export class KinematicsOverlay {
       this.drawSpeciesBadge(renderCtx, chosen.body, true);
     }
 
-    // 7b. Render Guided Tour Pulsing Target Reticle & High-Contrast Event Glyph
+    // 7b. Render Guided Tour Pulsing Target Reticle, Event Glyph & Projected Leader-Line Callouts
     if (tourSpotlight) {
       const spotScreen = renderCtx.camera.project(tourSpotlight.worldPos, renderCtx.w, renderCtx.h);
       if (spotScreen && spotScreen.depth > 0) {
         drawTourEventSpotlight(renderCtx.ctx, spotScreen, tourSpotlight, this.pulsePhase);
       }
+      drawTourLeaderCallouts(renderCtx.ctx, renderCtx.camera, tourSpotlight, { w: renderCtx.w, h: renderCtx.h });
     }
 
     // 8. Render Environmental Event Banner if an active shock exists
@@ -340,20 +343,10 @@ export class KinematicsOverlay {
         for (const p of projectedCells) {
           const { cell, screen, radius } = p;
           const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, radius * 0.9, 0, Math.PI * 2);
-          ctx.fillStyle = fillColor;
-          ctx.globalAlpha = 0.55;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, radius * 0.9, 0, Math.PI * 2);
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = isPinned ? 2.8 : 1.6;
-          ctx.globalAlpha = 0.85;
-          ctx.stroke();
-
+          drawStainedCellSphere(ctx, {
+            x: screen.x, y: screen.y, radius: radius * 0.9, fillColor, strokeColor, stain,
+            primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.86
+          });
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
       }
@@ -425,20 +418,10 @@ export class KinematicsOverlay {
         for (const p of projectedCells) {
           const { cell, screen, effRadius } = p;
           const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, effRadius * 0.55, 0, Math.PI * 2);
-          ctx.fillStyle = fillColor;
-          ctx.globalAlpha = 0.75;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, effRadius * 0.55, 0, Math.PI * 2);
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 1.6;
-          ctx.globalAlpha = 0.9;
-          ctx.stroke();
-
+          drawStainedCellSphere(ctx, {
+            x: screen.x, y: screen.y, radius: effRadius * 0.58, fillColor, strokeColor, stain,
+            primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.88
+          });
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
       }
@@ -499,15 +482,10 @@ export class KinematicsOverlay {
             drawVascularPinNode(ctx, screen.x, screen.y, isPinned);
           } else {
             const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
-            const nodeR = Math.max(4.5, radius * 0.58);
-            ctx.beginPath();
-            ctx.arc(screen.x, screen.y, nodeR, 0, Math.PI * 2);
-            ctx.fillStyle = fillColor;
-            ctx.globalAlpha = 0.90;
-            ctx.fill();
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
+            drawStainedCellSphere(ctx, {
+              x: screen.x, y: screen.y, radius: Math.max(4.5, radius * 0.58), fillColor, strokeColor, stain,
+              primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.92
+            });
           }
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
@@ -525,14 +503,10 @@ export class KinematicsOverlay {
           );
           if (stain !== 'morphology') {
             const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
-            ctx.beginPath();
-            ctx.arc(screen.x, screen.y, Math.max(4, radius * 0.52), 0, Math.PI * 2);
-            ctx.fillStyle = fillColor;
-            ctx.globalAlpha = 0.88;
-            ctx.fill();
-            ctx.strokeStyle = strokeColor;
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
+            drawStainedCellSphere(ctx, {
+              x: screen.x, y: screen.y, radius: Math.max(4, radius * 0.54), fillColor, strokeColor, stain,
+              primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.90
+            });
           }
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
@@ -616,20 +590,10 @@ export class KinematicsOverlay {
         for (const p of projectedCells) {
           const { cell, screen, effRadius } = p;
           const { fillColor, strokeColor } = this.getCellStainColors(cell, body.color, stain);
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, effRadius * 0.65, 0, Math.PI * 2);
-          ctx.fillStyle = fillColor;
-          ctx.globalAlpha = 0.70;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(screen.x, screen.y, effRadius * 0.65, 0, Math.PI * 2);
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = isPinned ? 2.5 : 1.8;
-          ctx.globalAlpha = 0.90;
-          ctx.stroke();
-
+          drawStainedCellSphere(ctx, {
+            x: screen.x, y: screen.y, radius: effRadius * 0.65, fillColor, strokeColor, stain,
+            primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.88
+          });
           this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
         }
       }
@@ -655,18 +619,10 @@ export class KinematicsOverlay {
       }
 
       const drawR = (lensMode === 'lattice') ? (radius * 0.9) : (effRadius * 0.9);
-      ctx.beginPath();
-      ctx.arc(screen.x, screen.y, drawR, 0, Math.PI * 2);
-      ctx.fillStyle = fillColor;
-      ctx.globalAlpha = 0.55;
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(screen.x, screen.y, drawR, 0, Math.PI * 2);
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = isPinned ? 2.8 : 1.6;
-      ctx.globalAlpha = 0.88;
-      ctx.stroke();
+      drawStainedCellSphere(ctx, {
+        x: screen.x, y: screen.y, radius: drawR, fillColor, strokeColor, stain,
+        primaryActive: cell.primaryActive, operonStates: cell.operonStates, gateCount: cell.gateCount, isPinned, alpha: 0.86
+      });
 
       this.drawCellRoleArtifacts(ctx, p, stain, isPinned);
     }

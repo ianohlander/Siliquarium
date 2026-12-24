@@ -20,17 +20,18 @@ export interface IGhostMuteStyle {
 }
 
 /**
- * True ghost-muting palette: non-focal cells and non-focal connection wireframes
- * drop to 8% neutral cool-grey (#475569), never bright neon cyan/purple cages.
+ * Semi-transparent anatomical ghost envelope: non-focal sibling cells and wireframes
+ * sit at 14% neutral cool-slate silhouette so isolated roles stay visually anchored
+ * inside the parent rosette organism's anatomy rather than floating in a black void.
  */
 export const SAFARI_GHOST_STYLE: IGhostMuteStyle = {
-  opacity: 0.08,
-  cellFill: 'rgba(30, 41, 59, 0.28)',
-  cellStroke: 'rgba(71, 85, 105, 0.35)',
-  hexFill: 'rgba(11, 19, 30, 0.18)',
-  hexStroke: 'rgba(71, 85, 105, 0.12)',
-  conduitStroke: 'rgba(71, 85, 105, 0.08)',
-  conduitLineWidth: 0.7,
+  opacity: 0.14,
+  cellFill: 'rgba(30, 41, 59, 0.36)',
+  cellStroke: 'rgba(100, 116, 139, 0.44)',
+  hexFill: 'rgba(15, 23, 42, 0.24)',
+  hexStroke: 'rgba(100, 116, 139, 0.16)',
+  conduitStroke: 'rgba(100, 116, 139, 0.14)',
+  conduitLineWidth: 0.8,
 };
 
 interface IRolePaletteRule {

@@ -15,6 +15,7 @@ import {
   drawPorinSourceBadge,
   drawDualOperonRibbon
 } from './presentation/CircuitMicroscopePolish.js';
+import { drawCompactSensorRailAndWiring } from './presentation/CompactNetlistWiring.js';
 
 export class CircuitMicroscopeView {
   private readonly canvas: HTMLCanvasElement;
@@ -268,7 +269,7 @@ export class CircuitMicroscopeView {
       this.ctx.fillStyle = '#94a3b8';
       this.ctx.font = this.font(10.5);
       this.drawTextFitted(
-        `Pore [${pore.coord.q},${pore.coord.r},${pore.coord.z}] · Gen ${pore.generation} · ${analysis.gateCount} Active Gates · ${pore.energy} mV`,
+        `Pore [${pore.coord.q},${pore.coord.r},${pore.coord.z}] · Gen ${pore.generation} · ${analysis.gateCount} Active Gates · Membrane Potential (PMF): ${pore.energy} mV (${pore.energy} T)`,
         12,
         34,
         w - 24
@@ -280,8 +281,7 @@ export class CircuitMicroscopeView {
       this.drawSchematicNetlist(
         analysis,
         { x: 10, y: compactTop, width: w - 20, height: schematicH },
-        `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`,
-        '#38bdf8'
+        { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv: pore.energy } }
       );
       this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 4, width: w - 20, height: ribbonH });
       return;
@@ -327,16 +327,14 @@ export class CircuitMicroscopeView {
       this.drawSchematicNetlist(
         analysis,
         { x: 16, y: curY, width: w - 32, height: boxH },
-        hostTitle,
-        '#38bdf8'
+        { title: hostTitle, titleColor: '#38bdf8' }
       );
       curY += boxH + 8;
 
       this.drawSchematicNetlist(
         organelleAnalysis,
         { x: 16, y: curY, width: w - 32, height: boxH },
-        `✨ ORGANELLE CASSETTE (Endosymbiont Auxiliary Engine — Margulis Homage — ${organelleAnalysis.gateCount} Gates)`,
-        '#a855f7'
+        { title: `✨ ORGANELLE CASSETTE (Endosymbiont Auxiliary Engine — Margulis Homage — ${organelleAnalysis.gateCount} Gates)`, titleColor: '#a855f7' }
       );
 
       // Dual Genome Tape & Gene Expression Ribbons
@@ -347,7 +345,7 @@ export class CircuitMicroscopeView {
       if (analysis.isDifferentiallyExpressed) {
         netlistTitle = `🧬 ACTIVE PHENOTYPIC NETLIST (${analysis.gateCount}/${analysis.totalGenomeGates} Gates Built • ${analysis.totalGenomeGates - analysis.gateCount} Unbuilt/Silenced)`;
       }
-      this.drawSchematicNetlist(analysis, { x: 16, y: curY, width: w - 32, height: schematicH }, netlistTitle, '#38bdf8');
+      this.drawSchematicNetlist(analysis, { x: 16, y: curY, width: w - 32, height: schematicH }, { title: netlistTitle, titleColor: '#38bdf8' });
       this.drawGeneExpressionViewer(pore, analysis, vent, { x: 16, y: h - 74, width: w - 32, height: 68 });
     }
   }
@@ -377,7 +375,7 @@ export class CircuitMicroscopeView {
     this.ctx.fillStyle = '#cbd5e1';
     this.ctx.font = this.font(13, 'bold');
     this.ctx.textAlign = 'left';
-    this.ctx.fillText(`BATTERY: ${pore.energy}/100 TOKENS`, x, y);
+    this.ctx.fillText(`MEMBRANE POTENTIAL (PMF): ${pore.energy} mV (${pore.energy}/100 T)`, x, y);
 
     this.ctx.fillStyle = '#1e293b';
     this.ctx.fillRect(x, y + 4, width, 12);
@@ -443,10 +441,14 @@ export class CircuitMicroscopeView {
   private drawSchematicNetlist(
     analysis: ICircuitAnalysis,
     bounds: { x: number; y: number; width: number; height: number },
-    title?: string,
-    titleColor: string = '#38bdf8'
+    opts: {
+      readonly title?: string;
+      readonly titleColor?: string;
+      readonly compactSensor?: { readonly vent: IVentTelemetry; readonly pmfMv: number };
+    } = {}
   ): void {
     const { x, y, width, height } = bounds;
+    const { title, titleColor = '#38bdf8', compactSensor } = opts;
     // Bounding box for schematic
     this.ctx.fillStyle = 'rgba(6, 11, 22, 0.90)';
     this.ctx.strokeStyle = '#1e293b';
@@ -467,11 +469,25 @@ export class CircuitMicroscopeView {
       contentH -= 20;
     }
 
-    // Map normalized (0..1) coordinates to screen pixels
+    // Map normalized (0..1) coordinates to screen pixels (reserve left rail in compact mode)
+    const railOffset = compactSensor ? 82 : 0;
+    const effW = Math.max(80, width - railOffset);
     const toScreen = (pt: { x: number; y: number }) => ({
-      x: x + pt.x * width,
+      x: x + railOffset + pt.x * effW,
       y: contentY + pt.y * contentH
     });
+
+    if (compactSensor) {
+      drawCompactSensorRailAndWiring(this.ctx, {
+        analysis,
+        vent: compactSensor.vent,
+        pmfMv: compactSensor.pmfMv,
+        bounds: { x, y: contentY, width, height: contentH },
+        animPhase: this.animPhase,
+        fontScale: this.fontScale,
+        toScreen
+      });
+    }
 
     // 1. Draw Wires (Conductive copper/neon traces)
     for (const wire of analysis.wires) {
@@ -520,6 +536,7 @@ export class CircuitMicroscopeView {
       const pos = toScreen(node);
 
       if (node.type === 'porin') {
+        if (compactSensor) continue;
         // Porin input terminal pad
         const r = Math.max(6, Math.min(9, contentH * 0.10));
         this.ctx.beginPath();

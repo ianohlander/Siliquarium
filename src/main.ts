@@ -2071,21 +2071,27 @@ class SiliquariumApp {
   }
 
   public setLensMode(mode: LensViewMode): void {
-    this.seafloorRenderer.setLensMode(mode);
     this.hud.updateActiveLens(mode);
+    this.seafloorRenderer.setLensMode(mode);
     this.chroniclePlaybackBar.setLens(mode);
     const rec = this.world.getKinematicsRecorder();
     if (rec) {
       rec.setLensMode(mode);
     }
-    const labels: Record<LensViewMode, string> = {
-      lattice: '⬡ Lattice (Discrete Pores)',
-      plasmodium: '🦠 Plasmodium (Physarum Slime Mold)',
-      vascular: '🧬 Vascular Ribbon (Cytoplasmic Conduits)',
-      potential: '🌌 Metabolic Potential (Scalar Field)',
-      hybrid: '✨ Hybrid (Metaball + Reticulum)'
-    };
-    this.naturalistAssistant?.showToast(`🔍 Visual Lens: ${labels[mode] || mode.toUpperCase()}`);
+    const showObsPotential = mode === 'potential' && this.activeWorkspaceMode === 'observatory';
+    this.chroniclePlaybackBar.setObservatoryPotentialLegend(showObsPotential);
+    this.seafloorRenderer.render(this.world.exportTelemetry());
+
+    if (!this.chronicleTourGuide?.isOpen()) {
+      const labels: Record<LensViewMode, string> = {
+        lattice: '⬡ Lattice (Discrete Pores)',
+        plasmodium: '🦠 Plasmodium (Physarum Slime Mold)',
+        vascular: '🧬 Vascular Ribbon (Cytoplasmic Conduits)',
+        potential: '🌌 Metabolic Potential (Scalar Field)',
+        hybrid: '✨ Hybrid (Metaball + Reticulum)'
+      };
+      this.naturalistAssistant?.showToast(`🔍 Visual Lens: ${labels[mode] || mode.toUpperCase()}`);
+    }
   }
 
   public setWorkspaceMode(mode: 'observatory' | 'safari' | 'laboratory' | 'studio' | 'chronicle'): void {
@@ -2138,6 +2144,7 @@ class SiliquariumApp {
     } else {
       this.seafloorRenderer.isChronicleMode = false;
       this.chroniclePlaybackBar.hide();
+      this.chroniclePlaybackBar.setObservatoryPotentialLegend(mode === 'observatory' && this.seafloorRenderer.activeLensMode === 'potential');
       this.histologicalInspectorModal.hide();
       this.chronicleAnalysisLabModal.hide();
       this.chronicleTourGuide.closeTour();
@@ -2210,6 +2217,7 @@ class SiliquariumApp {
           this.hideObservatorySpecimenCard();
         }
 
+        this.chroniclePlaybackBar.setObservatoryPotentialLegend(this.seafloorRenderer.activeLensMode === 'potential');
         this.handleResize();
         this.naturalistAssistant.showToast('🌊 Observatory Mode: Uncluttered ambient deep-sea exploration');
       } else if (mode === 'safari') {

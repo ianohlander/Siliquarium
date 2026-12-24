@@ -103,9 +103,54 @@ export function drawPlasmodiumBridge(
   ctx.restore();
 }
 
+interface IPotentialBandSpec {
+  readonly stops: readonly [number, string][];
+  readonly ringColor: string;
+  readonly coreStroke: string;
+}
+
+const HIGH_POTENTIAL_BAND: IPotentialBandSpec = {
+  stops: [
+    [0, 'rgba(250, 204, 21, 0.36)'],
+    [0.5, 'rgba(234, 88, 12, 0.20)'],
+    [0.85, 'rgba(153, 27, 27, 0.08)'],
+    [1, 'transparent'],
+  ],
+  ringColor: 'rgba(253, 224, 71, 0.42)',
+  coreStroke: '#fde047',
+};
+
+const MID_POTENTIAL_BAND: IPotentialBandSpec = {
+  stops: [
+    [0, 'rgba(20, 184, 166, 0.34)'],
+    [0.55, 'rgba(14, 116, 144, 0.18)'],
+    [1, 'transparent'],
+  ],
+  ringColor: 'rgba(45, 212, 191, 0.36)',
+  coreStroke: '#2dd4bf',
+};
+
+const LOW_POTENTIAL_BAND: IPotentialBandSpec = {
+  stops: [
+    [0, 'rgba(99, 102, 241, 0.32)'],
+    [0.6, 'rgba(30, 27, 75, 0.16)'],
+    [1, 'transparent'],
+  ],
+  ringColor: 'rgba(129, 140, 248, 0.34)',
+  coreStroke: '#818cf8',
+};
+
+const ISO_CONTOUR_FRACTIONS: readonly number[] = [0.38, 0.66, 0.94];
+
+function resolvePotentialBand(ratio: number): IPotentialBandSpec {
+  if (ratio > 0.68) return HIGH_POTENTIAL_BAND;
+  if (ratio > 0.36) return MID_POTENTIAL_BAND;
+  return LOW_POTENTIAL_BAND;
+}
+
 /**
- * Draws Cividis/Inferno-inspired smooth translucent thermal/redox potential
- * contour bands around a cell, plus a crisp outlined sampling ring.
+ * Draws quantized Cividis/Inferno-inspired thermal/redox potential iso-contours
+ * (3 concentric rings per gradient step) with capped alpha <= 0.65 to prevent chimney burnout.
  */
 export function drawPotentialContourField(
   ctx: CanvasRenderingContext2D,
@@ -113,46 +158,40 @@ export function drawPotentialContourField(
   alpha: number
 ): void {
   const ratio = Math.max(0, Math.min(1, node.energy / 100));
-  const fieldR = Math.min(78, Math.max(12, node.radius * 2.5));
+  const band = resolvePotentialBand(ratio);
+  const fieldR = Math.min(72, Math.max(12, node.radius * 2.35));
+  const cappedAlpha = Math.min(0.65, alpha * 0.72);
   const grad = ctx.createRadialGradient(node.x, node.y, node.radius * 0.15, node.x, node.y, fieldR);
 
-  if (ratio > 0.68) {
-    grad.addColorStop(0, 'rgba(250, 204, 21, 0.52)');
-    grad.addColorStop(0.45, 'rgba(234, 88, 12, 0.30)');
-    grad.addColorStop(0.8, 'rgba(153, 27, 27, 0.12)');
-    grad.addColorStop(1, 'transparent');
-  } else if (ratio > 0.36) {
-    grad.addColorStop(0, 'rgba(20, 184, 166, 0.45)');
-    grad.addColorStop(0.5, 'rgba(14, 116, 144, 0.24)');
-    grad.addColorStop(1, 'transparent');
-  } else {
-    grad.addColorStop(0, 'rgba(99, 102, 241, 0.42)');
-    grad.addColorStop(0.55, 'rgba(30, 27, 75, 0.20)');
-    grad.addColorStop(1, 'transparent');
+  for (const [stop, col] of band.stops) {
+    grad.addColorStop(stop, col);
   }
 
   ctx.save();
-  ctx.globalAlpha = alpha * 0.85;
+  ctx.globalAlpha = cappedAlpha;
   ctx.beginPath();
   ctx.arc(node.x, node.y, fieldR, 0, Math.PI * 2);
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Crisp contour iso-ring at 60% field radius
-  ctx.beginPath();
-  ctx.arc(node.x, node.y, fieldR * 0.58, 0, Math.PI * 2);
-  ctx.strokeStyle = ratio > 0.68 ? 'rgba(253, 224, 71, 0.38)' : 'rgba(56, 189, 248, 0.28)';
-  ctx.lineWidth = 0.85;
-  ctx.stroke();
+  // 3 crisp quantized concentric iso-contour rings
+  ctx.strokeStyle = band.ringColor;
+  for (let i = 0; i < ISO_CONTOUR_FRACTIONS.length; i++) {
+    ctx.globalAlpha = Math.min(0.65, cappedAlpha * (0.95 - i * 0.22));
+    ctx.lineWidth = i === 0 ? 1.0 : 0.75;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, fieldR * ISO_CONTOUR_FRACTIONS[i], 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
-  // Crisp outlined sampling ring at the cell center
-  ctx.globalAlpha = alpha * 0.92;
+  // Crisp outlined sampling ring at cell center
+  ctx.globalAlpha = Math.min(0.65, alpha * 0.85);
   ctx.beginPath();
-  ctx.arc(node.x, node.y, Math.max(3, node.radius * 0.55), 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(11, 19, 30, 0.72)';
+  ctx.arc(node.x, node.y, Math.max(3, node.radius * 0.52), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(11, 19, 30, 0.74)';
   ctx.fill();
-  ctx.strokeStyle = ratio > 0.68 ? '#fde047' : (ratio > 0.36 ? '#2dd4bf' : '#818cf8');
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = band.coreStroke;
+  ctx.lineWidth = 1.35;
   ctx.stroke();
   ctx.restore();
 }

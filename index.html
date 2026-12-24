@@ -9144,6 +9144,161 @@
       outline: 1px solid rgba(56, 189, 248, 0.65);
     }
 
+    /* Round-5 Publication-Grade Scientific Visualization Polish */
+    /* Category 2: Deduplicate Safari transport controls & center toast inside left 3D viewport */
+    body.mode-safari .transport-bar .mode-safari-cluster {
+      display: none !important;
+    }
+
+    body.mode-safari .naturalist-toast {
+      left: 25vw !important;
+      transform: translateX(-50%) !important;
+    }
+
+    /* Category 3: Proportional Biomass + Plume Temp Sparkline Scrubber & Non-Occluding Controls Drawer */
+    .chronicle-event-pips {
+      height: 36px !important;
+      margin-bottom: 2px;
+    }
+
+    .chronicle-sparkline-wrap {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      background: rgba(7, 13, 24, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      border-radius: 5px;
+      overflow: visible;
+    }
+
+    .chronicle-sparkline-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .chronicle-spark-legend {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      display: flex;
+      gap: 8px;
+      font-size: 0.56rem;
+      font-family: monospace;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .spark-leg-bio { color: #34d399; }
+    .spark-leg-temp { color: #fbbf24; }
+
+    .chronicle-spark-pin {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      margin-left: -5px;
+      padding: 0;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 4;
+    }
+
+    .chronicle-spark-pin .spark-pin-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pin-color, #38bdf8);
+      box-shadow: 0 0 5px var(--pin-color, #38bdf8);
+      margin-top: 2px;
+      transition: transform 0.14s ease;
+    }
+
+    .chronicle-spark-pin .spark-pin-stem {
+      position: absolute;
+      top: 8px;
+      bottom: 1px;
+      width: 1.5px;
+      background: var(--pin-color, #38bdf8);
+      opacity: 0.62;
+    }
+
+    .chronicle-spark-pin:hover .spark-pin-dot {
+      transform: scale(1.45);
+    }
+
+    .floating-layers-pill {
+      transition: right 0.25s ease;
+    }
+
+    body.chronicle-drawer-open .floating-layers-pill {
+      right: 436px !important;
+    }
+
+    /* Category 5: Full-Width Phylogeny Modal & Muller Scale Toggle */
+    .phylogeny-modal-card {
+      width: min(1640px, 90vw) !important;
+      max-width: 90vw !important;
+      height: 86vh;
+      max-height: 86vh !important;
+    }
+
+    .phylo-charts-grid {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px;
+    }
+
+    .phylo-chart-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .phylo-chart-header-row .phylo-chart-title {
+      margin-bottom: 0;
+    }
+
+    .phylo-scale-toggle {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .phylo-scale-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-family: monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .phylo-scale-btn:hover {
+      color: #e2e8f0;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .phylo-scale-btn.active {
+      background: rgba(56, 189, 248, 0.28);
+      color: #e0f2fe;
+    }
+
   </style>
 </head>
 <body class="mode-observatory">

@@ -307,7 +307,9 @@ export class ChronicleTourGuide {
     this.playbackBar.setStain(aspect.stain);
     this.callbacks.onStainChange?.(aspect.stain);
 
-    // 3. Re-render HUD to reflect the active aspect button & explanatory narrative
+    // 3. Re-render HUD & sync overlay buttons + playback bar atomically
+    this.playbackBar.syncOverlayButtons?.();
+    this.playbackBar.update();
     this.renderTourHUD();
     this.bindHUDEvents();
   }
@@ -330,10 +332,16 @@ export class ChronicleTourGuide {
     const lensToApply = initialAspect ? initialAspect.lens : (stop.recommendedLens ?? 'plasmodium');
     const stainToApply = initialAspect ? initialAspect.stain : stop.recommendedStain;
 
-    // 1. Smoothly glide camera to the focal event cluster (offset right of left Tour card)
+    // 1. Smoothly glide camera to the focal event cluster (dynamic bounding-sphere boost for large colonies)
     const worldPos = SeafloorRenderer3D.axialToWorld(stop.targetCoord);
     const azimuth = stop.cameraAzimuth ?? this.camera.azimuth;
-    const framed = computeTourCameraFraming(worldPos, stop.cameraDistance, azimuth);
+    const focalFrame = this.recorder.getAllFrames()[stop.focalFrameIndex];
+    const focalBody = focalFrame?.bodies.find(b =>
+      (stop.pinnedBodyId && b.bodyId === stop.pinnedBodyId) ||
+      (stop.pinnedCladeId && b.cladeId === stop.pinnedCladeId)
+    );
+    const colonyCellCount = focalBody ? focalBody.cells.length : 0;
+    const framed = computeTourCameraFraming(worldPos, stop.cameraDistance, azimuth, colonyCellCount);
     this.camera.smoothFlyTo(framed.target, {
       distance: framed.distance,
       elevation: stop.cameraElevation ?? 0.72,
@@ -359,8 +367,14 @@ export class ChronicleTourGuide {
     this.playbackBar.setStain(stainToApply);
     this.callbacks.onStainChange?.(stainToApply);
 
-    // 4. Set Dynamic Overlays
-    for (const [key, val] of Object.entries(stop.recommendedOverlays)) {
+    // 4. Set Dynamic Overlays (force trophicRays ON for scavenging/predation/symbiosis stops)
+    const catUpper = `${stop.category} ${stop.title}`.toUpperCase();
+    const needsTrophicRays = /SCAVENG|PREDAT|NECRO|LYSIS|SYMBIO|CHELAT|KLEPTO/.test(catUpper);
+    const mergedOverlays = {
+      ...stop.recommendedOverlays,
+      ...(needsTrophicRays ? { trophicRays: true } : {})
+    };
+    for (const [key, val] of Object.entries(mergedOverlays)) {
       const toggleKey = key as keyof typeof this.recorder.overlayToggles;
       if (this.recorder.overlayToggles[toggleKey] !== undefined && typeof val === 'boolean') {
         if (this.recorder.overlayToggles[toggleKey] !== val) {
@@ -368,12 +382,18 @@ export class ChronicleTourGuide {
         }
       }
     }
+    this.playbackBar.syncOverlayButtons?.();
 
-    // 5. Lineage Pinning / Spotlighting
+    // 5. Lineage Pinning / Spotlighting (strictly clear stale pins from previous stops!)
     if (stop.pinnedBodyId) {
       this.playbackBar.pinBody(stop.pinnedBodyId, stop.pinnedCladeId);
     } else if (stop.pinnedCladeId) {
       this.playbackBar.pinClade(stop.pinnedCladeId);
+    } else if (typeof this.playbackBar.clearPin === 'function') {
+      this.playbackBar.clearPin();
+    } else {
+      this.recorder.pinBody(null);
+      this.recorder.pinLineage(null);
     }
 
     // 6. Play loop automatically

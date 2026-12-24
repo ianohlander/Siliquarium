@@ -9,6 +9,7 @@ import { ISimulationTelemetry, ICladeSummary } from '../engine/SimulationTelemet
 import { HexCoord3D } from '../core/spatial/HexCoord3D.js';
 import { buildPhylogenyModalMarkup } from './PhylogenyModalHtmlTemplate.js';
 import { PhylogenyVisualCharts } from './presentation/PhylogenyVisualCharts.js';
+import { extractShortCladeId } from './presentation/PhylogenyCladogramBuilder.js';
 
 export type FocusCoordCallback = (coord: HexCoord3D) => void;
 
@@ -171,7 +172,7 @@ export class PhylogenyModal {
         cladesListEl.innerHTML = `<div class="phylo-empty-state">No active phylogenetic clades found in current epoch.</div>`;
       } else {
         cladesListEl.innerHTML = telemetry.clades.map((clade: ICladeSummary) => {
-          const shortId = clade.cladeId.length > 18 ? `${clade.cladeId.slice(0, 8)}...${clade.cladeId.slice(-6)}` : clade.cladeId;
+          const shortId = extractShortCladeId(clade.cladeId, clade.maxGeneration);
           const swatchColor = this.visualCharts.getCladeColor(clade.cladeId);
           return `
             <div class="phylo-clade-row" data-clade-id="${clade.cladeId}">

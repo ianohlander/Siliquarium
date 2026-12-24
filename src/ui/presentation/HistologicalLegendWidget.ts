@@ -11,6 +11,7 @@ import { IBatteryPercentileBounds } from '../../visualizers/scivis/DynamicStainS
 export class HistologicalLegendWidget {
   private readonly el: HTMLElement;
   private activeStain: HistologicalStain = 'morphology';
+  private potentialLensActive: boolean = false;
   private visible: boolean = false;
   private batteryBounds?: IBatteryPercentileBounds;
 
@@ -31,6 +32,13 @@ export class HistologicalLegendWidget {
 
   public setStain(stain: HistologicalStain): void {
     this.activeStain = stain;
+    this.potentialLensActive = false;
+    this.render();
+  }
+
+  public setPotentialLensMode(active: boolean): void {
+    if (this.potentialLensActive === active) return;
+    this.potentialLensActive = active;
     this.render();
   }
 
@@ -59,6 +67,22 @@ export class HistologicalLegendWidget {
   }
 
   private render(): void {
+    if (this.potentialLensActive) {
+      const potentialGradient = 'linear-gradient(90deg, #6366f1 0%, #14b8a6 50%, #facc15 100%)';
+      this.el.innerHTML = `
+        <span class="hist-legend-title">Potential (PMF)</span>
+        <span class="hist-legend-sep">|</span>
+        <span class="hist-legend-gradient-wrap">
+          <span class="hist-legend-stop">+0 mV</span>
+          <span class="hist-legend-bar" style="background:${potentialGradient};"></span>
+          <span class="hist-legend-stop">+60 mV</span>
+          <span class="hist-legend-sep">·</span>
+          <span class="hist-legend-stop">+120 mV</span>
+        </span>
+      `;
+      return;
+    }
+
     const spec = getStainLegendSpec(this.activeStain, this.batteryBounds);
     const bodyHtml = spec.mode === 'gradient'
       ? this.buildGradientHtml(spec)

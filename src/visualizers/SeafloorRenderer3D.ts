@@ -35,6 +35,11 @@ import {
   drawVascularPinNode
 } from './scivis/BioLensStylePolicy.js';
 import {
+  drawTaperedVascularRibbon,
+  drawPlasmodiumCellMembrane
+} from './scivis/BioLensOpticalRenderer.js';
+import { drawSpatialScaleBar } from './scivis/ScaleBarOverlay.js';
+import {
   IBatteryPercentileBounds,
   computeFluxThreshold,
   resolveVascularEdgeStyle
@@ -419,6 +424,14 @@ export class SeafloorRenderer3D {
     if (this.hoveredCoord && this.activeBrushMode !== 'select') {
       this.drawStudioBrushReticle(this.hoveredCoord, projectedHexes, w, h);
     }
+
+    // CALIBRATED SPATIAL SCALE BAR (Bottom-left safe zone)
+    drawSpatialScaleBar(this.ctx, this.camera, {
+      width: w,
+      height: h,
+      bottomOffset: this.isChronicleMode ? 124 : 88,
+      leftOffset: 78
+    });
   }
 
   private drawStudioBrushReticle(centerCoord: HexCoord3D, projectedHexes: readonly IProjectedHex[], _w: number, _h: number): void {
@@ -2001,31 +2014,19 @@ export class SeafloorRenderer3D {
               if (this.activeLensMode === 'vascular' || this.activeLensMode === 'hybrid') {
                 const energySum = a.pore.energy + b.pore.energy;
                 const edgeStyle = resolveVascularEdgeStyle(energySum, highwayThreshold, 'morphology');
-                const midX = (ax + bx) / 2 + Math.sin(this.plumeTime * 1.8 + c.q * 1.3) * 2.5;
-                const midY = (ay + by) / 2 + Math.cos(this.plumeTime * 1.8 + c.r * 1.3) * 2.5;
-                this.ctx.save();
-                this.ctx.beginPath();
-                this.ctx.moveTo(ax, ay);
-                if (typeof this.ctx.quadraticCurveTo === 'function') {
-                  this.ctx.quadraticCurveTo(midX, midY, bx, by);
-                } else {
-                  this.ctx.lineTo(bx, by);
-                }
-                this.ctx.strokeStyle = edgeStyle.strokeStyle;
-                this.ctx.lineWidth = isDirectlyConnected ? Math.max(2.4, edgeStyle.lineWidth) : edgeStyle.lineWidth;
-                this.ctx.lineCap = 'round';
-                this.ctx.globalAlpha = isDirectlyConnected ? 0.90 : edgeStyle.alpha;
-                this.ctx.stroke();
-                if (edgeStyle.isHighway) {
-                  this.ctx.strokeStyle = edgeStyle.chevronColor;
-                  this.ctx.lineWidth = 1.2;
-                  this.ctx.setLineDash([4, 6]);
-                  this.ctx.lineDashOffset = -this.plumeTime * 12;
-                  this.ctx.globalAlpha = 0.85;
-                  this.ctx.stroke();
-                  this.ctx.setLineDash([]);
-                }
-                this.ctx.restore();
+                const aIsDonor = a.pore.energy >= b.pore.energy;
+                drawTaperedVascularRibbon(this.ctx, {
+                  donor: aIsDonor ? { x: ax, y: ay } : { x: bx, y: by },
+                  sink: aIsDonor ? { x: bx, y: by } : { x: ax, y: ay },
+                  flux: energySum,
+                  isHighway: edgeStyle.isHighway,
+                  isSelected: isDirectlyConnected,
+                  strokeStyle: edgeStyle.strokeStyle,
+                  pulseColor: edgeStyle.chevronColor,
+                  alpha: edgeStyle.alpha,
+                  phase: this.plumeTime,
+                  curveSeed: c.q * 1.3 + c.r * 0.7
+                });
                 continue;
               }
 
@@ -2313,54 +2314,19 @@ export class SeafloorRenderer3D {
 
     // 2. Cellular lipid membrane & cytoplasm body - Dynamic Multi-Lens Morphological Depiction!
     if (this.activeLensMode === 'plasmodium' || this.activeLensMode === 'hybrid') {
-      // 🦠 PLASMODIUM & HYBRID LENS: Organic Amoeboid Syncytial Slime Hull
-      // Multi-harmonic undulating boundary with traveling peristaltic contraction waves
-      const steps = 18;
-      const pts: { x: number; y: number }[] = [];
+      // 🦠 PLASMODIUM & HYBRID LENS: Fresnel-style translucent organic membrane + internal nucleus
       const waveFreq = this.calmMotionEnabled ? 1.4 : 2.5;
-      const slimePulse = this.plumeTime * waveFreq + phase;
-
-      for (let i = 0; i <= steps; i++) {
-        const theta = (i / steps) * Math.PI * 2;
-        const harmonic1 = 0.14 * Math.sin(3 * theta + slimePulse);
-        const harmonic2 = 0.08 * Math.cos(5 * theta - slimePulse * 0.7);
-        const harmonic3 = 0.04 * Math.sin(7 * theta + slimePulse * 1.3);
-        const r = bodyR * breath * (1.0 + harmonic1 + harmonic2 + harmonic3);
-        pts.push({
-          x: cx + Math.cos(theta) * r,
-          y: cy + Math.sin(theta) * r
-        });
-      }
-
-      this.ctx.beginPath();
-      this.ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        const pPrev = pts[i - 1];
-        const pCurr = pts[i];
-        const midX = (pPrev.x + pCurr.x) / 2;
-        const midY = (pPrev.y + pCurr.y) / 2;
-        if (typeof this.ctx.quadraticCurveTo === 'function') {
-          this.ctx.quadraticCurveTo(pPrev.x, pPrev.y, midX, midY);
-        } else {
-          this.ctx.lineTo(midX, midY);
-        }
-      }
-      this.ctx.closePath();
-
-      const cytoGrad = this.ctx.createRadialGradient(cx, cy, bodyR * 0.10, cx, cy, bodyR * breath * 1.25);
-      cytoGrad.addColorStop(0, taxon.auraColor);
-      cytoGrad.addColorStop(0.60, taxon.accentColor);
-      cytoGrad.addColorStop(1, 'rgba(16, 185, 129, 0.15)');
-      this.ctx.fillStyle = cytoGrad;
-      this.ctx.globalAlpha = origAlpha * (this.activeLensMode === 'hybrid' ? 0.75 : 0.88);
-      this.ctx.fill();
-
-      this.ctx.strokeStyle = isSelected ? '#ffffff' : (isColonyMember ? '#6ee7b7' : taxon.accentColor);
-      this.ctx.lineWidth = isSelected ? 3.2 : (isColonyMember ? 2.5 : 1.8);
-      this.ctx.shadowColor = taxon.accentColor;
-      this.ctx.shadowBlur = 10;
-      this.ctx.stroke();
-      this.ctx.shadowBlur = 0;
+      drawPlasmodiumCellMembrane(this.ctx, {
+        cx,
+        cy,
+        radius: bodyR * breath,
+        accentColor: taxon.accentColor,
+        auraColor: taxon.auraColor,
+        isSelected,
+        isColonyMember,
+        alpha: origAlpha * (this.activeLensMode === 'hybrid' ? 0.86 : 0.96),
+        wavePhase: this.plumeTime * waveFreq + phase
+      });
       this.ctx.globalAlpha = origAlpha;
 
     } else if (this.activeLensMode === 'vascular') {
