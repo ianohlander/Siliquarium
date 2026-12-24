@@ -479,7 +479,8 @@ export class ChronicleTourGuide {
         }
       }
 
-      this.camera.smoothFlyTo(worldPos, { distance: dist, elevation: elev });
+      const framed = computeTourCameraFraming(worldPos, dist, this.camera.azimuth);
+      this.camera.smoothFlyTo(framed.target, { distance: framed.distance, elevation: elev });
     }
   }
 

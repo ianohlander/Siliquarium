@@ -34,11 +34,53 @@ interface IEventGlyphTheme {
 }
 
 const MAX_FLOATING_LABELS = 3;
+const MAX_TROPHIC_RAY_WORLD_DIST = 3.5;
+const TOUR_FOCAL_ZONE_WORLD_RADIUS = 4.5;
 
 /**
- * Computes a close-up Tour camera target with a subtle rightward screen offset
+ * Returns true when a 3D world position lies inside the Guided Tour focal cluster
+ * (~2.5 pore radii around the active spotlight target, highlighting 4–16 focal cells).
+ */
+export function isWithinTourFocalZone(
+  worldPos: IVector3,
+  tourSpotlight: ITourSpotlightSpec | null,
+  maxRadius: number = TOUR_FOCAL_ZONE_WORLD_RADIUS
+): boolean {
+  if (!tourSpotlight) return true;
+  const dx = worldPos.x - tourSpotlight.worldPos.x;
+  const dy = worldPos.y - tourSpotlight.worldPos.y;
+  const dz = worldPos.z - tourSpotlight.worldPos.z;
+  return dx * dx + dy * dy + dz * dz <= maxRadius * maxRadius;
+}
+
+/**
+ * Filters out screen-spanning starburst rays (> 2 pore radii) and, during Guided Tours,
+ * restricts interaction rays to the immediate focal cluster around the spotlight.
+ */
+export function isRayAllowedDuringTour(
+  fromW: IVector3,
+  toW: IVector3,
+  tourSpotlight: ITourSpotlightSpec | null
+): boolean {
+  const dx = toW.x - fromW.x;
+  const dy = toW.y - fromW.y;
+  const dz = toW.z - fromW.z;
+  if (dx * dx + dy * dy + dz * dz > MAX_TROPHIC_RAY_WORLD_DIST * MAX_TROPHIC_RAY_WORLD_DIST) {
+    return false;
+  }
+  if (!tourSpotlight) return true;
+  const mid: IVector3 = {
+    x: (fromW.x + toW.x) * 0.5,
+    y: (fromW.y + toW.y) * 0.5,
+    z: (fromW.z + toW.z) * 0.5,
+  };
+  return isWithinTourFocalZone(mid, tourSpotlight, TOUR_FOCAL_ZONE_WORLD_RADIUS);
+}
+
+/**
+ * Computes a close-up Tour camera target with a rightward screen offset
  * compensating for the left-docked Tour card so the focal cluster sits centered
- * in the unobstructed center/right viewport.
+ * in the unobstructed right half (x ≈ 62–68%) without clipping the right edge.
  */
 export function computeTourCameraFraming(
   focalWorldPos: IVector3,
@@ -46,10 +88,10 @@ export function computeTourCameraFraming(
   cameraAzimuth: number
 ): ITourFrameResult {
   const clampedDist = Math.max(7.5, Math.min(18.5, requestedDistance * 0.78));
-  // Shift camera target slightly to the left in camera-right axis so focal cluster appears shifted right
+  // Shift camera target slightly left in camera-right axis so focal cluster sits in right half
   const rightX = Math.cos(cameraAzimuth);
   const rightZ = -Math.sin(cameraAzimuth);
-  const shiftMag = clampedDist * 0.14;
+  const shiftMag = clampedDist * 0.18;
   return {
     target: {
       x: focalWorldPos.x - rightX * shiftMag,

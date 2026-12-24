@@ -83,12 +83,16 @@ export class HistologicalLegendWidget {
   private buildGradientHtml(spec: IStainLegendSpec): string {
     const stops = spec.gradientStops ?? ['0 mV', '50 mV', '100 mV'];
     const gradient = spec.gradientCss ?? 'linear-gradient(90deg, #1d4ed8, #facc15)';
+    const bounds = this.batteryBounds;
+    const hideMidStop = bounds !== undefined && Math.abs(bounds.p95 - bounds.p50) <= 1;
+    const rightTicks = hideMidStop
+      ? `<span class="hist-legend-stop">${stops[2]}</span>`
+      : `<span class="hist-legend-stop">${stops[1]}</span><span class="hist-legend-sep">·</span><span class="hist-legend-stop">${stops[2]}</span>`;
     return `
       <span class="hist-legend-gradient-wrap">
         <span class="hist-legend-stop">${stops[0]}</span>
         <span class="hist-legend-bar" style="background:${gradient};"></span>
-        <span class="hist-legend-stop">${stops[1]}</span>
-        <span class="hist-legend-stop">${stops[2]}</span>
+        ${rightTicks}
       </span>
     `;
   }

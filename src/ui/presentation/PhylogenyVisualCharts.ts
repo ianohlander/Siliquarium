@@ -1,22 +1,35 @@
 /**
- * PhylogenyVisualCharts: Interactive SVG Time-Aligned Muller Ribbon Plot
- * and LCA Branching Cladogram for the Evolutionary Phylogeny & LTEE Explorer.
+ * PhylogenyVisualCharts: Interactive SVG Full-Run Time-Aligned Muller Ribbon Plot
+ * and Multi-Level Hierarchical LCA Cladogram for the Evolutionary Phylogeny Explorer.
  */
 
 import { ISimulationTelemetry, ICladeSummary } from '../../engine/SimulationTelemetry.js';
+import {
+  assignCladePaletteColor,
+  buildHierarchicalCladogramSvg,
+  formatShortCladeLabel,
+} from './PhylogenyCladogramBuilder.js';
 
 export interface ICladeShareSnapshot {
   readonly tick: number;
   readonly shares: ReadonlyMap<string, number>;
 }
 
-const MAX_HISTORY_POINTS = 48;
+const MAX_HISTORY_POINTS = 72;
 const MAX_RIBBON_CLADES = 8;
 
 export class PhylogenyVisualCharts {
   private readonly history: ICladeShareSnapshot[] = [];
   private readonly cladeColors: Map<string, string> = new Map();
-  private readonly cladeNames: Map<string, string> = new Map();
+  private nextColorIdx: number = 0;
+
+  public getCladeColor(cladeId: string): string {
+    const existing = this.cladeColors.get(cladeId);
+    if (existing) return existing;
+    const assigned = assignCladePaletteColor(this.nextColorIdx++);
+    this.cladeColors.set(cladeId, assigned);
+    return assigned;
+  }
 
   public recordSnapshot(telemetry: ISimulationTelemetry): void {
     const clades = telemetry.clades ?? [];
@@ -28,19 +41,36 @@ export class PhylogenyVisualCharts {
     const shares = new Map<string, number>();
     for (const c of clades) {
       shares.set(c.cladeId, c.population / totalPop);
-      this.cladeColors.set(c.cladeId, c.color);
-      this.cladeNames.set(c.cladeId, c.dominantMotif);
+      this.getCladeColor(c.cladeId);
     }
 
     this.history.push({ tick: telemetry.tick, shares });
     if (this.history.length > MAX_HISTORY_POINTS) {
-      this.history.shift();
+      this.downsamplePreservingOrigin();
     }
   }
 
   private isTooSoon(tick: number): boolean {
     const last = this.history[this.history.length - 1];
-    return Boolean(last && tick - last.tick < 5);
+    if (!last) return false;
+    const minStep = tick > 600 ? 15 : 5;
+    return tick - last.tick < minStep;
+  }
+
+  /**
+   * Thins intermediate snapshots while strictly preserving index 0 (earliest tick)
+   * and the latest snapshot so the Muller plot always spans the entire run from Tick 0.
+   */
+  private downsamplePreservingOrigin(): void {
+    const kept: ICladeShareSnapshot[] = [this.history[0]];
+    for (let i = 1; i < this.history.length - 1; i++) {
+      if (i % 2 === 0) {
+        kept.push(this.history[i]);
+      }
+    }
+    kept.push(this.history[this.history.length - 1]);
+    this.history.length = 0;
+    this.history.push(...kept);
   }
 
   public renderInto(container: HTMLElement, telemetry: ISimulationTelemetry): void {
@@ -51,9 +81,10 @@ export class PhylogenyVisualCharts {
       return;
     }
 
+    clades.forEach(c => this.getCladeColor(c.cladeId));
     const series = this.buildEffectiveSeries(clades, telemetry.tick);
     const mullerSvg = this.buildMullerPlotSvg(clades, series);
-    const cladoSvg = this.buildCladogramSvg(clades);
+    const cladoSvg = buildHierarchicalCladogramSvg(clades, this.cladeColors);
 
     container.innerHTML = `
       <div class="phylo-charts-grid">
@@ -62,7 +93,7 @@ export class PhylogenyVisualCharts {
           ${mullerSvg}
         </div>
         <div class="phylo-chart-panel">
-          <div class="phylo-chart-title">LCA BRANCHING CLADOGRAM &amp; INNOVATIONS</div>
+          <div class="phylo-chart-title">HIERARCHICAL LCA CLADOGRAM &amp; INNOVATIONS</div>
           ${cladoSvg}
         </div>
       </div>
@@ -85,29 +116,12 @@ export class PhylogenyVisualCharts {
     currentTick: number
   ): readonly ICladeShareSnapshot[] {
     if (this.history.length >= 2) {
+      if (this.history[0].tick > 20) {
+        return [buildOriginFounderSnapshot(clades), ...this.history];
+      }
       return this.history;
     }
-    const totalPop = Math.max(1, clades.reduce((s, c) => s + c.population, 0));
-    const startTick = Math.max(0, currentTick - 300);
-    const midTick = Math.round((startTick + currentTick) / 2);
-
-    const earlyShares = new Map<string, number>();
-    const midShares = new Map<string, number>();
-    const nowShares = new Map<string, number>();
-
-    clades.forEach((c, idx) => {
-      const finalShare = c.population / totalPop;
-      const founderBoost = idx === 0 ? Math.min(0.85, finalShare + 0.25) : Math.max(0.02, finalShare * 0.45);
-      earlyShares.set(c.cladeId, founderBoost);
-      midShares.set(c.cladeId, (founderBoost + finalShare) * 0.5);
-      nowShares.set(c.cladeId, finalShare);
-    });
-
-    return [
-      { tick: startTick, shares: normalizeShareMap(earlyShares) },
-      { tick: midTick, shares: normalizeShareMap(midShares) },
-      { tick: currentTick, shares: normalizeShareMap(nowShares) },
-    ];
+    return buildBackfilledSeries(clades, currentTick);
   }
 
   private buildMullerPlotSvg(
@@ -115,7 +129,7 @@ export class PhylogenyVisualCharts {
     series: readonly ICladeShareSnapshot[]
   ): string {
     const w = 440;
-    const h = 148;
+    const h = 156;
     const padL = 32;
     const padR = 10;
     const padT = 10;
@@ -126,11 +140,10 @@ export class PhylogenyVisualCharts {
     const minTick = series[0].tick;
     const maxTick = Math.max(minTick + 1, series[series.length - 1].tick);
     const xCoords = series.map(s => padL + ((s.tick - minTick) / (maxTick - minTick)) * plotW);
-
     const cumulativeBottom = series.map(() => 0);
-    const paths: string[] = [];
 
-    for (const clade of clades) {
+    const paths = clades.map(clade => {
+      const color = this.getCladeColor(clade.cladeId);
       const topYs: number[] = [];
       const botYs: number[] = [];
       for (let i = 0; i < series.length; i++) {
@@ -143,10 +156,9 @@ export class PhylogenyVisualCharts {
         cumulativeBottom[i] = nextCum;
       }
       const d = buildRibbonPath(xCoords, topYs, botYs);
-      paths.push(
-        `<path d="${d}" fill="${clade.color}" fill-opacity="0.72" stroke="${clade.color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${clade.dominantMotif} (${clade.population} cells)</title></path>`
-      );
-    }
+      const shortLbl = formatShortCladeLabel(clade);
+      return `<path d="${d}" fill="${color}" fill-opacity="0.78" stroke="${color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${shortLbl} — ${clade.dominantMotif} (${clade.population} cells)</title></path>`;
+    });
 
     const midTick = Math.round((minTick + maxTick) / 2);
     return `
@@ -162,44 +174,39 @@ export class PhylogenyVisualCharts {
       </svg>
     `;
   }
+}
 
-  private buildCladogramSvg(clades: readonly ICladeSummary[]): string {
-    const w = 400;
-    const h = 148;
-    const rootX = 24;
-    const rootY = h / 2;
-    const leafX = 165;
-    const maxGen = Math.max(1, ...clades.map(c => c.maxGeneration));
-    const stepY = (h - 24) / Math.max(1, clades.length);
+function buildOriginFounderSnapshot(clades: readonly ICladeSummary[]): ICladeShareSnapshot {
+  const shares = new Map<string, number>();
+  const founder = [...clades].sort((a, b) => a.maxGeneration - b.maxGeneration)[0];
+  clades.forEach(c => {
+    shares.set(c.cladeId, c.cladeId === founder.cladeId ? 0.88 : 0.02);
+  });
+  return { tick: 0, shares: normalizeShareMap(shares) };
+}
 
-    const nodes = clades.map((clade, idx) => {
-      const y = 14 + idx * stepY + stepY * 0.4;
-      const genRatio = Math.max(0.25, clade.maxGeneration / maxGen);
-      const branchX = rootX + (leafX - rootX) * genRatio;
-      const midX = rootX + (branchX - rootX) * 0.45;
-      const label = clade.dominantMotif.length > 26
-        ? `${clade.dominantMotif.slice(0, 24)}…`
-        : clade.dominantMotif;
+function buildBackfilledSeries(
+  clades: readonly ICladeSummary[],
+  currentTick: number
+): readonly ICladeShareSnapshot[] {
+  const totalPop = Math.max(1, clades.reduce((s, c) => s + c.population, 0));
+  const midTick = Math.round(currentTick * 0.5);
+  const origin = buildOriginFounderSnapshot(clades);
+  const midShares = new Map<string, number>();
+  const nowShares = new Map<string, number>();
 
-      return `
-        <g class="phylo-clado-branch" data-clade-id="${clade.cladeId}">
-          <path d="M ${rootX} ${rootY} C ${midX} ${rootY}, ${midX} ${y}, ${branchX} ${y}" fill="none" stroke="${clade.color}" stroke-width="2" stroke-opacity="0.85" />
-          <circle cx="${branchX}" cy="${y}" r="3.6" fill="${clade.color}" stroke="#0b131e" stroke-width="1" />
-          <text x="${branchX + 7}" y="${y + 3}" fill="#e2e8f0" font-size="9" font-family="monospace">${label}</text>
-          <text x="${w - 8}" y="${y + 3}" fill="#94a3b8" font-size="8.5" font-family="monospace" text-anchor="end">n=${clade.population} · G${clade.maxGeneration}</text>
-        </g>
-      `;
-    });
+  clades.forEach(c => {
+    const startShare = origin.shares.get(c.cladeId) ?? 0.05;
+    const finalShare = c.population / totalPop;
+    midShares.set(c.cladeId, (startShare + finalShare) * 0.5);
+    nowShares.set(c.cladeId, finalShare);
+  });
 
-    return `
-      <svg viewBox="0 0 ${w} ${h}" class="phylo-svg-chart" role="img" aria-label="LCA Branching Cladogram">
-        <rect x="0" y="0" width="${w}" height="${h}" fill="#070d18" stroke="#1e293b" stroke-width="1" rx="3" />
-        <circle cx="${rootX}" cy="${rootY}" r="4.5" fill="#38bdf8" />
-        <text x="${rootX}" y="${rootY + 14}" fill="#64748b" font-size="7.5" text-anchor="middle">LCA</text>
-        ${nodes.join('')}
-      </svg>
-    `;
-  }
+  return [
+    origin,
+    { tick: midTick, shares: normalizeShareMap(midShares) },
+    { tick: Math.max(1, currentTick), shares: normalizeShareMap(nowShares) },
+  ];
 }
 
 function normalizeShareMap(map: Map<string, number>): ReadonlyMap<string, number> {

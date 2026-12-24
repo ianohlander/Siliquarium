@@ -1585,7 +1585,15 @@ export class NaturalistAssistant {
     if (subtitle) subtitle.textContent = exemplar.subtitle;
 
     const desc = document.getElementById('safari-copilot-desc');
-    if (desc) desc.textContent = exemplar.naturalFunction;
+    if (desc) {
+      desc.textContent = exemplar.naturalFunction;
+      desc.classList.remove('expanded');
+      desc.title = 'Click to expand / collapse ecological description';
+      if (!desc.dataset.expandBound) {
+        desc.dataset.expandBound = '1';
+        desc.addEventListener('click', () => desc.classList.toggle('expanded'));
+      }
+    }
 
     const netlistStatus = document.getElementById('safari-netlist-status');
     if (netlistStatus) netlistStatus.textContent = `Synchronized to Pore [q:${exemplar.coord.q}, r:${exemplar.coord.r}, z:${exemplar.coord.z}]`;

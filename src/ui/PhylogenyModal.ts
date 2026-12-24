@@ -172,14 +172,15 @@ export class PhylogenyModal {
       } else {
         cladesListEl.innerHTML = telemetry.clades.map((clade: ICladeSummary) => {
           const shortId = clade.cladeId.length > 18 ? `${clade.cladeId.slice(0, 8)}...${clade.cladeId.slice(-6)}` : clade.cladeId;
+          const swatchColor = this.visualCharts.getCladeColor(clade.cladeId);
           return `
             <div class="phylo-clade-row" data-clade-id="${clade.cladeId}">
               <div class="clade-cell-id">
-                <span class="clade-color-dot" style="background: ${clade.color}; box-shadow: 0 0 6px ${clade.color};"></span>
+                <span class="clade-color-dot" style="background: ${swatchColor}; box-shadow: 0 0 6px ${swatchColor};"></span>
                 <span class="clade-id-text" title="${clade.cladeId}">${shortId}</span>
               </div>
               <div class="clade-cell-name">
-                <span class="clade-taxon-name" style="color: ${clade.color};">${clade.dominantMotif}</span>
+                <span class="clade-taxon-name" style="color: ${swatchColor};">${clade.dominantMotif}</span>
               </div>
               <div class="clade-cell-stat font-bold" style="color: #fff;">${clade.population}</div>
               <div class="clade-cell-stat" style="color: #38bdf8;">Gen ${clade.maxGeneration}</div>

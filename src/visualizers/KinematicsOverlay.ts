@@ -34,7 +34,9 @@ import {
   ITourSpotlightSpec,
   IScreenLabelCandidate,
   drawTourEventSpotlight,
-  selectNonOverlappingLabels
+  selectNonOverlappingLabels,
+  isWithinTourFocalZone,
+  isRayAllowedDuringTour
 } from './scivis/TourEventSpotlightRenderer.js';
 
 export interface IKinematicRenderContext {
@@ -103,7 +105,8 @@ export class KinematicsOverlay {
         pinnedCladeId,
         pinnedBodyId,
         isLineageIsolation: isLineageIsolation || dimNonFocalForTour,
-        lensMode
+        lensMode,
+        tourSpotlight
       });
     }
 
@@ -126,7 +129,7 @@ export class KinematicsOverlay {
 
     // 6. Render Dynamic Trophic Activity Rays (Predation, Vent Plume Feeding, Scavenging)
     if (toggles.trophicRays) {
-      this.drawTrophicRays(renderCtx, frame);
+      this.drawTrophicRays(renderCtx, frame, tourSpotlight);
     }
 
     // 7. Render Centroid Velocity Heading Vectors & Capped Non-Overlapping Badges (<= 3)
@@ -254,6 +257,7 @@ export class KinematicsOverlay {
       pinnedBodyId?: string | null;
       isLineageIsolation?: boolean;
       lensMode?: LensViewMode;
+      tourSpotlight?: ITourSpotlightSpec | null;
     }
   ): void {
     const { ctx, camera, w, h } = renderCtx;
@@ -262,14 +266,12 @@ export class KinematicsOverlay {
     const pinnedBodyId = options.pinnedBodyId ?? null;
     const isLineageIsolation = options.isLineageIsolation ?? false;
     const lensMode = options.lensMode ?? 'hybrid';
+    const tourSpotlight = options.tourSpotlight ?? null;
     const isPinned = (body.bodyId === pinnedBodyId) || (pinnedCladeId !== null && body.cladeId === pinnedCladeId);
+    const isTourNonFocal = tourSpotlight !== null && !isPinned && !isWithinTourFocalZone(body.centroid, tourSpotlight);
+    const isDimmed = (isLineageIsolation && (pinnedCladeId || pinnedBodyId) && !isPinned) || isTourNonFocal;
 
     ctx.save();
-
-    // Lineage isolation dimming: if isolation is active and this body is not pinned, dim to 12% opacity
-    if (isLineageIsolation && (pinnedCladeId || pinnedBodyId) && !isPinned) {
-      ctx.globalAlpha = 0.12;
-    }
 
     interface IProjectedPore {
       cell: IKinematicCellSnapshot;
@@ -306,6 +308,22 @@ export class KinematicsOverlay {
     }
 
     if (projectedCells.length === 0) {
+      ctx.restore();
+      return;
+    }
+
+    // True 15% muted dark-slate dimming for non-focal bodies during Guided Tour or Lineage Isolation
+    if (isDimmed) {
+      ctx.globalAlpha = 0.15;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 0.8;
+      for (const p of projectedCells) {
+        ctx.beginPath();
+        ctx.arc(p.screen.x, p.screen.y, Math.max(2.5, p.radius * 0.72), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
       return;
     }
@@ -841,13 +859,15 @@ export class KinematicsOverlay {
 
   private drawTrophicRays(
     renderCtx: IKinematicRenderContext,
-    frame: IKinematicFrame
+    frame: IKinematicFrame,
+    tourSpotlight: ITourSpotlightSpec | null = null
   ): void {
     const { ctx, camera, w, h } = renderCtx;
     ctx.save();
     for (const ray of frame.trophicRays) {
       const fromW = this.hexToWorld(ray.sourceCoord);
       const toW = this.hexToWorld(ray.targetCoord);
+      if (!isRayAllowedDuringTour(fromW, toW, tourSpotlight)) continue;
 
       const p1 = camera.project(fromW, w, h);
       const p2 = camera.project(toW, w, h);

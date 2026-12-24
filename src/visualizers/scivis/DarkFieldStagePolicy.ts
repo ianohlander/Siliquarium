@@ -80,49 +80,70 @@ export function resolveSubstrateVisualStyle(
 
 function resolveBasaltStyle(z: number, darkField: boolean): ISubstrateVisualStyle {
   if (darkField) {
-    const fill = z > 0 ? '#111c2b' : (z < 0 ? '#070c15' : '#0b131e');
-    const stroke = z > 0 ? 'rgba(100, 116, 139, 0.28)' : 'rgba(71, 85, 105, 0.22)';
-    return { fillStyle: fill, strokeStyle: stroke, lineWidth: 1.0, suppressFill: false };
+    const fill = z > 0 ? '#0d1624' : (z < 0 ? '#070c15' : '#0a111c');
+    const stroke = z > 0 ? 'rgba(56, 130, 168, 0.16)' : 'rgba(30, 58, 76, 0.14)';
+    return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.75, suppressFill: false };
   }
   const fill = z > 0 ? '#152333' : (z < 0 ? '#070c16' : '#0d1726');
-  const stroke = z > 0 ? 'rgba(100, 116, 139, 0.36)' : 'rgba(51, 65, 85, 0.26)';
-  return { fillStyle: fill, strokeStyle: stroke, lineWidth: 1.0, suppressFill: false };
+  const stroke = z > 0 ? 'rgba(100, 116, 139, 0.30)' : 'rgba(51, 65, 85, 0.22)';
+  return { fillStyle: fill, strokeStyle: stroke, lineWidth: 0.95, suppressFill: false };
 }
 
-function resolveOccupiedHairline(energy: number): string {
+function resolveOccupiedHairline(energy: number, darkField: boolean): string {
+  if (darkField) {
+    return 'rgba(56, 130, 168, 0.16)';
+  }
   const charge = Math.min(1.0, energy / 100);
-  if (charge > 0.6) return 'rgba(16, 185, 129, 0.32)';
-  if (charge > 0.3) return 'rgba(56, 189, 248, 0.28)';
-  return 'rgba(245, 158, 11, 0.26)';
+  if (charge > 0.6) return 'rgba(16, 185, 129, 0.24)';
+  if (charge > 0.3) return 'rgba(56, 189, 248, 0.20)';
+  return 'rgba(245, 158, 11, 0.20)';
 }
 
 function resolveVacantBenthicStyle(z: number, darkField: boolean): ISubstrateVisualStyle {
+  if (darkField) {
+    return {
+      fillStyle: z < 0 ? '#070d18' : '#0a111c',
+      strokeStyle: 'rgba(30, 58, 76, 0.16)',
+      lineWidth: 0.7,
+      suppressFill: false,
+    };
+  }
   if (z < 0) {
-    return { fillStyle: '#080f1c', strokeStyle: 'rgba(56, 189, 248, 0.16)', lineWidth: 0.9, suppressFill: false };
+    return { fillStyle: '#080f1c', strokeStyle: 'rgba(56, 189, 248, 0.14)', lineWidth: 0.85, suppressFill: false };
   }
   return {
-    fillStyle: darkField ? '#0b131e' : '#101b2b',
-    strokeStyle: 'rgba(71, 85, 105, 0.24)',
-    lineWidth: 0.9,
+    fillStyle: '#101b2b',
+    strokeStyle: 'rgba(71, 85, 105, 0.20)',
+    lineWidth: 0.85,
     suppressFill: false,
   };
 }
 
+const CARCASS_DARK_STYLE: ISubstrateVisualStyle = {
+  fillStyle: '#111a28',
+  strokeStyle: 'rgba(100, 116, 139, 0.16)',
+  lineWidth: 0.75,
+  suppressFill: false,
+};
+
+const CARCASS_LIGHT_STYLE: ISubstrateVisualStyle = {
+  fillStyle: '#1e293b',
+  strokeStyle: 'rgba(148, 163, 184, 0.28)',
+  lineWidth: 0.95,
+  suppressFill: false,
+};
+
 function resolveBenthicPoreStyle(pore: IPoreTelemetry, darkField: boolean): ISubstrateVisualStyle {
   if (pore.state === PoreState.CARCASS) {
-    return {
-      fillStyle: darkField ? '#131d2c' : '#1e293b',
-      strokeStyle: darkField ? 'rgba(148, 163, 184, 0.26)' : 'rgba(148, 163, 184, 0.35)',
-      lineWidth: 1.0,
-      suppressFill: false,
-    };
+    return darkField ? CARCASS_DARK_STYLE : CARCASS_LIGHT_STYLE;
   }
 
   if (pore.state === PoreState.OCCUPIED) {
+    const lineWidth = darkField ? 0.75 : 0.95;
     return {
-      fillStyle: darkField ? '#0d1624' : '#122030',
-      strokeStyle: resolveOccupiedHairline(pore.energy),
-      lineWidth: 1.0,
+      fillStyle: darkField ? '#0c1421' : '#122030',
+      strokeStyle: resolveOccupiedHairline(pore.energy, darkField),
+      lineWidth,
       suppressFill: false,
     };
   }

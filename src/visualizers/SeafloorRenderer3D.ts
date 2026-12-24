@@ -43,7 +43,7 @@ import {
   SAFARI_GHOST_STYLE,
   resolveOkabeItoRoleMeta
 } from './scivis/SafariFocusPolicy.js';
-import { ITourSpotlightSpec } from './scivis/TourEventSpotlightRenderer.js';
+import { ITourSpotlightSpec, isWithinTourFocalZone } from './scivis/TourEventSpotlightRenderer.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -1024,7 +1024,9 @@ export class SeafloorRenderer3D {
     if (alpha <= 0.01 && !isSelected) return;
 
     const prevAlpha = this.ctx.globalAlpha;
-    this.ctx.globalAlpha = alpha;
+    const isTourDimmed = this.tourSpotlight !== null && !isSelected
+      && !isWithinTourFocalZone(this.axialToWorld(hex.pore.coord), this.tourSpotlight);
+    this.ctx.globalAlpha = isTourDimmed ? alpha * 0.15 : alpha;
 
     const isTarget = this.isChromaTarget(hex.pore.coord, isSelected);
     const isIsolated = this.isChromaIsolated();
@@ -1084,11 +1086,12 @@ export class SeafloorRenderer3D {
         const baseG = isBasalt ? (isSub ? 12 : 22) : (isSub ? 18 : 26);
         const baseB = isBasalt ? (isSub ? 20 : 38) : (isSub ? 32 : 44);
 
+        const showWallSel = isSelected && !(this.highlightedRoleName && this.muteNonSpecificRoles);
         this.ctx.fillStyle = `rgb(${Math.round(baseR * diffuse)}, ${Math.round(baseG * diffuse)}, ${Math.round(baseB * diffuse)})`;
-        this.ctx.strokeStyle = isSelected ? '#38bdf8' : (isHovered ? '#fbbf24' : (isBasalt
-          ? (isSub ? 'rgba(51, 65, 85, 0.35)' : 'rgba(71, 85, 105, 0.45)')
-          : (isSub ? 'rgba(38, 140, 200, 0.18)' : 'rgba(56, 189, 248, 0.25)')));
-        this.ctx.lineWidth = isSelected ? 2.0 : 0.8;
+        this.ctx.strokeStyle = showWallSel ? '#38bdf8' : (isHovered ? '#fbbf24' : (isBasalt
+          ? (isSub ? 'rgba(51, 65, 85, 0.25)' : 'rgba(71, 85, 105, 0.30)')
+          : (isSub ? 'rgba(30, 58, 76, 0.16)' : 'rgba(56, 130, 168, 0.18)')));
+        this.ctx.lineWidth = showWallSel ? 2.0 : 0.7;
         if (alpha >= 0.20 || isSelected || isHovered) {
           this.ctx.stroke();
         }
@@ -1458,6 +1461,10 @@ export class SeafloorRenderer3D {
 
     const priRole = this.selectedColony?.differentiatedRoles?.find(r => r.coord.equals(hex.pore.coord));
     const priRoleMatch = this.highlightedRoleName && priRole && (priRole.roleName === this.highlightedRoleName);
+    if (this.highlightedRoleName && this.muteNonSpecificRoles && !priRoleMatch) {
+      this.ctx.restore();
+      return;
+    }
     if (this.highlightedRoleName && priRoleMatch) {
       const meta = this.getRoleMeta(priRole!.roleName);
       strokeCol = meta.color;
@@ -2196,25 +2203,14 @@ export class SeafloorRenderer3D {
 
     const breath = 1.0 + breathAmp * Math.sin(this.plumeTime * breathRate + phase);
 
-    // Potential Lens Continuous Scalar Heatmap Pass (Cividis/Inferno contours + sampling rings)
-    if (this.activeLensMode === 'potential') {
-      drawPotentialContourField(
-        this.ctx,
-        { x: cx, y: cy, radius: bodyR * breath, energy: hex.pore.energy, color: '#38bdf8' },
-        origAlpha
-      );
-      this.ctx.globalAlpha = origAlpha;
-      return;
-    }
-
-    // Differentiated Anatomical Role Isolation Mode
+    // Differentiated Anatomical Role Isolation Mode (runs BEFORE Potential/Plasmodium passes across all 5 lenses)
     if (this.highlightedRoleName) {
       const role = col?.differentiatedRoles?.find((r: { coord: HexCoord3D; roleName: string }) => r.coord.equals(hex.pore.coord));
       const isRoleMatch = role && (role.roleName === this.highlightedRoleName);
 
       if (!isRoleMatch) {
         if (this.muteNonSpecificRoles) {
-          // True Safari Ghost-Muting: 8% neutral cool-grey (#475569), never neon wireframes
+          // True Safari Ghost-Muting: 8% neutral cool-grey (#475569), suppresses Potential rings & Plasmodium blobs
           this.ctx.globalAlpha = origAlpha * SAFARI_GHOST_STYLE.opacity;
           this.ctx.beginPath();
           this.ctx.arc(cx, cy, bodyR, 0, Math.PI * 2);
@@ -2277,6 +2273,17 @@ export class SeafloorRenderer3D {
         this.ctx.globalAlpha = origAlpha;
         return;
       }
+    }
+
+    // Potential Lens Continuous Scalar Heatmap Pass (Cividis/Inferno contours + sampling rings)
+    if (this.activeLensMode === 'potential') {
+      drawPotentialContourField(
+        this.ctx,
+        { x: cx, y: cy, radius: bodyR * breath, energy: hex.pore.energy, color: '#38bdf8' },
+        origAlpha
+      );
+      this.ctx.globalAlpha = origAlpha;
+      return;
     }
 
     const taxon = hex.pore.speciesTaxon ?? TaxonomyNomenclature.classify({

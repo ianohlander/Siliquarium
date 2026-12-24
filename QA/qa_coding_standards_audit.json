@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-12-23T23:43:54.772Z",
-  "totalFiles": 169,
+  "timestamp": "2026-12-24T02:55:09.158Z",
+  "totalFiles": 170,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
   "fileLengthViolations": [
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "lineCount": 3105,
-      "overBudget": 2805
+      "lineCount": 3112,
+      "overBudget": 2812
     },
     {
       "file": "src/engine/SimulationWorld.ts",
@@ -22,8 +22,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lineCount": 2526,
-      "overBudget": 2226
+      "lineCount": 2527,
+      "overBudget": 2227
     },
     {
       "file": "src/ui/LabFlyout.ts",
@@ -32,18 +32,18 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lineCount": 2084,
-      "overBudget": 1784
+      "lineCount": 2092,
+      "overBudget": 1792
+    },
+    {
+      "file": "src/visualizers/KinematicsOverlay.ts",
+      "lineCount": 1079,
+      "overBudget": 779
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
       "lineCount": 1074,
       "overBudget": 774
-    },
-    {
-      "file": "src/visualizers/KinematicsOverlay.ts",
-      "lineCount": 1059,
-      "overBudget": 759
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
