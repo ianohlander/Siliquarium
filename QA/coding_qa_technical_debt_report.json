@@ -45,8 +45,8 @@
     },
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
-      "lines": 1044,
-      "overBudget": 744
+      "lines": 1058,
+      "overBudget": 758
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
@@ -400,8 +400,8 @@
       "file": "src/ui/ChronicleTourGuideHtmlTemplate.ts",
       "function": "buildTourHUDHtml",
       "line": 21,
-      "lines": 137,
-      "overBudget": 77
+      "lines": 139,
+      "overBudget": 79
     },
     {
       "file": "src/main.ts",

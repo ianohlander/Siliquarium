@@ -425,11 +425,11 @@ export class SeafloorRenderer3D {
       this.drawStudioBrushReticle(this.hoveredCoord, projectedHexes, w, h);
     }
 
-    // CALIBRATED SPATIAL SCALE BAR (Bottom-left safe zone)
+    // CALIBRATED SPATIAL SCALE BAR (Bottom-left safe zone, clear of camera rail, Chronicle dock & legend pill)
     drawSpatialScaleBar(this.ctx, this.camera, {
       width: w,
       height: h,
-      bottomOffset: this.isChronicleMode ? 124 : 88,
+      bottomOffset: this.isChronicleMode ? 186 : 88,
       leftOffset: 78
     });
   }

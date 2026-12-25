@@ -179,7 +179,7 @@ export class KinematicsOverlay {
 
     // 8. Render Environmental Event Banner if an active shock exists
     if (frame.environmentalEvent) {
-      this.drawEnvironmentalBanner(renderCtx, frame.environmentalEvent, frame.tick);
+      this.drawEnvironmentalBanner(renderCtx, frame.environmentalEvent, frame.tick, tourSpotlight !== null);
     }
   }
 
@@ -1004,22 +1004,27 @@ export class KinematicsOverlay {
   private drawEnvironmentalBanner(
     renderCtx: IKinematicRenderContext,
     eventDesc: string,
-    tick: number
+    tick: number,
+    isTourActive: boolean = false
   ): void {
     const { ctx, w } = renderCtx;
     ctx.save();
-    const bannerText = `⚡ HISTORICAL EVENT (Tick ${tick}): ${eventDesc}`;
+    const rawText = `⚡ HISTORICAL EVENT (Tick ${tick}): ${eventDesc}`;
     ctx.font = 'bold 12px monospace';
+    const leftBound = (isTourActive && w <= 1520) ? 422 : 20;
+    const availW = Math.max(220, w - leftBound - 20);
+    const maxTextW = Math.max(180, availW - 30);
+    const bannerText = this.truncateCanvasText(ctx, rawText, maxTextW);
     const textWidth = ctx.measureText(bannerText).width;
-    const boxW = Math.min(w - 40, textWidth + 30);
+    const boxW = Math.min(availW, textWidth + 30);
     const boxH = 26;
 
     ctx.fillStyle = 'rgba(239, 68, 68, 0.9)'; // Red alert
     ctx.strokeStyle = '#fca5a5';
     ctx.lineWidth = 1.5;
 
-    const bx = (w - boxW) / 2;
-    const by = 52;
+    const bx = leftBound + (availW - boxW) / 2;
+    const by = 88;
 
     ctx.beginPath();
     ctx.roundRect(bx, by, boxW, boxH, 6);
@@ -1029,8 +1034,17 @@ export class KinematicsOverlay {
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(bannerText, w / 2, by + boxH / 2);
+    ctx.fillText(bannerText, bx + boxW / 2, by + boxH / 2, maxTextW);
     ctx.restore();
+  }
+
+  private truncateCanvasText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let end = text.length;
+    while (end > 4 && ctx.measureText(text.slice(0, end) + '…').width > maxWidth) {
+      end -= 3;
+    }
+    return `${text.slice(0, Math.max(1, end)).trimEnd()}…`;
   }
 
   private hexToWorld(hex: HexCoord3D): { x: number; y: number; z: number } {

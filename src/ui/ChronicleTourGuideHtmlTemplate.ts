@@ -76,54 +76,56 @@ export function buildTourHUDHtml(params: ITourHUDTemplateParams): string {
 
   return `
     <div class="tour-hud-dialog ${stop.isRareFluke ? 'rare-fluke' : ''}">
-      ${flukeRibbonHtml}
+      <div class="tour-hud-body">
+        ${flukeRibbonHtml}
 
-      <!-- Tour Header Ribbon -->
-      <div class="tour-hud-header">
-        <div class="tour-hud-badge-group">
-          <span class="tour-hud-category-chip" style="border-color:${stop.badgeColor}; color:${stop.badgeColor}; background:rgba(15,23,42,0.7);">
-            ${stop.icon} ${stop.badge}
-          </span>
-          <span class="tour-hud-counter">STOP ${num} OF ${total}</span>
+        <!-- Tour Header Ribbon -->
+        <div class="tour-hud-header">
+          <div class="tour-hud-badge-group">
+            <span class="tour-hud-category-chip" style="border-color:${stop.badgeColor}; color:${stop.badgeColor}; background:rgba(15,23,42,0.7);">
+              ${stop.icon} ${stop.badge}
+            </span>
+            <span class="tour-hud-counter">STOP ${num} OF ${total}</span>
+          </div>
+          <button class="tour-hud-close-btn" id="tour-btn-close" title="Exit Expedition Guide (Esc)">✕</button>
         </div>
-        <button class="tour-hud-close-btn" id="tour-btn-close" title="Exit Expedition Guide (Esc)">✕</button>
-      </div>
 
-      <!-- Stop Title & Subtitle -->
-      <div class="tour-hud-title-section">
-        <div class="tour-hud-title">${stop.title}</div>
-        <div class="tour-hud-subtitle">
-          Ticks ${stop.startTick}–${stop.endTick} • (${stop.targetCoord.q}, ${stop.targetCoord.r}, ${stop.targetCoord.z}) • ${stop.subtitle}
+        <!-- Stop Title & Subtitle -->
+        <div class="tour-hud-title-section">
+          <div class="tour-hud-title">${stop.title}</div>
+          <div class="tour-hud-subtitle">
+            Ticks ${stop.startTick}–${stop.endTick} • (${stop.targetCoord.q}, ${stop.targetCoord.r}, ${stop.targetCoord.z}) • ${stop.subtitle}
+          </div>
         </div>
-      </div>
 
-      <!-- Deep Scientific Narrative -->
-      <div class="tour-hud-narrative">
-        ${stop.narrative}
-      </div>
+        <!-- Deep Scientific Narrative -->
+        <div class="tour-hud-narrative">
+          ${stop.narrative}
+        </div>
 
-      <!-- Lens & Histology Aspect Switcher -->
-      ${aspectSectionHtml}
+        <!-- Lens & Histology Aspect Switcher -->
+        ${aspectSectionHtml}
 
-      <!-- Staining, Tracking & Focus Indicator -->
-      <div class="tour-hud-meta-row">
-        <span class="tour-meta-pill">Lens: <strong>${activeLens.toUpperCase()}</strong></span>
-        <span class="tour-meta-pill">Stain: <strong>${activeStain.toUpperCase()}</strong></span>
-        <span class="tour-meta-pill">Clip: <strong>${stop.endTick - stop.startTick} ticks</strong></span>
-        ${stop.dynamicCameraFollow ? '<span class="tour-meta-pill tour-cam-active">🎥 DYNAMIC TRACKING</span>' : ''}
-        ${isExploring
-          ? '<span class="tour-meta-pill active-explore">🔍 EXPLORING MANUALLY</span>'
-          : '<span class="tour-meta-pill active-loop">🔁 LOOPING CLIP</span>'}
-      </div>
+        <!-- Staining, Tracking & Focus Indicator -->
+        <div class="tour-hud-meta-row">
+          <span class="tour-meta-pill">Lens: <strong>${activeLens.toUpperCase()}</strong></span>
+          <span class="tour-meta-pill">Stain: <strong>${activeStain.toUpperCase()}</strong></span>
+          <span class="tour-meta-pill">Clip: <strong>${stop.endTick - stop.startTick} ticks</strong></span>
+          ${stop.dynamicCameraFollow ? '<span class="tour-meta-pill tour-cam-active">🎥 DYNAMIC TRACKING</span>' : ''}
+          ${isExploring
+            ? '<span class="tour-meta-pill active-explore">🔍 EXPLORING MANUALLY</span>'
+            : '<span class="tour-meta-pill active-loop">🔁 LOOPING CLIP</span>'}
+        </div>
 
-      <!-- Tour Quick Specimen Actions -->
-      <div class="tour-specimen-actions">
-        <button class="tour-action-btn tour-freeze-btn" id="tour-btn-freeze" title="Freeze this living organism to the Bio-Bank cryo-vault">
-          ❄️ Freeze Specimen
-        </button>
-        <button class="tour-action-btn tour-lab-btn" id="tour-btn-open-lab" title="Open Chronicle Analysis Lab for this silicoid">
-          🔬 Inspect in Lab
-        </button>
+        <!-- Tour Quick Specimen Actions -->
+        <div class="tour-specimen-actions">
+          <button class="tour-action-btn tour-freeze-btn" id="tour-btn-freeze" title="Freeze this living organism to the Bio-Bank cryo-vault">
+            ❄️ Freeze Specimen
+          </button>
+          <button class="tour-action-btn tour-lab-btn" id="tour-btn-open-lab" title="Open Chronicle Analysis Lab for this silicoid">
+            🔬 Inspect in Lab
+          </button>
+        </div>
       </div>
 
       <!-- Tour Transport & Interaction Controls -->

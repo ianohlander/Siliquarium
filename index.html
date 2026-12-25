@@ -7044,7 +7044,7 @@
       left: 16px;
       max-width: 390px;
       width: min(390px, 34vw);
-      max-height: calc(100vh - 186px);
+      max-height: calc(100vh - 216px);
       z-index: 95;
       pointer-events: auto;
       animation: tourFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -7073,12 +7073,22 @@
       border-radius: 14px;
       box-shadow: 0 16px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(168, 85, 247, 0.2);
       padding: 12px 14px;
-      max-height: calc(100vh - 186px);
-      overflow-y: auto;
+      max-height: calc(100vh - 216px);
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
       color: #f1f5f9;
+    }
+
+    .tour-hud-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
     }
 
     .tour-hud-header {
@@ -8929,7 +8939,7 @@
 
     .naturalist-toast {
       top: auto !important;
-      bottom: 148px !important;
+      bottom: 184px !important;
       left: 50% !important;
       right: auto !important;
       transform: translateX(-50%);
@@ -9180,16 +9190,21 @@
 
     .chronicle-spark-legend {
       position: absolute;
-      top: 2px;
-      right: 6px;
-      display: flex;
-      gap: 8px;
+      bottom: 2px;
+      left: 4px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(7, 13, 24, 0.90);
       font-size: 0.56rem;
       font-family: monospace;
       font-weight: 700;
       letter-spacing: 0.04em;
       pointer-events: none;
-      opacity: 0.85;
+      opacity: 0.95;
     }
 
     .spark-leg-bio { color: #34d399; }
@@ -9244,7 +9259,7 @@
       right: 436px !important;
     }
 
-    body.chronicle-drawer-open .floating-lens-bar {
+    body.chronicle-drawer-open .floating-lens-selector-pill {
       left: 24% !important;
       transform: translateX(-50%) !important;
     }
@@ -9267,9 +9282,9 @@
 
     /* Guided Tour: keep BIO-LENS clear of left Tour card at <= 1520px */
     @media (max-width: 1520px) {
-      body:has(.chronicle-tour-hud:not(.hidden)) .floating-lens-bar {
-        left: 60% !important;
-        transform: translateX(-50%) !important;
+      body:has(.chronicle-tour-hud:not(.hidden)) .floating-lens-selector-pill {
+        left: 422px !important;
+        transform: none !important;
       }
       body.mode-safari .safari-netlist-card {
         min-height: 270px !important;
@@ -9412,6 +9427,10 @@
       .chronicle-control-drawer {
         width: 330px;
       }
+      body.chronicle-drawer-open .floating-lens-selector-pill {
+        left: 16px !important;
+        transform: none !important;
+      }
       body.chronicle-drawer-open .floating-layers-pill {
         right: 344px !important;
       }
@@ -9421,6 +9440,19 @@
         width: calc(100vw - 360px) !important;
         left: 16px !important;
         transform: none !important;
+        padding: 10px 12px !important;
+      }
+      body.chronicle-drawer-open .chronicle-compact-bar {
+        gap: 6px !important;
+      }
+      body.chronicle-drawer-open .chronicle-transport-cluster,
+      body.chronicle-drawer-open .chronicle-tools-cluster {
+        gap: 4px !important;
+      }
+      body.chronicle-drawer-open .chronicle-pill-action-btn,
+      body.chronicle-drawer-open .chronicle-pin-btn {
+        padding: 3px 7px !important;
+        font-size: 0.66rem !important;
       }
       body.chronicle-drawer-open .histological-legend-pill {
         left: 16px !important;
@@ -9431,11 +9463,10 @@
       }
     }
 
-    /* Category 4: Sticky Guided Tour Playback Footer (never below 720px fold) */
+    /* Category 4: Pinned Guided Tour Playback Footer (zero overlap with scrollable body) */
     .tour-hud-controls,
     .tour-footer-actions {
-      position: sticky;
-      bottom: 0;
+      flex-shrink: 0;
       background: rgba(9, 14, 26, 0.96);
       padding-top: 6px;
       padding-bottom: 2px;

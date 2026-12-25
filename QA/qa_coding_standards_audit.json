@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-25T21:39:33.186Z",
+  "timestamp": "2026-12-25T22:06:12.960Z",
   "totalFiles": 177,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
@@ -42,8 +42,8 @@
     },
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
-      "lineCount": 1044,
-      "overBudget": 744
+      "lineCount": 1058,
+      "overBudget": 758
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
