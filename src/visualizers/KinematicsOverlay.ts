@@ -305,7 +305,8 @@ export class KinematicsOverlay {
       if (!screen || screen.depth <= 0) continue;
 
       const glyphMetrics = computeRoleGlyphMetrics(camera.distance);
-      const baseRadius = glyphMetrics.cellRadius;
+      const focalBoost = (tourSpotlight !== null && !isDimmed) ? 1.24 : 1.0;
+      const baseRadius = glyphMetrics.cellRadius * focalBoost;
 
       // Calculate traveling peristaltic contraction wave phase based on cell position and body heading
       const qRel = hex.q - body.centroid.x;
@@ -1018,7 +1019,7 @@ export class KinematicsOverlay {
     ctx.lineWidth = 1.5;
 
     const bx = (w - boxW) / 2;
-    const by = 12;
+    const by = 52;
 
     ctx.beginPath();
     ctx.roundRect(bx, by, boxW, boxH, 6);

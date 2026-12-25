@@ -8823,7 +8823,7 @@
     .histological-legend-pill {
       position: fixed;
       top: auto;
-      bottom: 124px;
+      bottom: 148px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 62;
@@ -9242,6 +9242,46 @@
 
     body.chronicle-drawer-open .floating-layers-pill {
       right: 436px !important;
+    }
+
+    body.chronicle-drawer-open .floating-lens-bar {
+      left: 24% !important;
+      transform: translateX(-50%) !important;
+    }
+
+    body.chronicle-drawer-open .chronicle-playback-bar,
+    body.chronicle-drawer-open .chronicle-playback-dock {
+      max-width: calc(100vw - 460px) !important;
+      width: calc(100vw - 460px) !important;
+      left: 16px !important;
+      transform: none !important;
+    }
+
+    body.chronicle-drawer-open .histological-legend-pill {
+      left: 16px !important;
+      transform: none !important;
+      max-width: calc(100vw - 460px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Guided Tour: keep BIO-LENS clear of left Tour card at <= 1520px */
+    @media (max-width: 1520px) {
+      body:has(.chronicle-tour-hud:not(.hidden)) .floating-lens-bar {
+        left: 60% !important;
+        transform: translateX(-50%) !important;
+      }
+      body.mode-safari .safari-netlist-card {
+        min-height: 270px !important;
+        flex: 1 1 270px !important;
+      }
+      body.mode-safari .safari-copilot-card {
+        padding: 8px 10px !important;
+        gap: 5px !important;
+      }
+      .deeplab-academic-toolbar {
+        display: none !important;
+      }
     }
 
     /* Category 5: Full-Width Phylogeny Modal & Muller Scale Toggle */

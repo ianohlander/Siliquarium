@@ -45,8 +45,8 @@
     },
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
-      "lines": 1043,
-      "overBudget": 743
+      "lines": 1044,
+      "overBudget": 744
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
@@ -224,7 +224,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "if",
-      "line": 345,
+      "line": 346,
       "lines": 264,
       "overBudget": 204
     },
@@ -735,7 +735,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "if",
-      "line": 932,
+      "line": 933,
       "lines": 64,
       "overBudget": 4
     },
@@ -996,7 +996,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "if",
-      "line": 345,
+      "line": 346,
       "complexity": 46,
       "overBudget": 39
     },
@@ -1829,7 +1829,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "for",
-      "line": 831,
+      "line": 832,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2242,7 +2242,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "if",
-      "line": 932,
+      "line": 933,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2420,7 +2420,7 @@
     {
       "file": "src/visualizers/KinematicsOverlay.ts",
       "function": "if",
-      "line": 345,
+      "line": 346,
       "depth": 6,
       "overBudget": 3
     },

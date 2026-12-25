@@ -149,9 +149,9 @@ function resolveBenthicPoreStyle(
   if (pore.state === PoreState.OCCUPIED) {
     if (isNonLatticeBioLens(activeLensMode)) {
       return {
-        fillStyle: '#0c1421',
-        strokeStyle: 'rgba(56, 130, 168, 0.14)',
-        lineWidth: 0.7,
+        fillStyle: '#0b121e',
+        strokeStyle: 'rgba(56, 130, 168, 0.08)',
+        lineWidth: 0.55,
         suppressFill: false,
       };
     }
