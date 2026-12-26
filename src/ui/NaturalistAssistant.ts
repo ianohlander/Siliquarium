@@ -753,16 +753,29 @@ export class NaturalistAssistant {
       voltFill.style.width = `${pct}%`;
     }
     if (voltText) {
-      const mv = Math.round(pore.energy * 0.45);
+      const mv = Math.round(pore.energy);
       voltText.textContent = `${mv} mV`;
     }
     if (gatesBadge) {
-      const gCount = pore.gateTypes?.length ?? 0;
-      gatesBadge.textContent = gCount === 0 ? '0 Gates (Porin)' : `${gCount} Gates (${pore.gateTypes?.slice(0, 2).join(', ')})`;
+      gatesBadge.textContent = this.formatGateTypesBadge(pore.gateTypes ?? []);
     }
     if (orgBadge) {
       orgBadge.style.display = pore.hasOrganelle ? 'inline-flex' : 'none';
     }
+  }
+
+  private formatGateTypesBadge(gateTypes: readonly string[]): string {
+    const gCount = gateTypes.length;
+    if (gCount === 0) return '0 Gates (Porin)';
+    const counts = new Map<string, number>();
+    for (const g of gateTypes) {
+      counts.set(g, (counts.get(g) ?? 0) + 1);
+    }
+    const parts: string[] = [];
+    counts.forEach((n, type) => {
+      parts.push(n > 1 ? `${n}×${type}` : type);
+    });
+    return `${gCount} Gates (${parts.join(', ')})`;
   }
 
   /**
@@ -1619,11 +1632,15 @@ export class NaturalistAssistant {
     const dossierLink = document.getElementById('safari-btn-dossier') as HTMLAnchorElement | null;
     if (dossierLink) dossierLink.href = exemplar.dossierUrl;
 
+    const focalPoreTele = this.currentTelemetry?.pores.find(p => p.coord.equals(exemplar.coord));
+    const displayBattery = focalPoreTele ? focalPoreTele.energy : exemplar.battery;
+    const displayMatter = focalPoreTele ? focalPoreTele.matter : exemplar.matter;
+
     const vBatt = document.getElementById('safari-vital-battery');
-    if (vBatt) vBatt.textContent = `${exemplar.battery}T`;
+    if (vBatt) vBatt.textContent = `${displayBattery}T`;
 
     const vMatt = document.getElementById('safari-vital-matter');
-    if (vMatt) vMatt.textContent = `${exemplar.matter}M`;
+    if (vMatt) vMatt.textContent = `${displayMatter}M`;
 
     const vGen = document.getElementById('safari-vital-gen');
     if (vGen) vGen.textContent = `Gen ${exemplar.generation}`;

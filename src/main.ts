@@ -44,6 +44,7 @@ import { PedagogicalCourseController } from './ui/PedagogicalCourseController.js
 import { BrowserDownloadBridge } from './ui/BrowserDownloadBridge.js';
 import { BrowserLocalStorageProvider } from './ui/BrowserLocalStorageProvider.js';
 import { SpecimenFocusCoordinator } from './ui/presentation/SpecimenFocusCoordinator.js';
+import { computeRightSidebarCameraTarget } from './visualizers/scivis/SafariFocusPolicy.js';
 import { TopBarOverflowMenu } from './ui/presentation/TopBarOverflowMenu.js';
 import { SimulationSnapshotManager } from './engine/storage/SimulationSnapshotManager.js';
 import { EnvironmentPresetRegistry } from './engine/storage/EnvironmentPresetRegistry.js';
@@ -462,7 +463,10 @@ class SiliquariumApp {
       this.seafloorRenderer.safariTargetCoord = exemplar.coord;
       if (!skipFlyTo) {
         const worldPos = this.seafloorRenderer.axialToWorld(exemplar.coord);
-        this.camera.smoothFlyTo(worldPos, { distance: 7.5, elevation: 0.85 });
+        const target = this.activeWorkspaceMode === 'safari'
+          ? computeRightSidebarCameraTarget(worldPos, 8.5, this.camera.azimuth)
+          : worldPos;
+        this.camera.smoothFlyTo(target, { distance: 8.5, elevation: 0.85 });
       }
       if (this.safariCircuitView) {
         const pore = tele.pores.find(p => p.coord.equals(exemplar.coord)) ?? null;
@@ -1766,7 +1770,8 @@ class SiliquariumApp {
         this.selectedPoreCoord = targetCoord;
         this.seafloorRenderer.setSelectedCoord(targetCoord);
         const worldPos = this.seafloorRenderer.axialToWorld(targetCoord);
-        this.camera.smoothFlyTo(worldPos, { distance: 7.5, elevation: 0.85 });
+        const target = computeRightSidebarCameraTarget(worldPos, 8.5, this.camera.azimuth);
+        this.camera.smoothFlyTo(target, { distance: 8.5, elevation: 0.85 });
         if (this.safariCircuitView) {
           const tele = this.latestTelemetry ?? this.world.exportTelemetry();
           const pore = tele.pores.find(p => p.coord.equals(targetCoord)) ?? null;

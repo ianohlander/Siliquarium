@@ -85,7 +85,7 @@ export function computeTourCameraFraming(
   const clampedDist = Math.max(9.0, Math.min(26.0, requestedDistance * 0.82 + sizeBoost));
   const rightX = Math.cos(cameraAzimuth);
   const rightZ = -Math.sin(cameraAzimuth);
-  const shiftMag = clampedDist * (colonyCellCount > 40 ? 0.24 : 0.22);
+  const shiftMag = clampedDist * (colonyCellCount > 40 ? 0.15 : 0.14);
   return {
     target: { x: focalWorldPos.x - rightX * shiftMag, y: focalWorldPos.y, z: focalWorldPos.z - rightZ * shiftMag },
     distance: clampedDist,

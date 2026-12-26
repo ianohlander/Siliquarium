@@ -8892,6 +8892,10 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
+    .hist-legend-bar-half {
+      width: 56px;
+    }
+
     .hist-legend-stop {
       font-size: 0.66rem;
       color: #cbd5e1;
@@ -8945,46 +8949,76 @@
       transform: translateX(-50%);
       z-index: 90;
       pointer-events: none;
+      white-space: nowrap;
+      max-width: min(92vw, 560px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Round-3 Showcase: Compact Top Header at <= 1960px so PHYLOGENY, ΔE, Guide & Tools never clip at 1920px or 1280px */
+    /* Round-3/8 Showcase: Compact Top Header at <= 1960px so PHYLOGENY, ΔE, Guide & Tools never clip at 1920px or 1280px */
     @media (max-width: 1960px) {
       header {
         padding: 0 8px;
-        gap: 5px;
+        gap: 4px;
       }
       .brand-section {
-        gap: 6px;
+        gap: 5px;
       }
       .brand-logo {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
       }
       .brand-title {
-        font-size: 0.92rem;
+        font-size: 0.88rem;
       }
       .brand-subtitle {
         display: none;
       }
-      .portal-btn, .workspace-tab {
-        padding: 4px 7px;
-        font-size: 0.70rem;
+      .deeplab-academic-toolbar {
+        gap: 4px;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+      .deeplab-select {
+        max-width: 128px;
+        font-size: 0.66rem;
+        padding: 3px 6px;
+      }
+      .deeplab-export-btn {
+        padding: 3px 6px;
+        font-size: 0.66rem;
+        white-space: nowrap;
+      }
+      .portal-btn, .workspace-tab, .workspace-mode-btn {
+        padding: 3px 6px;
+        font-size: 0.68rem;
+        gap: 3px;
       }
       .hud-vital-cluster {
-        padding: 3px 7px;
-        gap: 5px;
+        padding: 2px 6px;
+        gap: 4px;
       }
       .telemetry-row {
         gap: 3px;
       }
       .telemetry-item {
-        padding: 2px 5px !important;
+        padding: 2px 4px !important;
       }
       .telemetry-label {
-        font-size: 0.54rem !important;
+        font-size: 0.52rem !important;
       }
-      .telemetry-value {
-        font-size: 0.72rem !important;
+      .telemetry-value,
+      .telemetry-val {
+        font-size: 0.70rem !important;
+      }
+      .telemetry-actions {
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      #hud-tools-menu-btn {
+        padding: 2px 6px !important;
+        flex-shrink: 0;
+        white-space: nowrap;
       }
     }
 
@@ -9453,6 +9487,12 @@
       body.chronicle-drawer-open .chronicle-pin-btn {
         padding: 3px 7px !important;
         font-size: 0.66rem !important;
+      }
+      body.chronicle-drawer-open .chronicle-event-chip {
+        min-width: 140px;
+        max-width: 240px;
+        font-size: 0.68rem;
+        padding: 3px 8px;
       }
       body.chronicle-drawer-open .histological-legend-pill {
         left: 16px !important;

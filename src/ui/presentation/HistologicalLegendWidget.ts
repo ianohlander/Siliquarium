@@ -68,15 +68,16 @@ export class HistologicalLegendWidget {
 
   private render(): void {
     if (this.potentialLensActive) {
-      const potentialGradient = 'linear-gradient(90deg, #6366f1 0%, #14b8a6 50%, #facc15 100%)';
+      const lowGrad = 'linear-gradient(90deg, #6366f1 0%, #14b8a6 100%)';
+      const highGrad = 'linear-gradient(90deg, #14b8a6 0%, #facc15 100%)';
       this.el.innerHTML = `
         <span class="hist-legend-title">Potential (PMF)</span>
         <span class="hist-legend-sep">|</span>
         <span class="hist-legend-gradient-wrap">
           <span class="hist-legend-stop">+0 mV</span>
-          <span class="hist-legend-bar" style="background:${potentialGradient};"></span>
+          <span class="hist-legend-bar hist-legend-bar-half" style="background:${lowGrad};"></span>
           <span class="hist-legend-stop">+60 mV</span>
-          <span class="hist-legend-sep">·</span>
+          <span class="hist-legend-bar hist-legend-bar-half" style="background:${highGrad};"></span>
           <span class="hist-legend-stop">+120 mV</span>
         </span>
       `;
@@ -109,14 +110,22 @@ export class HistologicalLegendWidget {
     const gradient = spec.gradientCss ?? 'linear-gradient(90deg, #1d4ed8, #facc15)';
     const bounds = this.batteryBounds;
     const hideMidStop = bounds !== undefined && Math.abs(bounds.p95 - bounds.p50) <= 1;
-    const rightTicks = hideMidStop
-      ? `<span class="hist-legend-stop">${stops[2]}</span>`
-      : `<span class="hist-legend-stop">${stops[1]}</span><span class="hist-legend-sep">·</span><span class="hist-legend-stop">${stops[2]}</span>`;
+    if (hideMidStop) {
+      return `
+        <span class="hist-legend-gradient-wrap">
+          <span class="hist-legend-stop">${stops[0]}</span>
+          <span class="hist-legend-bar" style="background:${gradient};"></span>
+          <span class="hist-legend-stop">${stops[2]}</span>
+        </span>
+      `;
+    }
     return `
       <span class="hist-legend-gradient-wrap">
         <span class="hist-legend-stop">${stops[0]}</span>
-        <span class="hist-legend-bar" style="background:${gradient};"></span>
-        ${rightTicks}
+        <span class="hist-legend-bar hist-legend-bar-half" style="background:linear-gradient(90deg, #1d4ed8 0%, #14b8a6 100%);"></span>
+        <span class="hist-legend-stop">${stops[1]}</span>
+        <span class="hist-legend-bar hist-legend-bar-half" style="background:linear-gradient(90deg, #14b8a6 0%, #facc15 100%);"></span>
+        <span class="hist-legend-stop">${stops[2]}</span>
       </span>
     `;
   }

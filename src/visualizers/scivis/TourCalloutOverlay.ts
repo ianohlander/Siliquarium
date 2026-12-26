@@ -189,11 +189,12 @@ function clampCalloutBox(
   viewport: { readonly w: number; readonly h: number },
   yOffset: number
 ): { leftX: number; centerY: number } {
-  const tourCardClearX = Math.min(viewport.w - pillW - 14, Math.max(396, viewport.w * 0.34));
+  const tourCardClearX = Math.min(viewport.w - pillW - 14, Math.max(422, viewport.w * 0.34));
   const maxLeftX = Math.max(tourCardClearX, viewport.w - pillW - 14);
   const desiredX = anchor.x + 42 <= maxLeftX ? anchor.x + 42 : anchor.x - pillW - 36;
   const leftX = Math.max(tourCardClearX, Math.min(maxLeftX, desiredX));
-  const centerY = Math.max(96, Math.min(viewport.h - 136, anchor.y + yOffset));
+  // Keep callouts strictly below the Historical Event banner (by=88..114)
+  const centerY = Math.max(132, Math.min(viewport.h - 136, anchor.y + yOffset));
   return { leftX, centerY };
 }
 

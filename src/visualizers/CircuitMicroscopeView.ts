@@ -266,7 +266,7 @@ export class CircuitMicroscopeView {
       const organelleTag = pore.hasOrganelle ? ' + Organelle' : '';
       this.drawTextFitted(`${taxon.binomialName} · ${analysis.motifName}${organelleTag}`, 12, 18, w - 24);
 
-      const pmfMv = Math.round(pore.energy * 0.45);
+      const pmfMv = Math.round(pore.energy);
       this.ctx.fillStyle = '#94a3b8';
       this.ctx.font = this.font(10.5);
       this.drawTextFitted(
@@ -376,7 +376,7 @@ export class CircuitMicroscopeView {
     this.ctx.fillStyle = '#cbd5e1';
     this.ctx.font = this.font(13, 'bold');
     this.ctx.textAlign = 'left';
-    const pmfMv = Math.round(pore.energy * 0.45);
+    const pmfMv = Math.round(pore.energy);
     this.ctx.fillText(`MEMBRANE POTENTIAL (PMF): ${pmfMv} mV (${pore.energy}/100 T)`, x, y);
 
     this.ctx.fillStyle = '#1e293b';

@@ -20,7 +20,7 @@ import {
 
 export type { MullerScaleMode, ICladeShareSnapshot };
 
-const MAX_HISTORY_POINTS = 72;
+const MAX_HISTORY_POINTS = 120;
 const MAX_RIBBON_CLADES = 10;
 
 export class PhylogenyVisualCharts {
@@ -74,13 +74,20 @@ export class PhylogenyVisualCharts {
   }
 
   private downsamplePreservingOrigin(): void {
-    const kept: ICladeShareSnapshot[] = [this.history[0]];
-    for (let i = 1; i < this.history.length - 1; i++) {
-      if (i % 2 === 0) kept.push(this.history[i]);
+    // Min-gap interior pruning preserves uniform temporal coverage from T=0 to currentTick
+    // without exponential erosion of early clade oscillations on 60+ minute runs.
+    while (this.history.length > MAX_HISTORY_POINTS) {
+      let dropIdx = 1;
+      let minSpan = Infinity;
+      for (let i = 1; i < this.history.length - 1; i++) {
+        const span = this.history[i + 1].tick - this.history[i - 1].tick;
+        if (span < minSpan) {
+          minSpan = span;
+          dropIdx = i;
+        }
+      }
+      this.history.splice(dropIdx, 1);
     }
-    kept.push(this.history[this.history.length - 1]);
-    this.history.length = 0;
-    this.history.push(...kept);
   }
 
   public renderInto(container: HTMLElement, telemetry: ISimulationTelemetry): void {

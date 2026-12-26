@@ -20,8 +20,8 @@
     },
     {
       "file": "src/main.ts",
-      "lines": 2835,
-      "overBudget": 2535
+      "lines": 2840,
+      "overBudget": 2540
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
@@ -35,8 +35,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lines": 2115,
-      "overBudget": 1815
+      "lines": 2132,
+      "overBudget": 1832
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
@@ -147,14 +147,14 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 152,
-      "lines": 560,
-      "overBudget": 500
+      "line": 153,
+      "lines": 563,
+      "overBudget": 503
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 773,
+      "line": 786,
       "lines": 533,
       "overBudget": 473
     },
@@ -238,7 +238,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2345,
+      "line": 2350,
       "lines": 241,
       "overBudget": 181
     },
@@ -287,16 +287,16 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2101,
+      "line": 2106,
       "lines": 200,
       "overBudget": 140
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1582,
-      "lines": 194,
-      "overBudget": 134
+      "line": 1595,
+      "lines": 198,
+      "overBudget": 138
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
@@ -371,7 +371,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1915,
+      "line": 1920,
       "lines": 146,
       "overBudget": 86
     },
@@ -406,7 +406,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1481,
+      "line": 1485,
       "lines": 137,
       "overBudget": 77
     },
@@ -420,7 +420,7 @@
     {
       "file": "src/main.ts",
       "function": "showObservatorySpecimenCard",
-      "line": 898,
+      "line": 902,
       "lines": 128,
       "overBudget": 68
     },
@@ -455,7 +455,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2623,
+      "line": 2628,
       "lines": 113,
       "overBudget": 53
     },
@@ -553,7 +553,7 @@
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1095,
+      "line": 1099,
       "lines": 88,
       "overBudget": 28
     },
@@ -630,7 +630,7 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1193,
+      "line": 1197,
       "lines": 79,
       "overBudget": 19
     },
@@ -644,7 +644,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1688,
+      "line": 1692,
       "lines": 74,
       "overBudget": 14
     },
@@ -707,14 +707,14 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2758,
+      "line": 2763,
       "lines": 67,
       "overBudget": 7
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1273,
+      "line": 1277,
       "lines": 66,
       "overBudget": 6
     },
@@ -777,7 +777,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "openFieldScope",
-      "line": 1336,
+      "line": 1349,
       "lines": 62,
       "overBudget": 2
     },
@@ -819,7 +819,7 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 808,
+      "line": 812,
       "lines": 61,
       "overBudget": 1
     }
@@ -842,14 +842,14 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 773,
+      "line": 786,
       "complexity": 120,
       "overBudget": 113
     },
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1915,
+      "line": 1920,
       "complexity": 96,
       "overBudget": 89
     },
@@ -870,7 +870,7 @@
     {
       "file": "src/main.ts",
       "function": "showObservatorySpecimenCard",
-      "line": 898,
+      "line": 902,
       "complexity": 81,
       "overBudget": 74
     },
@@ -919,7 +919,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2345,
+      "line": 2350,
       "complexity": 55,
       "overBudget": 48
     },
@@ -940,7 +940,7 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 152,
+      "line": 153,
       "complexity": 52,
       "overBudget": 45
     },
@@ -952,18 +952,18 @@
       "overBudget": 44
     },
     {
-      "file": "src/main.ts",
-      "function": "updateAdvantageCard",
-      "line": 1095,
+      "file": "src/ui/NaturalistAssistant.ts",
+      "function": "updateSafariCoPilotDOM",
+      "line": 1595,
       "complexity": 50,
       "overBudget": 43
     },
     {
-      "file": "src/ui/NaturalistAssistant.ts",
-      "function": "updateSafariCoPilotDOM",
-      "line": 1582,
-      "complexity": 48,
-      "overBudget": 41
+      "file": "src/main.ts",
+      "function": "updateAdvantageCard",
+      "line": 1099,
+      "complexity": 50,
+      "overBudget": 43
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
@@ -982,7 +982,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2623,
+      "line": 2628,
       "complexity": 47,
       "overBudget": 40
     },
@@ -1003,7 +1003,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1481,
+      "line": 1485,
       "complexity": 46,
       "overBudget": 39
     },
@@ -1220,7 +1220,7 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2758,
+      "line": 2763,
       "complexity": 24,
       "overBudget": 17
     },
@@ -1241,7 +1241,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2101,
+      "line": 2106,
       "complexity": 23,
       "overBudget": 16
     },
@@ -1353,7 +1353,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1688,
+      "line": 1692,
       "complexity": 18,
       "overBudget": 11
     },
@@ -1458,21 +1458,21 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1193,
+      "line": 1197,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "updateMicroscopeFooter",
-      "line": 1399,
+      "line": 1403,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "handleResize",
-      "line": 1640,
+      "line": 1644,
       "complexity": 16,
       "overBudget": 9
     },
@@ -1535,7 +1535,7 @@
     {
       "file": "src/main.ts",
       "function": "bindSafariNetlistControls",
-      "line": 1340,
+      "line": 1344,
       "complexity": 15,
       "overBudget": 8
     },
@@ -1612,14 +1612,14 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 808,
+      "line": 812,
       "complexity": 14,
       "overBudget": 7
     },
     {
       "file": "src/main.ts",
       "function": "renderSync",
-      "line": 1665,
+      "line": 1669,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1668,7 +1668,7 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1763,
+      "line": 1767,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1738,7 +1738,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1273,
+      "line": 1277,
       "complexity": 12,
       "overBudget": 5
     },
@@ -2039,7 +2039,7 @@
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2306,
+      "line": 2311,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2298,7 +2298,7 @@
     {
       "file": "src/main.ts",
       "function": "focusOnSelected",
-      "line": 2737,
+      "line": 2742,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2357,7 +2357,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2345,
+      "line": 2350,
       "depth": 7,
       "overBudget": 4
     },
@@ -2385,7 +2385,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1582,
+      "line": 1595,
       "depth": 6,
       "overBudget": 3
     },
@@ -2462,14 +2462,14 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2101,
+      "line": 2106,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2623,
+      "line": 2628,
       "depth": 6,
       "overBudget": 3
     },
@@ -2518,7 +2518,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 773,
+      "line": 786,
       "depth": 5,
       "overBudget": 2
     },
@@ -2714,21 +2714,21 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1763,
+      "line": 1767,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1915,
+      "line": 1920,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2306,
+      "line": 2311,
       "depth": 5,
       "overBudget": 2
     },
@@ -2868,7 +2868,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "freezeActiveSpecimenToBioBank",
-      "line": 1777,
+      "line": 1794,
       "depth": 4,
       "overBudget": 1
     },
@@ -2958,8 +2958,15 @@
     },
     {
       "file": "src/ui/presentation/PhylogenyVisualCharts.ts",
+      "function": "downsamplePreservingOrigin",
+      "line": 76,
+      "depth": 4,
+      "overBudget": 1
+    },
+    {
+      "file": "src/ui/presentation/PhylogenyVisualCharts.ts",
       "function": "bindScaleToggle",
-      "line": 125,
+      "line": 132,
       "depth": 4,
       "overBudget": 1
     },
@@ -3204,56 +3211,56 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 152,
+      "line": 153,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 808,
+      "line": 812,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1095,
+      "line": 1099,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1193,
+      "line": 1197,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1273,
+      "line": 1277,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1688,
+      "line": 1692,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initCourseController",
-      "line": 1836,
+      "line": 1841,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2758,
+      "line": 2763,
       "depth": 4,
       "overBudget": 1
     }

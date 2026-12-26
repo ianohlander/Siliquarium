@@ -61,7 +61,28 @@ const ROLE_PALETTE_RULES: readonly IRolePaletteRule[] = [
   { keywords: ['Metabolic', 'Catalyst', 'Synth'], entry: { color: '#10b981', glyph: '⚗️', fill: 'rgba(16, 185, 129, 0.26)' } },
 ];
 
+import { IVector3 } from '../OrbitCamera.js';
+
 export function resolveOkabeItoRoleMeta(roleName: string): IRolePaletteEntry {
   const matched = ROLE_PALETTE_RULES.find(rule => rule.keywords.some(kw => roleName.includes(kw)));
   return matched ? matched.entry : DEFAULT_ROLE_ENTRY;
+}
+
+/**
+ * Shifts the camera look-at target slightly right along the view's right vector so
+ * the focused Safari specimen centers cleanly inside the unobstructed left 50% viewport.
+ */
+export function computeRightSidebarCameraTarget(
+  focalWorldPos: IVector3,
+  distance: number,
+  cameraAzimuth: number
+): IVector3 {
+  const rightX = Math.cos(cameraAzimuth);
+  const rightZ = -Math.sin(cameraAzimuth);
+  const shiftMag = distance * 0.14;
+  return {
+    x: focalWorldPos.x + rightX * shiftMag,
+    y: focalWorldPos.y,
+    z: focalWorldPos.z + rightZ * shiftMag,
+  };
 }
