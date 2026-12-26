@@ -2959,14 +2959,14 @@
     {
       "file": "src/ui/presentation/PhylogenyVisualCharts.ts",
       "function": "downsamplePreservingOrigin",
-      "line": 76,
+      "line": 83,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/ui/presentation/PhylogenyVisualCharts.ts",
       "function": "bindScaleToggle",
-      "line": 132,
+      "line": 140,
       "depth": 4,
       "overBudget": 1
     },

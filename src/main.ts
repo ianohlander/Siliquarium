@@ -953,7 +953,7 @@ class SiliquariumApp {
         this.obsValActivity.textContent = pore.energy > 30 ? 'Active Respiration' : 'Low Metabolic Reserve';
         this.obsValActivity.style.color = pore.energy > 30 ? '#10b981' : '#f59e0b';
       }
-      if (this.obsVitalBattery) this.obsVitalBattery.textContent = `${Math.round(pore.energy * 0.85)} mV`;
+      if (this.obsVitalBattery) this.obsVitalBattery.textContent = `${Math.round(pore.energy)} mV`;
       if (this.obsVitalMatter) this.obsVitalMatter.textContent = `${pore.matter} M`;
       if (this.obsVitalGen) this.obsVitalGen.textContent = `Gen ${pore.generation}`;
       if (this.obsVitalLandauer) this.obsVitalLandauer.textContent = `${pore.toggleCount} T`;

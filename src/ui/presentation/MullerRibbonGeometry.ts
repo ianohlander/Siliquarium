@@ -19,9 +19,16 @@ function transformShareValue(raw: number, mode: MullerScaleMode): number {
   return clamped;
 }
 
+export interface IMullerRibbonClade {
+  readonly cladeId: string;
+  readonly label: string;
+  readonly motif: string;
+  readonly population: number;
+}
+
 export function scaleCladeShares(
   shares: ReadonlyMap<string, number>,
-  clades: readonly ICladeSummary[],
+  clades: readonly { readonly cladeId: string }[],
   mode: MullerScaleMode
 ): ReadonlyMap<string, number> {
   const mapped = new Map<string, number>();
@@ -35,6 +42,51 @@ export function scaleCladeShares(
   const normalized = new Map<string, number>();
   mapped.forEach((v, k) => normalized.set(k, v / total));
   return normalized;
+}
+
+/**
+ * Merges currently surviving clades with the highest-integrated-share historical/extinct
+ * clades present in `series` so multi-decade evolutionary waves render across 100% of the
+ * Muller x-axis rather than collapsing extinct clades into the surviving lineage.
+ */
+export function selectMullerRibbonClades(
+  surviving: readonly ICladeSummary[],
+  series: readonly ICladeShareSnapshot[],
+  meta: ReadonlyMap<string, { readonly label: string; readonly motif: string }>,
+  maxClades: number
+): readonly IMullerRibbonClade[] {
+  const integrated = new Map<string, number>();
+  for (const snap of series) {
+    snap.shares.forEach((share, id) => {
+      integrated.set(id, (integrated.get(id) ?? 0) + share);
+    });
+  }
+
+  const survivingMap = new Map<string, ICladeSummary>();
+  for (const c of surviving) survivingMap.set(c.cladeId, c);
+
+  const rankedIds = Array.from(integrated.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id);
+
+  const chosen: IMullerRibbonClade[] = [];
+  const seen = new Set<string>();
+  const addId = (id: string): void => {
+    if (seen.has(id) || chosen.length >= maxClades) return;
+    seen.add(id);
+    const live = survivingMap.get(id);
+    const info = meta.get(id);
+    chosen.push({
+      cladeId: id,
+      label: info?.label ?? id.slice(0, 8),
+      motif: live?.dominantMotif ?? info?.motif ?? 'Extinct Lineage',
+      population: live?.population ?? 0,
+    });
+  };
+
+  for (const c of surviving) addId(c.cladeId);
+  for (const id of rankedIds) addId(id);
+  return chosen;
 }
 
 export function normalizeShareMap(map: Map<string, number>): ReadonlyMap<string, number> {

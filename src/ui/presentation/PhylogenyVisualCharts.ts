@@ -12,7 +12,9 @@ import {
 import {
   MullerScaleMode,
   ICladeShareSnapshot,
+  IMullerRibbonClade,
   scaleCladeShares,
+  selectMullerRibbonClades,
   buildOriginFounderSnapshot,
   buildBackfilledSeries,
   buildRibbonPath,
@@ -21,11 +23,12 @@ import {
 export type { MullerScaleMode, ICladeShareSnapshot };
 
 const MAX_HISTORY_POINTS = 120;
-const MAX_RIBBON_CLADES = 10;
+const MAX_RIBBON_CLADES = 12;
 
 export class PhylogenyVisualCharts {
   private readonly history: ICladeShareSnapshot[] = [];
   private readonly cladeColors: Map<string, string> = new Map();
+  private readonly cladeMeta: Map<string, { readonly label: string; readonly motif: string }> = new Map();
   private nextColorIdx: number = 0;
   private mullerScale: MullerScaleMode = 'sqrt';
   private lastTelemetry: ISimulationTelemetry | null = null;
@@ -58,6 +61,10 @@ export class PhylogenyVisualCharts {
     for (const c of clades) {
       shares.set(c.cladeId, c.population / totalPop);
       this.getCladeColor(c.cladeId);
+      this.cladeMeta.set(c.cladeId, {
+        label: formatShortCladeLabel(c),
+        motif: c.dominantMotif,
+      });
     }
 
     this.history.push({ tick: telemetry.tick, shares });
@@ -101,7 +108,8 @@ export class PhylogenyVisualCharts {
 
     clades.forEach(c => this.getCladeColor(c.cladeId));
     const series = this.buildEffectiveSeries(clades, telemetry.tick);
-    const mullerSvg = this.buildMullerPlotSvg(clades, series);
+    const ribbonClades = selectMullerRibbonClades(clades, series, this.cladeMeta, MAX_RIBBON_CLADES);
+    const mullerSvg = this.buildMullerPlotSvg(ribbonClades, series);
     const cladoSvg = buildHierarchicalCladogramSvg(clades, this.cladeColors);
 
     const scaleBtns = (['linear', 'sqrt', 'log10'] as const).map(mode => {
@@ -170,7 +178,7 @@ export class PhylogenyVisualCharts {
   }
 
   private buildMullerPlotSvg(
-    clades: readonly ICladeSummary[],
+    clades: readonly IMullerRibbonClade[],
     series: readonly ICladeShareSnapshot[]
   ): string {
     const w = 560;
@@ -202,8 +210,8 @@ export class PhylogenyVisualCharts {
         cumulativeBottom[i] = nextCum;
       }
       const d = buildRibbonPath(xCoords, topYs, botYs);
-      const shortLbl = formatShortCladeLabel(clade);
-      return `<path d="${d}" fill="${color}" fill-opacity="0.80" stroke="${color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${shortLbl} — ${clade.dominantMotif} (${clade.population} cells)</title></path>`;
+      const popNote = clade.population > 0 ? `${clade.population} cells` : 'extinct';
+      return `<path d="${d}" fill="${color}" fill-opacity="0.80" stroke="${color}" stroke-width="1" class="phylo-muller-ribbon" data-clade-id="${clade.cladeId}"><title>${clade.label} — ${clade.motif} (${popNote})</title></path>`;
     });
 
     const midTick = Math.round((minTick + maxTick) / 2);
