@@ -162,26 +162,45 @@ export class CodonTranslator {
     return binaryOnly;
   }
 
+  private static readonly GATE_TYPES = new Set<CodonType>([
+    CodonType.GATE_AND,
+    CodonType.GATE_OR,
+    CodonType.GATE_NOT
+  ]);
+
+  private static readonly PORIN_TYPES = new Set<CodonType>([
+    CodonType.PORIN_STREAM_A,
+    CodonType.PORIN_STREAM_B,
+    CodonType.PORIN_STREAM_C,
+    CodonType.PORIN_STREAM_D,
+    CodonType.PORIN_TOXIN_T,
+    CodonType.PORIN_PHOTON_IR,
+    CodonType.PORIN_BARO_ACOUSTIC,
+    CodonType.PORIN_MECHANO_TOUCH,
+    CodonType.PORIN_ELECTRO_REDOX,
+    CodonType.PORIN_SYNAPSE_RX
+  ]);
+
+  private static readonly SINK_TYPES = new Set<CodonType>([
+    CodonType.SINK_BATTERY,
+    CodonType.SINK_SEPTUM,
+    CodonType.SECRETION_CHELATOR,
+    CodonType.SECRETION_EPS,
+    CodonType.SECRETION_MORPHOGEN,
+    CodonType.SYNAPSE_PULSE,
+    CodonType.ACTUATOR_CONTRACTILE
+  ]);
+
   private static categorizeInstruction(
     inst: IGeneInstruction,
     buckets: ICodonBucketLists
   ): void {
     const type = inst.definition.type;
-    if (type === CodonType.GATE_AND || type === CodonType.GATE_OR || type === CodonType.GATE_NOT) {
+    if (CodonTranslator.GATE_TYPES.has(type)) {
       buckets.catalytic.push(inst);
-    } else if (
-      type === CodonType.PORIN_STREAM_A ||
-      type === CodonType.PORIN_STREAM_B ||
-      type === CodonType.PORIN_STREAM_C ||
-      type === CodonType.PORIN_STREAM_D ||
-      type === CodonType.PORIN_TOXIN_T ||
-      type === CodonType.PORIN_PHOTON_IR ||
-      type === CodonType.PORIN_BARO_ACOUSTIC ||
-      type === CodonType.PORIN_MECHANO_TOUCH ||
-      type === CodonType.PORIN_ELECTRO_REDOX
-    ) {
+    } else if (CodonTranslator.PORIN_TYPES.has(type)) {
       buckets.porins.push(inst);
-    } else if (type === CodonType.SINK_BATTERY || type === CodonType.SINK_SEPTUM || type === CodonType.SECRETION_CHELATOR || type === CodonType.SECRETION_EPS) {
+    } else if (CodonTranslator.SINK_TYPES.has(type)) {
       buckets.sinks.push(inst);
     } else {
       buckets.introns.push(inst);

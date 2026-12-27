@@ -4,8 +4,8 @@
  */
 
 import { HexCoord3D } from '../../core/spatial/HexCoord3D.js';
-import { Pore } from '../../core/domain/Pore.js';
-import { PoreState } from '../../core/domain/Pore.js';
+import { Pore, PoreState } from '../../core/domain/Pore.js';
+import { PoreCell } from '../../core/domain/PoreCell.js';
 import { GenomeSafe } from '../../core/domain/GenomeSafe.js';
 import { IPrng } from '../../core/prng/SeedablePrng.js';
 
@@ -36,8 +36,8 @@ export class EndosymbiosisEngine {
         const cellB = neighborPore.getResident();
         if (!cellB || cellB.getAge() < 25 || cellB.getGeneration() < 12) continue;
 
-        // If either cell already has an organelle, they cannot undergo endosymbiosis again
-        if (cellA.hasOrganelle() || cellB.hasOrganelle()) continue;
+        // Multi-organelle scaling (Lane & Martin 2010): allow acquisition up to MAX_ORGANELLES
+        if (cellA.getOrganelleCount() >= PoreCell.MAX_ORGANELLES || cellB.getOrganelleCount() >= PoreCell.MAX_ORGANELLES) continue;
 
         // Must be distinct clades that have genuinely diverged genetically (>= 8 bit Hamming difference)
         const isDistinctClade = cellA.getCladeId() !== cellB.getCladeId();

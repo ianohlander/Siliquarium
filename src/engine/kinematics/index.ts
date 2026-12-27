@@ -6,3 +6,5 @@
 export * from './TreadmillingEngine.js';
 export * from './ColonyKinematicsRecorder.js';
 export * from './ChronicleArchiveManager.js';
+export * from './MetazoanSignalingEngine.js';
+export * from './ContractileMotilityEngine.js';

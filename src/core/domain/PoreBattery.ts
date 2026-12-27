@@ -20,7 +20,7 @@ export class PoreBattery {
 
   private energy: number;
   private matter: number;
-  private readonly capacity: number;
+  private capacity: number;
   private totalBurnedLandauer: number = 0;
   private totalDissipatedLeak: number = 0;
 
@@ -40,6 +40,13 @@ export class PoreBattery {
 
   public getCapacity(): number {
     return this.capacity;
+  }
+
+  public setCapacity(newCapacity: number): void {
+    this.capacity = Math.max(10, Math.floor(newCapacity));
+    if (this.energy > this.capacity) {
+      this.energy = this.capacity;
+    }
   }
 
   public chargeEnergy(amount: number): number {

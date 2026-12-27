@@ -49,6 +49,10 @@ export interface IWorkshopTelemetry {
   readonly redoxDetected?: boolean;
   readonly chelatorSecreted?: boolean;
   readonly epsSecreted?: boolean;
+  readonly synapsePulseFired?: boolean;
+  readonly synapsePulseReceived?: boolean;
+  readonly morphogenSecreted?: boolean;
+  readonly contractileFired?: boolean;
   readonly analogSignalMargin?: number;
 }
 
@@ -62,6 +66,7 @@ export interface IPorinSignals {
   readonly baroActive?: boolean;
   readonly mechanoActive?: boolean;
   readonly electroActive?: boolean;
+  readonly synapseActive?: boolean;
 }
 
 export interface IWorkshopEnvironmentPacket {
@@ -75,6 +80,8 @@ export interface IWorkshopEnvironmentPacket {
   readonly baroAcoustic?: boolean;
   readonly mechanoTouch?: boolean;
   readonly electroRedox?: boolean;
+  readonly synapticPulseIn?: boolean;
+  readonly morphogenLevel?: number;
 }
 
 export interface IAstEvaluationContext {
@@ -112,12 +119,17 @@ export class PoreWorkshop {
   private hasBaroAcousticPorin: boolean = false;
   private hasMechanoTouchPorin: boolean = false;
   private hasElectroRedoxPorin: boolean = false;
+  private hasSynapseRxPorin: boolean = false;
   private hasChelatorSecretion: boolean = false;
   private hasEpsSecretion: boolean = false;
+  private hasMorphogenSecretion: boolean = false;
+  private hasSynapsePulseTx: boolean = false;
+  private hasContractileActuator: boolean = false;
   private lastPhotonState: boolean = false;
   private lastBaroState: boolean = false;
   private lastMechanoState: boolean = false;
   private lastElectroState: boolean = false;
+  private lastSynapseState: boolean = false;
   private lastAnalogMargin: number = 1.0;
   // Cytoplasmic metabolite pool (M_0..M_3) allowing authentic temporal feedback & allosteric regulation
   private metabolitePool: boolean[] = [false, false, false, false];
@@ -146,6 +158,7 @@ export class PoreWorkshop {
     this.hasBaroAcousticPorin = trans.inputPorins.some(p => p.definition.type === CodonType.PORIN_BARO_ACOUSTIC);
     this.hasMechanoTouchPorin = trans.inputPorins.some(p => p.definition.type === CodonType.PORIN_MECHANO_TOUCH);
     this.hasElectroRedoxPorin = trans.inputPorins.some(p => p.definition.type === CodonType.PORIN_ELECTRO_REDOX);
+    this.hasSynapseRxPorin = trans.inputPorins.some(p => p.definition.type === CodonType.PORIN_SYNAPSE_RX);
     this.hasBatterySink = trans.sinkNodes.some(s => s.definition.type === CodonType.SINK_BATTERY);
     this.hasSeptumSink = trans.sinkNodes.some(s => s.definition.type === CodonType.SINK_SEPTUM);
     this.hasActiveSeptum = this.operons.length > 0
@@ -153,6 +166,9 @@ export class PoreWorkshop {
       : this.hasSeptumSink;
     this.hasChelatorSecretion = trans.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_CHELATOR);
     this.hasEpsSecretion = trans.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_EPS);
+    this.hasMorphogenSecretion = trans.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_MORPHOGEN);
+    this.hasSynapsePulseTx = trans.sinkNodes.some(s => s.definition.type === CodonType.SYNAPSE_PULSE);
+    this.hasContractileActuator = trans.sinkNodes.some(s => s.definition.type === CodonType.ACTUATOR_CONTRACTILE);
 
     const allPorinTypes = trans.inputPorins.map(p => p.definition.type);
 
@@ -258,6 +274,7 @@ export class PoreWorkshop {
       case CodonType.PORIN_BARO_ACOUSTIC: return signals.baroActive ?? false;
       case CodonType.PORIN_MECHANO_TOUCH: return signals.mechanoActive ?? false;
       case CodonType.PORIN_ELECTRO_REDOX: return signals.electroActive ?? false;
+      case CodonType.PORIN_SYNAPSE_RX: return signals.synapseActive ?? false;
       default: return fallback;
     }
   }
@@ -295,6 +312,8 @@ export class PoreWorkshop {
     const baroAcoustic = isPacket ? (envOrStreamA.baroAcoustic ?? false) : Boolean(arguments[7]);
     const mechanoTouch = isPacket ? (envOrStreamA.mechanoTouch ?? false) : Boolean(arguments[8]);
     const electroRedox = isPacket ? (envOrStreamA.electroRedox ?? false) : Boolean(arguments[9]);
+    const synapticPulseIn = isPacket ? (envOrStreamA.synapticPulseIn ?? false) : false;
+    const morphogenLevel = isPacket ? (envOrStreamA.morphogenLevel ?? 0) : 0;
 
     // 1. Biological Gene Regulatory Network (GRN) Expression Evaluation
     // Non-teleological sequence-affinity regulation:
@@ -302,13 +321,13 @@ export class PoreWorkshop {
     // M_0 = Stream A fuel flux
     // M_1 = Stream B oxidizer flux
     // M_2 = Toxin T stress flux OR acoustic shock
-    // M_3 = Chemiosmotic starvation potential (batteryVoltage < 25 mV)
+    // M_3 = Chemiosmotic starvation potential (batteryVoltage < 25 mV) OR developmental morphogen threshold (>= 0.35)
     const operonStates: boolean[] = [];
     const regulatoryChannels: boolean[] = [
       streamA,
       b,
       toxin || baroAcoustic,
-      voltage < 25
+      voltage < 25 || morphogenLevel >= 0.35
     ];
 
     let expressedGateCount = 0;
@@ -326,10 +345,14 @@ export class PoreWorkshop {
     let hasActiveBaroAcousticPorin = this.operons.length === 0 ? this.hasBaroAcousticPorin : false;
     let hasActiveMechanoTouchPorin = this.operons.length === 0 ? this.hasMechanoTouchPorin : false;
     let hasActiveElectroRedoxPorin = this.operons.length === 0 ? this.hasElectroRedoxPorin : false;
+    let hasActiveSynapseRxPorin = this.operons.length === 0 ? this.hasSynapseRxPorin : false;
     let hasActiveBatterySink = this.operons.length === 0 ? this.hasBatterySink : false;
     let hasActiveSeptumSink = this.operons.length === 0 ? this.hasSeptumSink : false;
     let hasActiveChelatorSecretion = this.operons.length === 0 ? this.hasChelatorSecretion : false;
     let hasActiveEpsSecretion = this.operons.length === 0 ? this.hasEpsSecretion : false;
+    let hasActiveMorphogenSecretion = this.operons.length === 0 ? this.hasMorphogenSecretion : false;
+    let hasActiveSynapsePulseTx = this.operons.length === 0 ? this.hasSynapsePulseTx : false;
+    let hasActiveContractileActuator = this.operons.length === 0 ? this.hasContractileActuator : false;
 
     const activeMembranePorins: CodonType[] = [];
 
@@ -363,10 +386,14 @@ export class PoreWorkshop {
           if (!hasActiveBaroAcousticPorin && op.inputPorins.some(p => p.definition.type === CodonType.PORIN_BARO_ACOUSTIC)) hasActiveBaroAcousticPorin = true;
           if (!hasActiveMechanoTouchPorin && op.inputPorins.some(p => p.definition.type === CodonType.PORIN_MECHANO_TOUCH)) hasActiveMechanoTouchPorin = true;
           if (!hasActiveElectroRedoxPorin && op.inputPorins.some(p => p.definition.type === CodonType.PORIN_ELECTRO_REDOX)) hasActiveElectroRedoxPorin = true;
+          if (!hasActiveSynapseRxPorin && op.inputPorins.some(p => p.definition.type === CodonType.PORIN_SYNAPSE_RX)) hasActiveSynapseRxPorin = true;
           if (!hasActiveBatterySink && op.sinkNodes.some(s => s.definition.type === CodonType.SINK_BATTERY)) hasActiveBatterySink = true;
           if (!hasActiveSeptumSink && op.sinkNodes.some(s => s.definition.type === CodonType.SINK_SEPTUM)) hasActiveSeptumSink = true;
           if (!hasActiveChelatorSecretion && op.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_CHELATOR)) hasActiveChelatorSecretion = true;
           if (!hasActiveEpsSecretion && op.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_EPS)) hasActiveEpsSecretion = true;
+          if (!hasActiveMorphogenSecretion && op.sinkNodes.some(s => s.definition.type === CodonType.SECRETION_MORPHOGEN)) hasActiveMorphogenSecretion = true;
+          if (!hasActiveSynapsePulseTx && op.sinkNodes.some(s => s.definition.type === CodonType.SYNAPSE_PULSE)) hasActiveSynapsePulseTx = true;
+          if (!hasActiveContractileActuator && op.sinkNodes.some(s => s.definition.type === CodonType.ACTUATOR_CONTRACTILE)) hasActiveContractileActuator = true;
         }
 
         const aActive = hasActiveStreamAPorin && streamA;
@@ -378,6 +405,7 @@ export class PoreWorkshop {
         const baroActive = hasActiveBaroAcousticPorin && baroAcoustic;
         const mechanoActive = hasActiveMechanoTouchPorin && mechanoTouch;
         const electroActive = hasActiveElectroRedoxPorin && electroRedox;
+        const synapseActive = hasActiveSynapseRxPorin && synapticPulseIn;
 
         const signals: IPorinSignals = {
           aActive,
@@ -388,7 +416,8 @@ export class PoreWorkshop {
           photonActive,
           baroActive,
           mechanoActive,
-          electroActive
+          electroActive,
+          synapseActive
         };
 
         // Per-operon AST subtree stack: prevents cross-operon stack bleed while allowing metabolite channel coupling
@@ -556,18 +585,40 @@ export class PoreWorkshop {
       toggleCount++;
       this.lastElectroState = electroRedox;
     }
+    if (hasActiveSynapseRxPorin && synapticPulseIn !== this.lastSynapseState) {
+      toggleCount++;
+      this.lastSynapseState = synapticPulseIn;
+    }
 
-    // Public Goods & Biofilm Secretions (Burns Landauer power during active synthesis)
+    // Public Goods, Morphogens, Synaptic Pulses & Contractile Work (Strict Landauer / Thermodynamic Costs)
     let chelatorSecreted = false;
-    if (hasActiveChelatorSecretion && primaryActive && batteryVoltage >= 10) {
+    if (hasActiveChelatorSecretion && primaryActive && voltage >= 10) {
       chelatorSecreted = true;
       toggleCount += 1;
     }
 
     let epsSecreted = false;
-    if (hasActiveEpsSecretion && primaryActive && batteryVoltage >= 10) {
+    if (hasActiveEpsSecretion && primaryActive && voltage >= 10) {
       epsSecreted = true;
       toggleCount += 1;
+    }
+
+    let morphogenSecreted = false;
+    if (hasActiveMorphogenSecretion && primaryActive && voltage >= 10) {
+      morphogenSecreted = true;
+      toggleCount += 1;
+    }
+
+    let synapsePulseFired = false;
+    if (hasActiveSynapsePulseTx && primaryActive && voltage >= 10) {
+      synapsePulseFired = true;
+      toggleCount += 1;
+    }
+
+    let contractileFired = false;
+    if (hasActiveContractileActuator && primaryActive && voltage >= 15) {
+      contractileFired = true;
+      toggleCount += 3; // High mechanical energy expenditure (strictly conserved as waste heat)
     }
 
     // Authentic Biophysical Catalysis: Fixed redox energy yield (+2 tokens per catalytic cycle) + Substrates C & D yield,
@@ -596,6 +647,10 @@ export class PoreWorkshop {
       redoxDetected: hasActiveElectroRedoxPorin && electroRedox,
       chelatorSecreted,
       epsSecreted,
+      synapsePulseFired,
+      synapsePulseReceived: hasActiveSynapseRxPorin && synapticPulseIn,
+      morphogenSecreted,
+      contractileFired,
       analogSignalMargin: this.lastAnalogMargin
     };
   }

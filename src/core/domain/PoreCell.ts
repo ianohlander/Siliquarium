@@ -40,6 +40,8 @@ export interface ICellSensoryPacket {
   readonly baroAcoustic?: boolean;
   readonly mechanoTouch?: boolean;
   readonly electroRedox?: boolean;
+  readonly synapticPulseIn?: boolean;
+  readonly morphogenLevel?: number;
 }
 
 export interface ICellReproductionOptions {
@@ -69,6 +71,7 @@ export interface IPoreCellState {
   readonly syncytiumId: string | null;
   readonly tape: string;
   readonly organelleTape: string | null;
+  readonly organelleTapes?: readonly string[];
   readonly energy: number;
   readonly matter: number;
   readonly age: number;
@@ -76,13 +79,14 @@ export interface IPoreCellState {
 }
 
 export class PoreCell {
+  public static readonly MAX_ORGANELLES = 8; // Software safety rail for multi-mitochondrial scaling (Lane & Martin 2010)
+  public static readonly ORGANELLE_CAPACITY_BONUS = 40; // Expanded bioenergetic capacitance per organelle
   private static cellSequence: number = 1;
   private readonly id: string;
   private readonly parentId: string | null;
   private cladeId: string;
   private safe: GenomeSafe;
-  private organelleSafe: GenomeSafe | null = null;
-  private organelleWorkshop: PoreWorkshop | null = null;
+  private readonly organelleCassettes: Array<{ readonly safe: GenomeSafe; readonly workshop: PoreWorkshop }> = [];
   private readonly battery: PoreBattery;
   private readonly workshop: PoreWorkshop;
   private age: number = 0;
@@ -168,23 +172,11 @@ export class PoreCell {
       landauerBurned += this.battery.burnLandauer(PoreWorkshop.TOXIN_CORROSION_PENALTY);
     }
 
-    // 2. Step organelle cassette logic (Lynn Margulis mitochondrial/plastid engine)
-    if (this.organelleWorkshop) {
-      const oTele = this.organelleWorkshop.stepTick(envPacket);
-      if (oTele.catalyticYield > 0) {
-        const oCharged = this.battery.chargeEnergy(oTele.catalyticYield);
-        energyCharged += oCharged;
-        energyOverflow += (oTele.catalyticYield - oCharged);
-      }
-      const oBurned = this.battery.burnLandauer(oTele.toggleCount);
-      landauerBurned += oBurned;
-
-      // Organelle bioenergetic maintenance tax (Lane & Martin 2010):
-      // Maintaining dual genomic compartments & translocases costs 1 Landauer token every 5 ticks
-      if (this.age % 5 === 0) {
-        landauerBurned += this.battery.burnLandauer(1);
-      }
-    }
+    // 2. Step all organelle cassettes (Lynn Margulis / Lane & Martin multi-organelle power scaling)
+    const orgDelta = this.stepOrganelleCassettes(envPacket);
+    energyCharged += orgDelta.energyCharged;
+    energyOverflow += orgDelta.energyOverflow;
+    landauerBurned += orgDelta.landauerBurned;
 
     // Basal leak: 1 token every 10 ticks
     let basalLeak = 0;
@@ -272,7 +264,10 @@ export class PoreCell {
       }
     }
 
-    const childOrganelle = this.organelleSafe ? this.organelleSafe.photocopy(prng, effectiveMutationRate, dupRate, delRate) : null;
+    const childOrganelles = this.organelleCassettes.map(c =>
+      c.safe.photocopy(prng, effectiveMutationRate, dupRate, delRate)
+    );
+    const childOrganelle = childOrganelles[0] ?? null;
 
     // Epistemic Cladogenesis & Speciation:
     // If the daughter genome diverges from parent by >= 4 bit mutations or length change,
@@ -301,6 +296,9 @@ export class PoreCell {
       childOrganelle,
       this.syncytiumId
     );
+    for (let i = 1; i < childOrganelles.length; i++) {
+      daughter.installOrganelle(childOrganelles[i]);
+    }
 
     // Multicellular Morphogenesis & Colonial Adhesion:
     // If parent has adhesion or is part of a syncytium, cytokinesis remains incomplete
@@ -417,26 +415,61 @@ export class PoreCell {
     return this.generation;
   }
 
+  private stepOrganelleCassettes(
+    envPacket: Parameters<PoreWorkshop['stepTick']>[0]
+  ): { energyCharged: number; energyOverflow: number; landauerBurned: number } {
+    let energyCharged = 0;
+    let energyOverflow = 0;
+    let landauerBurned = 0;
+    for (const cassette of this.organelleCassettes) {
+      const oTele = cassette.workshop.stepTick(envPacket);
+      if (oTele.catalyticYield > 0) {
+        const oCharged = this.battery.chargeEnergy(oTele.catalyticYield);
+        energyCharged += oCharged;
+        energyOverflow += (oTele.catalyticYield - oCharged);
+      }
+      landauerBurned += this.battery.burnLandauer(oTele.toggleCount);
+      // Per-organelle bioenergetic maintenance tax (Lane & Martin 2010): 1 token every 5 ticks
+      if (this.age % 5 === 0) {
+        landauerBurned += this.battery.burnLandauer(1);
+      }
+    }
+    return { energyCharged, energyOverflow, landauerBurned };
+  }
+
   /**
-   * Lynn Margulis Symbiogenesis: Installs a secondary autonomous organelle cassette.
+   * Lynn Margulis Symbiogenesis: Installs an autonomous organelle cassette (up to MAX_ORGANELLES).
    */
-  public installOrganelle(organelleSafe: GenomeSafe): void {
-    this.organelleSafe = organelleSafe;
-    this.organelleWorkshop = new PoreWorkshop();
-    const translation = CodonTranslator.translateTape(this.organelleSafe.getTape());
-    this.organelleWorkshop.assembleFromTranslation(translation);
+  public installOrganelle(organelleSafe: GenomeSafe): boolean {
+    if (this.organelleCassettes.length >= PoreCell.MAX_ORGANELLES) return false;
+    const workshop = new PoreWorkshop();
+    const translation = CodonTranslator.translateTape(organelleSafe.getTape());
+    workshop.assembleFromTranslation(translation);
+    this.organelleCassettes.push({ safe: organelleSafe, workshop });
+    this.battery.setCapacity(
+      PoreBattery.DEFAULT_CAPACITY + this.organelleCassettes.length * PoreCell.ORGANELLE_CAPACITY_BONUS
+    );
+    return true;
   }
 
   public getOrganelleSafe(): GenomeSafe | null {
-    return this.organelleSafe;
+    return this.organelleCassettes[0]?.safe ?? null;
+  }
+
+  public getOrganelleSafes(): readonly GenomeSafe[] {
+    return this.organelleCassettes.map(c => c.safe);
+  }
+
+  public getOrganelleCount(): number {
+    return this.organelleCassettes.length;
   }
 
   public getOrganelleWorkshop(): PoreWorkshop | null {
-    return this.organelleWorkshop;
+    return this.organelleCassettes[0]?.workshop ?? null;
   }
 
   public hasOrganelle(): boolean {
-    return this.organelleSafe !== null;
+    return this.organelleCassettes.length > 0;
   }
 
   /**
@@ -444,9 +477,7 @@ export class PoreCell {
    * from a lysed prey cell, assimilating the foreign safe into the predator's cellular pantry.
    */
   public assimilateOrganelle(stolenSafe: GenomeSafe): boolean {
-    if (this.organelleSafe !== null) return false;
-    this.installOrganelle(stolenSafe);
-    return true;
+    return this.installOrganelle(stolenSafe);
   }
 
   /**
@@ -490,7 +521,8 @@ export class PoreCell {
       cladeId: this.cladeId,
       syncytiumId: this.syncytiumId,
       tape: this.safe.getTape(),
-      organelleTape: this.organelleSafe ? this.organelleSafe.getTape() : null,
+      organelleTape: this.organelleCassettes[0]?.safe.getTape() ?? null,
+      organelleTapes: this.organelleCassettes.map(c => c.safe.getTape()),
       energy: this.battery.getEnergy(),
       matter: this.battery.getMatter(),
       age: this.age,
@@ -500,7 +532,10 @@ export class PoreCell {
 
   public static fromState(state: IPoreCellState): PoreCell {
     const safe = new GenomeSafe(state.tape);
-    const organelleSafe = state.organelleTape ? new GenomeSafe(state.organelleTape) : null;
+    const tapes = state.organelleTapes && state.organelleTapes.length > 0
+      ? state.organelleTapes
+      : (state.organelleTape ? [state.organelleTape] : []);
+    const organelleSafe = tapes[0] ? new GenomeSafe(tapes[0]) : null;
     const cell = new PoreCell(
       safe,
       state.energy,
@@ -512,6 +547,9 @@ export class PoreCell {
       organelleSafe,
       state.syncytiumId
     );
+    for (let i = 1; i < tapes.length; i++) {
+      cell.installOrganelle(new GenomeSafe(tapes[i]));
+    }
     cell.age = state.age;
     return cell;
   }

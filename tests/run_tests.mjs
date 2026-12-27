@@ -50,6 +50,7 @@ import { runStage24 } from './stage24_adversarial_zero_smuggling_audit.mjs';
 import { runStage25 } from './stage25_boolean_ga_sync.mjs';
 import { runStage26 } from './stage26_biomes_twin_basin_and_open_ended_bridge.mjs';
 import { runStage27 } from './stage27_deep_vent_biogeochemistry_and_live_biomes.mjs';
+import { runStage28 } from './stage28_metazoan_physics_and_zero_smuggling.mjs';
 
 console.log('=========================================');
 console.log('🐠 Siliquarium Comprehensive Test Suite');
@@ -57,7 +58,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 28;
+const totalStages = 29;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -570,6 +571,11 @@ await runAsyncStage(26, 'Testing Rich Biomes, Causal Precursors, Rugged 3D Geolo
 // Stage 27: Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology, Ecological Channels & Live Biome Wiring
 runStage(27, 'Testing Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology, Ecological Channels & Live Wiring', () => {
   runStage27();
+});
+
+// Stage 28: Metazoan Physics Upgrade & Zero-Free-Lunch Falsification Audit
+runStage(28, 'Testing Metazoan Physics (Multi-Organelle, Synapses, Morphogens, Contractile) & Zero-Free-Lunch Audit', () => {
+  runStage28();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

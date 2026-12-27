@@ -22,10 +22,14 @@ export enum CodonType {
   PORIN_BARO_ACOUSTIC = 'PORIN_BARO_ACOUSTIC',
   PORIN_MECHANO_TOUCH = 'PORIN_MECHANO_TOUCH',
   PORIN_ELECTRO_REDOX = 'PORIN_ELECTRO_REDOX',
+  PORIN_SYNAPSE_RX = 'PORIN_SYNAPSE_RX',
 
-  // Secretions & Public Goods
+  // Secretions, Morphogens & Actuators (Atomic, Local, Costly)
   SECRETION_CHELATOR = 'SECRETION_CHELATOR',
   SECRETION_EPS = 'SECRETION_EPS',
+  SECRETION_MORPHOGEN = 'SECRETION_MORPHOGEN',
+  SYNAPSE_PULSE = 'SYNAPSE_PULSE',
+  ACTUATOR_CONTRACTILE = 'ACTUATOR_CONTRACTILE',
 
   // Energy & Structural Sinks
   SINK_BATTERY = 'SINK_BATTERY',
@@ -99,9 +103,13 @@ const CODON_ENTRIES: readonly ICodonDefinition[] = Object.freeze(
     if (i < 8) {
       return createCodonEntry(i, CodonType.PORIN_PHOTON_IR, 'PHOTON_IR', 'Thermal infrared & hydrothermal blackbody radiation porin channel');
     }
-    // 8..11: Fuel Channel Stream C (Refractory Substrate C / Cit+ analog) - 4 codons
-    if (i < 12) {
+    // 8..9: Fuel Channel Stream C (Refractory Substrate C / Cit+ analog) - 2 codons
+    if (i < 10) {
       return createCodonEntry(i, CodonType.PORIN_STREAM_C, 'STREAM_C', 'Refractory Substrate C (pyrophosphate/methane) porin channel');
+    }
+    // 10..11: Developmental Morphogen Secretion (Diffusible positional signal) - 2 codons
+    if (i < 12) {
+      return createCodonEntry(i, CodonType.SECRETION_MORPHOGEN, 'MORPHOGEN', 'Diffusible developmental morphogen secretion channel');
     }
     // 12..15: Catalytic NOT (Allosteric inhibitor) - 4 codons
     if (i < 16) {
@@ -111,9 +119,13 @@ const CODON_ENTRIES: readonly ICodonDefinition[] = Object.freeze(
     if (i < 18) {
       return createCodonEntry(i, CodonType.PORIN_BARO_ACOUSTIC, 'BARO_ACOUSTIC', 'Acoustic cavitation & seismic pressure wave porin channel');
     }
-    // 18..21: Siderophore mineral chelator secretion (Public good) - 4 codons
-    if (i < 22) {
+    // 18..19: Siderophore mineral chelator secretion (Public good) - 2 codons
+    if (i < 20) {
       return createCodonEntry(i, CodonType.SECRETION_CHELATOR, 'CHELATOR', 'Siderophore mineral chelator secretion channel');
+    }
+    // 20..21: Directional Intercellular Synapse Pulse (Bioelectric nerve-net emitter) - 2 codons
+    if (i < 22) {
+      return createCodonEntry(i, CodonType.SYNAPSE_PULSE, 'SYNAPSE_TX', 'Directional intercellular bioelectric action-potential emitter');
     }
     // 22..25: Catalytic OR (Dietary generalist) - 4 codons
     if (i < 26) {
@@ -123,9 +135,13 @@ const CODON_ENTRIES: readonly ICodonDefinition[] = Object.freeze(
     if (i < 28) {
       return createCodonEntry(i, CodonType.PORIN_MECHANO_TOUCH, 'MECHANO_TOUCH', 'Mechanical normal force & boundary surface resistance porin channel');
     }
-    // 28..31: Extracellular Polymeric Substance (EPS biofilm) secretion - 4 codons
-    if (i < 32) {
+    // 28..29: Extracellular Polymeric Substance (EPS biofilm) secretion - 2 codons
+    if (i < 30) {
       return createCodonEntry(i, CodonType.SECRETION_EPS, 'EPS', 'Viscoelastic extracellular polymeric substance (EPS) secretion channel');
+    }
+    // 30..31: Contractile Myocyte Fiber (Local mechanical translocation actuator) - 2 codons
+    if (i < 32) {
+      return createCodonEntry(i, CodonType.ACTUATOR_CONTRACTILE, 'CONTRACTILE', 'Local contractile myocyte fiber converting battery energy into mechanical work');
     }
     // 32..35: Fuel Channel Stream A (Hydrothermal proton fuel) - 4 codons
     if (i < 36) {
@@ -143,9 +159,13 @@ const CODON_ENTRIES: readonly ICodonDefinition[] = Object.freeze(
     if (i < 44) {
       return createCodonEntry(i, CodonType.PORIN_STREAM_D, 'STREAM_D', 'Ammonia & nitrogen donor catalytic porin channel');
     }
-    // 44..47: Toxin Channel Stream T - 4 codons
-    if (i < 48) {
+    // 44..45: Toxin Channel Stream T - 2 codons
+    if (i < 46) {
       return createCodonEntry(i, CodonType.PORIN_TOXIN_T, 'TOXIN_T', 'Heavy-metal acidic toxin porin channel');
+    }
+    // 46..47: Intercellular Synaptic Receptor Porin - 2 codons
+    if (i < 48) {
+      return createCodonEntry(i, CodonType.PORIN_SYNAPSE_RX, 'SYNAPSE_RX', 'Intercellular synaptic action-potential voltage receptor porin');
     }
     // 48..51: Battery translocator - 4 codons
     if (i < 52) {

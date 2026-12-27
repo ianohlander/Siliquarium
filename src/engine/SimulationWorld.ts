@@ -46,7 +46,14 @@ import {
   IFounderStrainInoculation,
   EnvironmentPresetRegistry
 } from './storage/EnvironmentPresetRegistry.js';
-import { TreadmillingEngine, ITreadmillingEvent, ColonyKinematicsRecorder } from './kinematics/index.js';
+import {
+  TreadmillingEngine,
+  ITreadmillingEvent,
+  ColonyKinematicsRecorder,
+  MetazoanSignalingEngine,
+  ContractileMotilityEngine,
+  IContractileMoveEvent
+} from './kinematics/index.js';
 import { SiliquariumDB } from './storage/SiliquariumDB.js';
 import {
   DeepVentEcosystemCoordinator,
@@ -108,6 +115,8 @@ export class SimulationWorld {
   private activeKleptoplastyEvents: IKleptoplastyEvent[] = [];
   private activeChelationEvents: IChelationEvent[] = [];
   private activeTreadmillingEvents: ITreadmillingEvent[] = [];
+  private activeContractileEvents: IContractileMoveEvent[] = [];
+  private readonly metazoanSignaling: MetazoanSignalingEngine = new MetazoanSignalingEngine();
   private readonly kinematicsRecorder: ColonyKinematicsRecorder = new ColonyKinematicsRecorder();
   private cachedColonyComponents: Pore[][] = [];
 
@@ -762,6 +771,7 @@ export class SimulationWorld {
     this.activeKleptoplastyEvents = [];
     this.activeChelationEvents = [];
     this.activeTreadmillingEvents = [];
+    this.activeContractileEvents = [];
 
     // Tactical Geothermal action durations
     if (this.tacticalSubstrateCTicks > 0) {
@@ -785,6 +795,7 @@ export class SimulationWorld {
     this.geologicalEngine.step(this, this.tickCount, this.prng);
     const snowSurface = this.pores.filter(p => p.coord.z === this.currentMaxZ && !p.isBasalt()).map(p => p.coord);
     this.deepVentEcosystem.stepEcosystem(this.tickCount, snowSurface);
+    this.metazoanSignaling.stepFields();
 
     this.stepMetaboliteDiffusion();
     this.stepCellMetabolism();
@@ -856,22 +867,26 @@ export class SimulationWorld {
       const effStreamD = v.streamD || this.activeTacticalSubstrateD;
       const effToxin = toxinOverride ? true : v.toxinT;
       const effPhotonIr = v.photonIr || this.activeTacticalPhotonFlare;
-      const effBaroAcoustic = v.baroAcoustic || this.activeTacticalAcousticShock;
+      const effBaroAcoustic = v.baroAcoustic || this.activeTacticalAcousticShock || this.metazoanSignaling.hasAcousticRipple(pore.coord);
       const effMechanoTouch = pore.getNeighbors().some(n => n.isBasalt() || n.getState() === PoreState.OCCUPIED);
       const effElectroRedox = v.electroRedox || pore.getNeighbors().some(n => n.getState() === PoreState.OCCUPIED && (n.getResident()?.getBattery().getEnergy() ?? 0) > 40);
 
       const env = this.deepVentEcosystem.sampleEnrichedEnvironment(pore.coord, pore.getChelator());
-      const sensoryInputs = EcosystemFeedbackCoupler.enrichSensoryInputs({
-        streamA: effStreamA,
-        streamB: effStreamB,
-        toxinT: effToxin,
-        streamC: effStreamC,
-        streamD: effStreamD,
-        photonIr: effPhotonIr,
-        baroAcoustic: effBaroAcoustic,
-        mechanoTouch: effMechanoTouch,
-        electroRedox: effElectroRedox
-      }, env);
+      const sensoryInputs = {
+        ...EcosystemFeedbackCoupler.enrichSensoryInputs({
+          streamA: effStreamA,
+          streamB: effStreamB,
+          toxinT: effToxin,
+          streamC: effStreamC,
+          streamD: effStreamD,
+          photonIr: effPhotonIr,
+          baroAcoustic: effBaroAcoustic,
+          mechanoTouch: effMechanoTouch,
+          electroRedox: effElectroRedox
+        }, env),
+        synapticPulseIn: this.metazoanSignaling.hasIncomingPulse(pore.coord),
+        morphogenLevel: this.metazoanSignaling.getMorphogenLevel(pore.coord)
+      };
 
       const res = cell.tick(sensoryInputs);
       const totalYield = res.energyCharged + res.energyOverflow;
@@ -911,6 +926,9 @@ export class SimulationWorld {
         pore.addEps(1.0);
         for (const n of pore.getNeighbors()) this.activePores.add(n);
       }
+
+      // Metazoan Primitives: Directional Synapse Pulse, Morphogen Secretion & Contractile Motion
+      this.applyMetazoanCellEffects(pore, res.telemetry);
 
       // Siderophore Mineral Chelation: Solubilizes basalt rock into matter tokens (+1 matter)
       if (pore.getChelator() >= 1.0) {
@@ -1105,6 +1123,39 @@ export class SimulationWorld {
 
   public getKinematicsRecorder(): ColonyKinematicsRecorder {
     return this.kinematicsRecorder;
+  }
+
+  public getMetazoanSignaling(): MetazoanSignalingEngine {
+    return this.metazoanSignaling;
+  }
+
+  public getActiveContractileEvents(): readonly IContractileMoveEvent[] {
+    return this.activeContractileEvents;
+  }
+
+  private applyMetazoanCellEffects(
+    pore: Pore,
+    telemetry: {
+      readonly synapsePulseFired?: boolean;
+      readonly morphogenSecreted?: boolean;
+      readonly contractileFired?: boolean;
+    }
+  ): void {
+    if (telemetry.synapsePulseFired) {
+      this.metazoanSignaling.emitDirectionalPulse(pore);
+    }
+    if (telemetry.morphogenSecreted) {
+      this.metazoanSignaling.secreteMorphogen(pore.coord);
+    }
+    if (telemetry.contractileFired) {
+      this.metazoanSignaling.emitAcousticRipple(pore);
+      const move = ContractileMotilityEngine.executeContraction(pore, (_from, to) => {
+        this.activePores.add(to);
+      });
+      if (move) {
+        this.activeContractileEvents.push(move);
+      }
+    }
   }
 
   /**
@@ -2226,6 +2277,8 @@ export class SimulationWorld {
       this.activeScavengeEvents = [];
       this.activeSporeEjections = [];
       this.activeEndosymbiosisEvents = [];
+      this.activeContractileEvents = [];
+      this.metazoanSignaling.reset();
     }
 
     const ventConfigs = preset.grid.vents;
@@ -2434,6 +2487,8 @@ export class SimulationWorld {
       this.activeScavengeEvents = [];
       this.activeSporeEjections = [];
       this.activeEndosymbiosisEvents = [];
+      this.activeContractileEvents = [];
+      this.metazoanSignaling.reset();
 
       // Seed Initial Ecosystem by Strategy
       if (seedingMode === 'founders') {
@@ -2549,6 +2604,8 @@ export class SimulationWorld {
       this.activeScavengeEvents = [];
       this.activeSporeEjections = [];
       this.activeEndosymbiosisEvents = [];
+      this.activeContractileEvents = [];
+      this.metazoanSignaling.reset();
 
       // Seed Initial Ecosystem if requested and vents exist
       if (seedingMode === 'founders' && actualTemplate !== 'none') {

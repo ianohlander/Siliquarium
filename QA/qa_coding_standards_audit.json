@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-26T04:17:23.539Z",
-  "totalFiles": 177,
+  "timestamp": "2026-12-27T18:23:16.541Z",
+  "totalFiles": 179,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -12,8 +12,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 2983,
-      "overBudget": 2683
+      "lineCount": 3040,
+      "overBudget": 2740
     },
     {
       "file": "src/main.ts",
@@ -46,14 +46,14 @@
       "overBudget": 758
     },
     {
+      "file": "src/core/domain/PoreWorkshop.ts",
+      "lineCount": 977,
+      "overBudget": 677
+    },
+    {
       "file": "src/ui/EvolutionaryBranchModal.ts",
       "lineCount": 954,
       "overBudget": 654
-    },
-    {
-      "file": "src/core/domain/PoreWorkshop.ts",
-      "lineCount": 922,
-      "overBudget": 622
     },
     {
       "file": "src/ui/CircuitAutopsyModal.ts",
@@ -86,6 +86,11 @@
       "overBudget": 278
     },
     {
+      "file": "src/core/domain/PoreCell.ts",
+      "lineCount": 557,
+      "overBudget": 257
+    },
+    {
       "file": "src/core/paleontology/TaxonomyNomenclature.ts",
       "lineCount": 547,
       "overBudget": 247
@@ -94,11 +99,6 @@
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",
       "lineCount": 527,
       "overBudget": 227
-    },
-    {
-      "file": "src/core/domain/PoreCell.ts",
-      "lineCount": 519,
-      "overBudget": 219
     },
     {
       "file": "src/ui/AbyssalArenaController.ts",
