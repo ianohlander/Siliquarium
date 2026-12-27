@@ -13,9 +13,15 @@ This document distills the complete set of operational, scientific, editorial, v
    - Select a biome and mutation configuration via the UI that maximizes ecological niches and allopatric divergence (e.g., **Twin Smokers Caldera `R=8`** with dual hydrothermal chimneys and a central volcanic basalt speciation ridge, tuned to **`0.35%` mutation rate**).
    - Verify thermodynamic conservation (`ΔE = 0.000`) and **`0` console/page errors** throughout the run.
 4. **Timestamped Temporal Logging:** Record visible HUD telemetry at regular checkpoints (every **15 minutes** from `T+0m` to `T+240m`): ISO timestamp, epoch ticks, living cells, pelagic spores, max generation, active clades, plume temperature (`°C`), redox potential (`mV`), and conservation (`ΔE`).
-5. **No Preset Caps on Raw Media:**
-   - Do not artificially cap the number of screenshots, video clips, crops, overlays, or diagrams—collect generously across checkpoints (`T+0m`, `T+60m`, `T+120m`, `T+180m`, `T+240m`) and at the climax so unexpected emergent behaviors are captured in full.
-   - Preserve **all original uncropped 1920×1080 PNG screenshots, all raw 30fps `.webm` video clips, and the complete temporal metadata manifest (`.json`)** untouched in a dedicated raw archive.
+5. **Upfront Visual Strategy & Deep "Film-Crew Footage" Mandate (Critical Requirement):**
+   - **Plan Visual Communication Before Starting:** Visual clarity is paramount—treat the simulation run like a wildlife documentary film shoot and plan the visual strategy *before* pressing Play.
+   - **No Preset Caps — Shoot Deep, Verbose Raw Footage:** Never expect to use every captured image or clip in the final cut. Shoot far more footage than the final documentary will display so the editing phase has abundant, crystal-clear visual options to choose from.
+   - **Multi-Angle, Multi-Zoom, Multi-Stain Coverage for Every Subject:** For every major subject, biome region, evolved body plan, and behavioral event, capture:
+     - **Multiple Camera Angles** (top-down map view, oblique 3/4 establishing angle, low-angle chimney/terrain perspective).
+     - **Multiple Zoom Levels** (wide caldera establishing shot → medium colony context → tight macro close-up on individual pores, slime halos, organelles, and conduits).
+     - **Multiple Bio-Lenses & Histological Stains** (`Hybrid`, `Plasmodium`, `Vascular`, `Potential`, plus `Morphology`, `GRN Operons`, `Vascular Flux`, and `Battery PMF` on the exact same frozen moments).
+   - **Multi-Perspective Video Coverage:** Record 30fps `.webm` video clips from those same varied perspectives—wide living caldera, rotated orbits, tight macro organism motion, different lenses/stains, live firing logic netlists, and Chronicle/Guided Tour playback.
+   - **Preserve the Entire Raw Archive:** Keep **all original uncropped 1920×1080 PNG screenshots, all raw 30fps `.webm` video clips, and the complete temporal metadata manifest (`.json`)** untouched as the master footage vault from which all final crops, overlays, Rosetta Stone plates, and embedded videos are edited.
 6. **Multi-Surface Climax Capture:**
    - **Observatory Bio-Lenses:** `Hybrid`, `Plasmodium`, `Vascular`, `Potential` + live 30fps `.webm` ecosystem & conduit flow videos.
    - **Safari Guide Survey:** Cycle through diverse evolved specimens (e.g., Rosette Metazoan, Biofilm EPS, Endosymbiont, Pelagic Spore, Proto-Nervous Colony, Stimulus Mover), capturing full views, dossiers, and live firing logic-netlist `.webm` clips.
