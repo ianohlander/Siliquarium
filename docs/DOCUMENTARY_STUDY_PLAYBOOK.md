@@ -16,10 +16,10 @@ This document distills the complete set of operational, scientific, editorial, v
 5. **Upfront Visual Strategy & Deep "Film-Crew Footage" Mandate (Critical Requirement):**
    - **Plan Visual Communication Before Starting:** Visual clarity is paramount—treat the simulation run like a wildlife documentary film shoot and plan the visual strategy *before* pressing Play.
    - **No Preset Caps — Shoot Deep, Verbose Raw Footage:** Never expect to use every captured image or clip in the final cut. Shoot far more footage than the final documentary will display so the editing phase has abundant, crystal-clear visual options to choose from.
-   - **Multi-Angle, Multi-Zoom, Multi-Stain Coverage for Every Subject:** For every major subject, biome region, evolved body plan, and behavioral event, capture:
-     - **Multiple Camera Angles** (top-down map view, oblique 3/4 establishing angle, low-angle chimney/terrain perspective).
-     - **Multiple Zoom Levels** (wide caldera establishing shot → medium colony context → tight macro close-up on individual pores, slime halos, organelles, and conduits).
-     - **Multiple Bio-Lenses & Histological Stains** (`Hybrid`, `Plasmodium`, `Vascular`, `Potential`, plus `Morphology`, `GRN Operons`, `Vascular Flux`, and `Battery PMF` on the exact same frozen moments).
+   - **Combinatorial Capture Matrix (`Change/Event × Angle × Zoom × Stain/Lens`):** Angles, zooms, and stains are **multiplied**, not sampled piecemeal. For every major subject, biome region, evolved body plan, and environmental/evolutionary change:
+     - Lock each **(Camera Angle × Zoom Level)** pose (e.g., top-down / oblique 3/4 / low-angle × wide establishing / medium colony / tight macro).
+     - At that **exact locked pose**, sweep through **every Bio-Lens and Histological Stain** (`Hybrid`, `Plasmodium`, `Vascular`, `Potential`, plus `Morphology`, `GRN Operons`, `Vascular Flux`, and `Battery PMF`) so side-by-side comparisons have **zero camera drift**.
+     - Repeat the full matrix for each subsequent camera pose and again whenever a major evolutionary or environmental change occurs.
    - **Multi-Perspective Video Coverage:** Record 30fps `.webm` video clips from those same varied perspectives—wide living caldera, rotated orbits, tight macro organism motion, different lenses/stains, live firing logic netlists, and Chronicle/Guided Tour playback.
    - **Preserve the Entire Raw Archive:** Keep **all original uncropped 1920×1080 PNG screenshots, all raw 30fps `.webm` video clips, and the complete temporal metadata manifest (`.json`)** untouched as the master footage vault from which all final crops, overlays, Rosetta Stone plates, and embedded videos are edited.
 6. **Multi-Surface Climax Capture:**
