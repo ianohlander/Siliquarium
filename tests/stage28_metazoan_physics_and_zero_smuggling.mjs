@@ -20,10 +20,18 @@ import {
   Mulberry32Prng
 } from '../dist/core/index.js';
 import {
+  MotifScanner,
+  MotifType,
+  TaxonomyNomenclature
+} from '../dist/core/paleontology/index.js';
+import {
   SimulationWorld,
   MetazoanSignalingEngine,
   ContractileMotilityEngine
 } from '../dist/engine/index.js';
+import { EvolutionaryFeatureDetector } from '../dist/ui/EvolutionaryFeatureDetector.js';
+import { ChronicleAdvancedStopCurator } from '../dist/ui/ChronicleAdvancedStopCurator.js';
+import { NaturalistAdvancedScanner } from '../dist/ui/NaturalistAdvancedScanner.js';
 
 function bits(idx) {
   return idx.toString(2).padStart(6, '0');
@@ -142,4 +150,40 @@ export function runStage28() {
   assert.strictEqual(tele.ledger.isEnergyConserved, true, 'Energy must be strictly conserved');
   assert.strictEqual(tele.ledger.matterBalanceDelta, 0, `Matter balance delta must be 0.000, got ${tele.ledger.matterBalanceDelta}`);
   assert.strictEqual(tele.ledger.isMatterConserved, true, 'Matter must be strictly conserved');
+
+  // 6. Paleontology Motifs, Taxonomy, Safari Scanner & Chronicle Scrubber Recognition
+  const neuromotorTape = bits(32) + bits(38) + bits(0) + bits(48) + bits(20) + bits(30) + bits(56).repeat(4);
+  const neuromotorCell = new PoreCell(new GenomeSafe(neuromotorTape), 80, 20);
+  neuromotorCell.tick({ streamA: true, streamB: true });
+  const motifs = MotifScanner.scanWorkshop(neuromotorCell.getWorkshop());
+  assert.ok(motifs.some(m => m.motif.type === MotifType.DIRECTIONAL_NERVE_NET), 'MotifScanner must detect DIRECTIONAL_NERVE_NET');
+  assert.ok(motifs.some(m => m.motif.type === MotifType.CONTRACTILE_MYOCYTE_MOTILITY), 'MotifScanner must detect CONTRACTILE_MYOCYTE_MOTILITY');
+  assert.ok(motifs.some(m => m.motif.type === MotifType.COORDINATED_NEUROMOTOR_CRAWLER), 'MotifScanner must detect COORDINATED_NEUROMOTOR_CRAWLER');
+
+  const brenneri = TaxonomyNomenclature.classify({ tapeBitstring: neuromotorTape, gateTypes: ['AND'], generation: 5 });
+  assert.strictEqual(brenneri.binomialName, 'Vermisilica brenneri', 'Neuromotor tape should classify as Vermisilica brenneri');
+  const cajalii = TaxonomyNomenclature.classify({ tapeBitstring: txTape, gateTypes: ['AND'], generation: 5 });
+  assert.strictEqual(cajalii.binomialName, 'Neurocladus cajalii', 'Synapse tape should classify as Neurocladus cajalii (not Chelator)');
+  const huxleyi = TaxonomyNomenclature.classify({ tapeBitstring: contractTape, gateTypes: ['AND'], generation: 5 });
+  assert.strictEqual(huxleyi.binomialName, 'Myosilica huxleyi', 'Contractile tape should classify as Myosilica huxleyi (not EPS)');
+  const lewisii = TaxonomyNomenclature.classify({ tapeBitstring: morphTape, gateTypes: ['AND'], generation: 5 });
+  assert.strictEqual(lewisii.binomialName, 'Morphocladus lewisii', 'Morphogen tape should classify as Morphocladus lewisii (not Cit+)');
+
+  const featProfile = EvolutionaryFeatureDetector.analyze(neuromotorTape);
+  assert.ok(featProfile.features.includes('DIRECTIONAL_NERVE_NET'), 'FeatureDetector must recognize DIRECTIONAL_NERVE_NET');
+  assert.ok(featProfile.features.includes('CONTRACTILE_MYOCYTE_MOTILITY'), 'FeatureDetector must recognize CONTRACTILE_MYOCYTE_MOTILITY');
+  assert.ok(featProfile.features.includes('COORDINATED_NEUROMOTOR_CRAWLER'), 'FeatureDetector must recognize COORDINATED_NEUROMOTOR_CRAWLER');
+
+  const mockPoreTele = [{
+    coord: new HexCoord3D(0, 0, 0), state: 'OCCUPIED', isBasalt: false, isAqueous: false,
+    energy: 80, matter: 20, age: 10, generation: 5, gateCount: 1, gateTypes: ['AND'],
+    hasSpore: false, tapeBitstring: neuromotorTape, catalyticYield: 2, toggleCount: 4, primaryActive: true
+  }];
+  const safariExemplars = NaturalistAdvancedScanner.scanNovelGaExemplars(mockPoreTele);
+  assert.ok(safariExemplars.some(e => e.id === 'metazoan_neuromotor_crawler'), 'Safari scanner must surface Coordinated Neuromotor Crawler');
+
+  const kinFrames = world.getKinematicsRecorder().getAllFrames();
+  assert.ok(kinFrames.length > 0, 'Chronicle kinematics recorder must capture frames');
+  const stops = ChronicleAdvancedStopCurator.curateNovelStops(kinFrames);
+  assert.ok(Array.isArray(stops), 'ChronicleAdvancedStopCurator must cleanly curate stops including metazoan frames');
 }

@@ -147,6 +147,54 @@ const FEATURE_DESCRIPTORS: Readonly<Record<NovelEvolutionaryFeature, IFeatureExe
     ecologicalRole: 'Multi-Modal Physical Precursor Sensing & Early-Warning Filtering',
     citation: 'Tagkopoulos, I., Liu, Y. C., & Tavazoie, S. (2008). Science 320, 1313-1317.',
     fieldMarks: ['2+ distinct physical sensory porin types', 'Seismic-thermal precursor sensitivity', 'Cross-modal environmental awareness']
+  },
+  DIRECTIONAL_NERVE_NET: {
+    id: 'metazoan_nerve_net',
+    category: 'circuit',
+    badge: 'NERVE NET',
+    badgeColor: '#38bdf8',
+    title: 'Directional Bioelectric Nerve Net',
+    subtitle: 'Neurocladus cajalii • 1-Tick Polarized Synaptic Relay',
+    naturalFunction: 'Fires and receives 1-tick directional bioelectric action potentials across adjacent polarized neighbor bridges (SYNAPSE_PULSE / PORIN_SYNAPSE_RX), paying a Landauer cost per pulse.',
+    ecologicalRole: 'Cnidarian-Grade Intercellular Nerve-Net Signaling',
+    citation: 'Ramón y Cajal, S. (1899). Histologie du Système Nerveux.',
+    fieldMarks: ['Electric cyan synaptic signaling aura', 'SYNAPSE_PULSE or PORIN_SYNAPSE_RX codons', '1-tick directional neighbor relay']
+  },
+  MORPHOGEN_PATTERNED_BODY: {
+    id: 'metazoan_morphogen_patterner',
+    category: 'super',
+    badge: 'MORPHOGEN HOX',
+    badgeColor: '#c084fc',
+    title: 'Developmental Morphogen Patterner',
+    subtitle: 'Morphocladus lewisii • Turing–Wolpert Positional Operons',
+    naturalFunction: 'Secretes diffusible developmental morphogens (SECRETION_MORPHOGEN) that gate downstream M_3 regulatory operons by concentration threshold, enabling positional tissue differentiation.',
+    ecologicalRole: 'Hox-Like Embryonic Axis & Organ Patterning',
+    citation: 'Turing, A. M. (1952). Phil. Trans. R. Soc. B 237. / Lewis, E. B. (1978). Nature 276.',
+    fieldMarks: ['Violet morphogen field gradient', 'SECRETION_MORPHOGEN codons (10–11)', 'Concentration-gated M_3 operon switching']
+  },
+  CONTRACTILE_MYOCYTE_MOTILITY: {
+    id: 'metazoan_contractile_myocyte',
+    category: 'trophic',
+    badge: 'CONTRACTILE',
+    badgeColor: '#f97316',
+    title: 'Contractile Myocyte Crawler',
+    subtitle: 'Myosilica huxleyi • Active Mechanical Translocation',
+    naturalFunction: 'Converts stored battery reserves (3T mechanical cost per stroke) into local translocation along its internal polarity axis, emitting detectable acoustic ripples.',
+    ecologicalRole: 'Active Myocyte Propulsion & Acoustic Wake Generation',
+    citation: 'Huxley, H., & Hanson, J. (1954). Nature 173, 973-976.',
+    fieldMarks: ['Amber-orange contractile propulsion vectors', 'ACTUATOR_CONTRACTILE codons (30–31)', 'Emits local acoustic ripples on contraction']
+  },
+  COORDINATED_NEUROMOTOR_CRAWLER: {
+    id: 'metazoan_neuromotor_crawler',
+    category: 'super',
+    badge: 'NEUROMOTOR',
+    badgeColor: '#fb7185',
+    title: 'Coordinated Neuromotor Crawler',
+    subtitle: 'Vermisilica brenneri • Synaptic–Contractile Coupling',
+    naturalFunction: 'Couples directional synaptic signaling with contractile myocyte actuation inside one regulatory genome, coordinating multi-cell movement—an early bilaterian / acoelomorph analog.',
+    ecologicalRole: 'Integrated Sensorimotor Locomotion & Active Foraging',
+    citation: 'Brenner, S. (1974). Genetics 77(1), 71-94.',
+    fieldMarks: ['Coral-rose neuromotor signature', 'Co-expressed SYNAPSE + CONTRACTILE codons', 'Gated mechanical crawling']
   }
 });
 

@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-27T18:23:16.541Z",
-  "totalFiles": 179,
+  "timestamp": "2026-12-27T18:44:00.162Z",
+  "totalFiles": 180,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -12,8 +12,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 3040,
-      "overBudget": 2740
+      "lineCount": 3047,
+      "overBudget": 2747
     },
     {
       "file": "src/main.ts",
@@ -22,8 +22,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lineCount": 2554,
-      "overBudget": 2254
+      "lineCount": 2558,
+      "overBudget": 2258
     },
     {
       "file": "src/ui/LabFlyout.ts",
@@ -32,8 +32,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lineCount": 2132,
-      "overBudget": 1832
+      "lineCount": 2164,
+      "overBudget": 1864
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
@@ -67,8 +67,8 @@
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
-      "lineCount": 705,
-      "overBudget": 405
+      "lineCount": 735,
+      "overBudget": 435
     },
     {
       "file": "src/engine/environment/GeologicalPressuresEngine.ts",
@@ -81,6 +81,11 @@
       "overBudget": 342
     },
     {
+      "file": "src/core/paleontology/TaxonomyNomenclature.ts",
+      "lineCount": 604,
+      "overBudget": 304
+    },
+    {
       "file": "src/ui/InteractiveControls.ts",
       "lineCount": 578,
       "overBudget": 278
@@ -89,11 +94,6 @@
       "file": "src/core/domain/PoreCell.ts",
       "lineCount": 557,
       "overBudget": 257
-    },
-    {
-      "file": "src/core/paleontology/TaxonomyNomenclature.ts",
-      "lineCount": 547,
-      "overBudget": 247
     },
     {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",

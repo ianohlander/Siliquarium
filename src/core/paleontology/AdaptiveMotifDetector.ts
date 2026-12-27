@@ -154,4 +154,49 @@ export class AdaptiveMotifDetector {
     }
     return null;
   }
+
+  public static detectMetazoanPrimitives(
+    gates: readonly { type: CodonType; id: number }[],
+    expressedPorins: ReadonlySet<CodonType>,
+    expressedSinks: ReadonlySet<CodonType>,
+    expressedOperonCount: number
+  ): IMotifMatch[] {
+    if (gates.length === 0) return [];
+    const results: IMotifMatch[] = [];
+    const gateIds = gates.map(g => g.id);
+    const hasSynTx = expressedSinks.has(CodonType.SYNAPSE_PULSE);
+    const hasSynRx = expressedPorins.has(CodonType.PORIN_SYNAPSE_RX);
+    const hasMorphogen = expressedSinks.has(CodonType.SECRETION_MORPHOGEN);
+    const hasContractile = expressedSinks.has(CodonType.ACTUATOR_CONTRACTILE);
+
+    if (hasSynTx || hasSynRx) {
+      results.push({
+        motif: NetworkMotifRegistry.getDefinition(MotifType.DIRECTIONAL_NERVE_NET),
+        involvedGateIds: gateIds,
+        confidence: hasSynTx && hasSynRx ? 0.96 : 0.88
+      });
+    }
+    if (hasMorphogen) {
+      results.push({
+        motif: NetworkMotifRegistry.getDefinition(MotifType.MORPHOGEN_PATTERNED_BODY),
+        involvedGateIds: gateIds,
+        confidence: expressedOperonCount >= 2 ? 0.95 : 0.85
+      });
+    }
+    if (hasContractile) {
+      results.push({
+        motif: NetworkMotifRegistry.getDefinition(MotifType.CONTRACTILE_MYOCYTE_MOTILITY),
+        involvedGateIds: gateIds,
+        confidence: 0.92
+      });
+    }
+    if (hasContractile && (hasSynTx || hasSynRx)) {
+      results.push({
+        motif: NetworkMotifRegistry.getDefinition(MotifType.COORDINATED_NEUROMOTOR_CRAWLER),
+        involvedGateIds: gateIds,
+        confidence: 0.97
+      });
+    }
+    return results;
+  }
 }

@@ -4,6 +4,8 @@
  * Bridges digital hardware circuits to biological regulatory networks.
  */
 
+import { METAZOAN_MOTIF_DEFINITIONS } from './MetazoanMotifCatalog.js';
+
 export enum MotifType {
   BISTABLE_LATCH = 'BISTABLE_LATCH',
   RING_OSCILLATOR = 'RING_OSCILLATOR',
@@ -24,7 +26,12 @@ export enum MotifType {
   MINERAL_CHELATION_DISCOVERY = 'MINERAL_CHELATION_DISCOVERY',
   BIOFILM_EPS_SHIELD = 'BIOFILM_EPS_SHIELD',
   SYNTROPHIC_CROSS_FEEDING = 'SYNTROPHIC_CROSS_FEEDING',
-  VAMPIRIC_KLEPTOPLASTY = 'VAMPIRIC_KLEPTOPLASTY'
+  VAMPIRIC_KLEPTOPLASTY = 'VAMPIRIC_KLEPTOPLASTY',
+  DIRECTIONAL_NERVE_NET = 'DIRECTIONAL_NERVE_NET',
+  MORPHOGEN_PATTERNED_BODY = 'MORPHOGEN_PATTERNED_BODY',
+  CONTRACTILE_MYOCYTE_MOTILITY = 'CONTRACTILE_MYOCYTE_MOTILITY',
+  MULTI_ORGANELLE_POWERHOUSE = 'MULTI_ORGANELLE_POWERHOUSE',
+  COORDINATED_NEUROMOTOR_CRAWLER = 'COORDINATED_NEUROMOTOR_CRAWLER'
 }
 
 export interface IMotifDefinition {
@@ -269,7 +276,8 @@ export class NetworkMotifRegistry {
   public static getDefinition(type: MotifType): IMotifDefinition {
     const def = NetworkMotifRegistry.DEFINITIONS.get(type) ??
                 NetworkMotifRegistry.MACRO_DEFINITIONS.get(type) ??
-                NetworkMotifRegistry.PROTO_COGNITIVE_DEFINITIONS.get(type);
+                NetworkMotifRegistry.PROTO_COGNITIVE_DEFINITIONS.get(type) ??
+                METAZOAN_MOTIF_DEFINITIONS.get(type);
     if (!def) {
       throw new Error(`Unknown network motif type: ${type}`);
     }

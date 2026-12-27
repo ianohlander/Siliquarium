@@ -109,6 +109,14 @@ export class MotifScanner {
     );
     if (dormancy) matches.push(dormancy);
 
+    const metazoanMatches = AdaptiveMotifDetector.detectMetazoanPrimitives(
+      gates,
+      expressedPorins,
+      expressedSinks,
+      expressedOperonCount
+    );
+    for (const m of metazoanMatches) matches.push(m);
+
     return matches;
   }
 

@@ -1,7 +1,7 @@
 {
-  "totalFiles": 178,
+  "totalFiles": 179,
   "filesBySubsystem": {
-    "core": 61,
+    "core": 62,
     "engine": 46,
     "server": 3,
     "ui": 46,
@@ -15,8 +15,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lines": 3040,
-      "overBudget": 2740
+      "lines": 3047,
+      "overBudget": 2747
     },
     {
       "file": "src/main.ts",
@@ -25,8 +25,8 @@
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
-      "lines": 2554,
-      "overBudget": 2254
+      "lines": 2558,
+      "overBudget": 2258
     },
     {
       "file": "src/ui/LabFlyout.ts",
@@ -35,8 +35,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lines": 2132,
-      "overBudget": 1832
+      "lines": 2164,
+      "overBudget": 1864
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
@@ -70,8 +70,8 @@
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
-      "lines": 705,
-      "overBudget": 405
+      "lines": 735,
+      "overBudget": 435
     },
     {
       "file": "src/engine/environment/GeologicalPressuresEngine.ts",
@@ -84,6 +84,11 @@
       "overBudget": 342
     },
     {
+      "file": "src/core/paleontology/TaxonomyNomenclature.ts",
+      "lines": 604,
+      "overBudget": 304
+    },
+    {
       "file": "src/ui/InteractiveControls.ts",
       "lines": 578,
       "overBudget": 278
@@ -92,11 +97,6 @@
       "file": "src/core/domain/PoreCell.ts",
       "lines": 557,
       "overBudget": 257
-    },
-    {
-      "file": "src/core/paleontology/TaxonomyNomenclature.ts",
-      "lines": 547,
-      "overBudget": 247
     },
     {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",
@@ -133,7 +133,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 638,
+      "line": 642,
       "lines": 1915,
       "overBudget": 1855
     },
@@ -154,9 +154,9 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 786,
-      "lines": 533,
-      "overBudget": 473
+      "line": 792,
+      "lines": 559,
+      "overBudget": 499
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
@@ -201,18 +201,18 @@
       "overBudget": 241
     },
     {
+      "file": "src/engine/SimulationWorld.ts",
+      "function": "exportTelemetry",
+      "line": 1303,
+      "lines": 299,
+      "overBudget": 239
+    },
+    {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",
       "function": "registerBuiltInPresets",
       "line": 233,
       "lines": 293,
       "overBudget": 233
-    },
-    {
-      "file": "src/engine/SimulationWorld.ts",
-      "function": "exportTelemetry",
-      "line": 1303,
-      "lines": 292,
-      "overBudget": 232
     },
     {
       "file": "src/ui/CircuitAutopsyModal.ts",
@@ -273,7 +273,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2463,
+      "line": 2470,
       "lines": 205,
       "overBudget": 145
     },
@@ -294,7 +294,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1595,
+      "line": 1627,
       "lines": 198,
       "overBudget": 138
     },
@@ -336,7 +336,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2243,
+      "line": 2250,
       "lines": 159,
       "overBudget": 99
     },
@@ -530,6 +530,13 @@
       "overBudget": 34
     },
     {
+      "file": "src/core/paleontology/MotifScanner.ts",
+      "function": "scanWorkshop",
+      "line": 29,
+      "lines": 93,
+      "overBudget": 33
+    },
+    {
       "file": "src/ui/ChronicleAnalysisLabModal.ts",
       "function": "bindEvents",
       "line": 102,
@@ -539,7 +546,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "goToStop",
-      "line": 325,
+      "line": 329,
       "lines": 89,
       "overBudget": 29
     },
@@ -591,13 +598,6 @@
       "line": 1174,
       "lines": 86,
       "overBudget": 26
-    },
-    {
-      "file": "src/core/paleontology/MotifScanner.ts",
-      "function": "scanWorkshop",
-      "line": 29,
-      "lines": 85,
-      "overBudget": 25
     },
     {
       "file": "src/ui/GeologicalEventModal.ts",
@@ -658,7 +658,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 442,
+      "line": 446,
       "lines": 71,
       "overBudget": 11
     },
@@ -749,7 +749,7 @@
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
       "function": "loadFrames",
-      "line": 640,
+      "line": 670,
       "lines": 64,
       "overBudget": 4
     },
@@ -777,7 +777,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "openFieldScope",
-      "line": 1349,
+      "line": 1381,
       "lines": 62,
       "overBudget": 2
     },
@@ -835,16 +835,16 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 638,
+      "line": 642,
       "complexity": 205,
       "overBudget": 198
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 786,
-      "complexity": 120,
-      "overBudget": 113
+      "line": 792,
+      "complexity": 129,
+      "overBudget": 122
     },
     {
       "file": "src/main.ts",
@@ -933,7 +933,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2243,
+      "line": 2250,
       "complexity": 53,
       "overBudget": 46
     },
@@ -954,7 +954,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1595,
+      "line": 1627,
       "complexity": 50,
       "overBudget": 43
     },
@@ -964,6 +964,13 @@
       "line": 1099,
       "complexity": 50,
       "overBudget": 43
+    },
+    {
+      "file": "src/engine/SimulationWorld.ts",
+      "function": "exportTelemetry",
+      "line": 1303,
+      "complexity": 49,
+      "overBudget": 42
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
@@ -1011,13 +1018,6 @@
       "file": "src/ui/DiscoveryHistoryModal.ts",
       "function": "getSpecimenUrl",
       "line": 212,
-      "complexity": 44,
-      "overBudget": 37
-    },
-    {
-      "file": "src/engine/SimulationWorld.ts",
-      "function": "exportTelemetry",
-      "line": 1303,
       "complexity": 44,
       "overBudget": 37
     },
@@ -1113,6 +1113,13 @@
       "overBudget": 24
     },
     {
+      "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
+      "function": "for",
+      "line": 274,
+      "complexity": 31,
+      "overBudget": 24
+    },
+    {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "projectPores",
       "line": 805,
@@ -1150,7 +1157,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 442,
+      "line": 446,
       "complexity": 28,
       "overBudget": 21
     },
@@ -1206,7 +1213,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "goToStop",
-      "line": 325,
+      "line": 329,
       "complexity": 26,
       "overBudget": 19
     },
@@ -1218,18 +1225,18 @@
       "overBudget": 18
     },
     {
+      "file": "src/core/paleontology/MotifScanner.ts",
+      "function": "scanWorkshop",
+      "line": 29,
+      "complexity": 24,
+      "overBudget": 17
+    },
+    {
       "file": "src/main.ts",
       "function": "startRenderLoop",
       "line": 2763,
       "complexity": 24,
       "overBudget": 17
-    },
-    {
-      "file": "src/core/paleontology/MotifScanner.ts",
-      "function": "scanWorkshop",
-      "line": 29,
-      "complexity": 23,
-      "overBudget": 16
     },
     {
       "file": "src/engine/SimulationWorld.ts",
@@ -1269,7 +1276,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2463,
+      "line": 2470,
       "complexity": 22,
       "overBudget": 15
     },
@@ -1288,13 +1295,6 @@
       "overBudget": 14
     },
     {
-      "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
-      "function": "for",
-      "line": 269,
-      "complexity": 21,
-      "overBudget": 14
-    },
-    {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
       "line": 500,
@@ -1304,7 +1304,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1646,
+      "line": 1653,
       "complexity": 19,
       "overBudget": 12
     },
@@ -1381,7 +1381,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "initDOM",
-      "line": 182,
+      "line": 186,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1402,7 +1402,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2897,
+      "line": 2904,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1487,6 +1487,13 @@
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "syncSimulationRunningUI",
       "line": 673,
+      "complexity": 15,
+      "overBudget": 8
+    },
+    {
+      "file": "src/ui/NaturalistAssistant.ts",
+      "function": "syncSafariCoPilotVitals",
+      "line": 735,
       "complexity": 15,
       "overBudget": 8
     },
@@ -1591,7 +1598,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restartWithConfig",
-      "line": 1935,
+      "line": 1942,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1640,7 +1647,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "freezeCurrentSpecimen",
-      "line": 517,
+      "line": 521,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1661,7 +1668,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2431,
+      "line": 2438,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1710,14 +1717,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 2033,
+      "line": 2040,
       "complexity": 12,
       "overBudget": 5
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2158,
+      "line": 2165,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1732,6 +1739,13 @@
       "file": "src/engine/environment/RedoxWasteCascade.ts",
       "function": "seedPorePool",
       "line": 53,
+      "complexity": 12,
+      "overBudget": 5
+    },
+    {
+      "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
+      "function": "if",
+      "line": 488,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1752,7 +1766,7 @@
     {
       "file": "src/core/paleontology/TaxonomyNomenclature.ts",
       "function": "if",
-      "line": 375,
+      "line": 415,
       "complexity": 11,
       "overBudget": 4
     },
@@ -1792,13 +1806,6 @@
       "overBudget": 4
     },
     {
-      "file": "src/ui/NaturalistAssistant.ts",
-      "function": "syncSafariCoPilotVitals",
-      "line": 735,
-      "complexity": 11,
-      "overBudget": 4
-    },
-    {
       "file": "src/ui/CircuitAutopsyModal.ts",
       "function": "renderTruthTable",
       "line": 537,
@@ -1808,7 +1815,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "bindHUDEvents",
-      "line": 580,
+      "line": 584,
       "complexity": 11,
       "overBudget": 4
     },
@@ -1843,7 +1850,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2099,
+      "line": 2106,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2053,7 +2060,7 @@
     {
       "file": "src/core/paleontology/TaxonomyNomenclature.ts",
       "function": "if",
-      "line": 396,
+      "line": 436,
       "complexity": 9,
       "overBudget": 2
     },
@@ -2109,14 +2116,14 @@
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
       "function": "if",
-      "line": 334,
+      "line": 344,
       "complexity": 9,
       "overBudget": 2
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
       "function": "loadFrames",
-      "line": 640,
+      "line": 670,
       "complexity": 9,
       "overBudget": 2
     },
@@ -2263,14 +2270,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
-      "line": 1756,
+      "line": 1763,
       "complexity": 8,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 1778,
+      "line": 1785,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2322,7 +2329,7 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "discoverTourStops",
-      "line": 638,
+      "line": 642,
       "depth": 8,
       "overBudget": 5
     },
@@ -2392,7 +2399,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "updateSafariCoPilotDOM",
-      "line": 1595,
+      "line": 1627,
       "depth": 6,
       "overBudget": 3
     },
@@ -2525,7 +2532,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "scanExemplars",
-      "line": 786,
+      "line": 792,
       "depth": 5,
       "overBudget": 2
     },
@@ -2546,21 +2553,21 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "initDOM",
-      "line": 182,
+      "line": 186,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "update",
-      "line": 442,
+      "line": 446,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "bindHUDEvents",
-      "line": 580,
+      "line": 584,
       "depth": 5,
       "overBudget": 2
     },
@@ -2623,28 +2630,28 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1646,
+      "line": 1653,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 2033,
+      "line": 2040,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2099,
+      "line": 2106,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2243,
+      "line": 2250,
       "depth": 5,
       "overBudget": 2
     },
@@ -2770,7 +2777,7 @@
     {
       "file": "src/core/paleontology/TaxonomyNomenclature.ts",
       "function": "if",
-      "line": 396,
+      "line": 436,
       "depth": 4,
       "overBudget": 1
     },
@@ -2875,7 +2882,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "freezeActiveSpecimenToBioBank",
-      "line": 1794,
+      "line": 1826,
       "depth": 4,
       "overBudget": 1
     },
@@ -2924,14 +2931,14 @@
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "loadStops",
-      "line": 262,
+      "line": 266,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
       "function": "goToStop",
-      "line": 325,
+      "line": 329,
       "depth": 4,
       "overBudget": 1
     },
@@ -3057,42 +3064,42 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setVentConfiguration",
-      "line": 1883,
+      "line": 1890,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "expandMinZToNegativeOne",
-      "line": 1981,
+      "line": 1988,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "recomputeNeighborPointersForColumn",
-      "line": 2012,
+      "line": 2019,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2158,
+      "line": 2165,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2463,
+      "line": 2470,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2897,
+      "line": 2904,
       "depth": 4,
       "overBudget": 1
     },
@@ -3204,14 +3211,14 @@
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
       "function": "for",
-      "line": 194,
+      "line": 199,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
       "function": "loadFrames",
-      "line": 640,
+      "line": 670,
       "depth": 4,
       "overBudget": 1
     },

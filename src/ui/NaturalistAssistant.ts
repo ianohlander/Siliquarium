@@ -760,7 +760,13 @@ export class NaturalistAssistant {
       gatesBadge.textContent = this.formatGateTypesBadge(pore.gateTypes ?? []);
     }
     if (orgBadge) {
-      orgBadge.style.display = pore.hasOrganelle ? 'inline-flex' : 'none';
+      const orgCount = pore.organelleCount ?? (pore.hasOrganelle ? 1 : 0);
+      orgBadge.style.display = orgCount > 0 ? 'inline-flex' : 'none';
+      if (orgCount >= 2) {
+        orgBadge.textContent = `⚡ ${orgCount}× Organelles`;
+      } else if (orgCount === 1) {
+        orgBadge.textContent = '⚡ Organelle';
+      }
     }
   }
 
@@ -874,7 +880,33 @@ export class NaturalistAssistant {
       }
     }
 
-    // 2. Margulis Endosymbiont Chimera
+    // 2. Margulis Endosymbiont Chimera & Multi-Organelle Powerhouse (Lane & Martin 2010)
+    const multiOrgPores = occupied.filter(p => (p.organelleCount ?? 0) >= 2);
+    if (multiOrgPores.length > 0) {
+      const bestMulti = multiOrgPores.reduce((a, b) => ((b.organelleCount ?? 0) > (a.organelleCount ?? 0) || b.energy > a.energy ? b : a));
+      const count = bestMulti.organelleCount ?? 2;
+      exemplars.push({
+        id: 'multi_organelle_powerhouse',
+        category: 'super',
+        badge: `${count}× ORGANELLES`,
+        badgeColor: '#fde047',
+        title: `Multi-Organelle Powerhouse (${count}× Cassettes)`,
+        subtitle: `${bestMulti.speciesTaxon?.binomialName ?? 'Chimerococcus margulisiae'} • Lane–Martin Bioenergetic Scaling`,
+        coord: bestMulti.coord,
+        naturalFunction: `Maintains ${count} autonomous endosymbiotic organelle cassettes, expanding battery capacitance by +${count * 40}T while paying a linear per-organelle maintenance tax every 5 ticks.`,
+        ecologicalRole: 'High-Budget Eukaryotic Powerhouse',
+        battery: bestMulti.energy,
+        matter: bestMulti.matter,
+        generation: bestMulti.generation,
+        age: bestMulti.age,
+        catalyticYield: bestMulti.catalyticYield,
+        landauerCost: bestMulti.toggleCount,
+        dossierUrl: EpistemicDossierRegistry.getDossierUrl('ENDOSYMBIONT_EMERGENCE'),
+        citation: 'Lane, N., & Martin, W. (2010). Nature 467, 929-934.',
+        fieldMarks: [`${count}× stacked organelle cassettes`, `+${count * 40}T expanded capacitance`, 'Linear maintenance tax']
+      });
+    }
+
     const organellePores = occupied.filter(p => p.hasOrganelle);
     if (organellePores.length > 0) {
       let bestOrganelle = organellePores[0];

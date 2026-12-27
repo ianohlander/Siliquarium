@@ -20,7 +20,11 @@ export type NovelEvolutionaryFeature =
   | 'CONDITIONAL_ROUTER_MUX'
   | 'QUORUM_SOCIAL_COORDINATOR'
   | 'SUBSTRATE_D_NITROGEN_CATALYST'
-  | 'MULTIMODAL_PHYSICAL_SENSOR';
+  | 'MULTIMODAL_PHYSICAL_SENSOR'
+  | 'DIRECTIONAL_NERVE_NET'
+  | 'MORPHOGEN_PATTERNED_BODY'
+  | 'CONTRACTILE_MYOCYTE_MOTILITY'
+  | 'COORDINATED_NEUROMOTOR_CRAWLER';
 
 export interface IGenomeFeatureProfile {
   readonly features: readonly NovelEvolutionaryFeature[];
@@ -38,11 +42,15 @@ export interface IGenomeFeatureProfile {
 
 const PROMOTER_CODONS = new Set(['111010', '111011', '111100', '111101']);
 const STREAM_D_CODONS = new Set(['101010', '101011']);
+const MORPHOGEN_CODONS = new Set(['001010', '001011']); // 10..11 SECRETION_MORPHOGEN
+const SYNAPSE_CODONS = new Set(['010100', '010101', '101110', '101111']); // 20..21 SYNAPSE_PULSE, 46..47 PORIN_SYNAPSE_RX
+const CONTRACTILE_CODONS = new Set(['011110', '011111']); // 30..31 ACTUATOR_CONTRACTILE
 const SENSORY_GROUPS: readonly ReadonlySet<string>[] = [
   new Set(['000110', '000111']), // PHOTON_IR
   new Set(['010000', '010001']), // BARO_ACOUSTIC
   new Set(['011010', '011011']), // MECHANO_TOUCH
-  new Set(['100100', '100101'])  // ELECTRO_REDOX
+  new Set(['100100', '100101']), // ELECTRO_REDOX
+  new Set(['101110', '101111'])  // SYNAPSE_RX
 ];
 
 interface IAstScanStats {
@@ -139,21 +147,33 @@ export class EvolutionaryFeatureDetector {
   private static scanCodonMarkers(clean: string, codonCount: number): {
     readonly promoterCount: number;
     readonly hasStreamD: boolean;
+    readonly hasMorphogen: boolean;
+    readonly hasSynapse: boolean;
+    readonly hasContractile: boolean;
     readonly sensoryModalities: number;
     readonly hasTandemRepeat: boolean;
   } {
     let promoterCount = 0;
     let hasStreamD = false;
+    let hasMorphogen = false;
+    let hasSynapse = false;
+    let hasContractile = false;
     const activeModalities = new Set<number>();
     for (let i = 0; i < codonCount; i++) {
       const c = clean.slice(i * 6, (i + 1) * 6);
       if (PROMOTER_CODONS.has(c)) promoterCount++;
       if (STREAM_D_CODONS.has(c)) hasStreamD = true;
+      if (MORPHOGEN_CODONS.has(c)) hasMorphogen = true;
+      if (SYNAPSE_CODONS.has(c)) hasSynapse = true;
+      if (CONTRACTILE_CODONS.has(c)) hasContractile = true;
       EvolutionaryFeatureDetector.markSensoryModality(c, activeModalities);
     }
     return {
       promoterCount,
       hasStreamD,
+      hasMorphogen,
+      hasSynapse,
+      hasContractile,
       sensoryModalities: activeModalities.size,
       hasTandemRepeat: EvolutionaryFeatureDetector.hasTandemCassetteRepeat(clean, codonCount)
     };
@@ -177,7 +197,15 @@ export class EvolutionaryFeatureDetector {
 
   private static classifyFeatures(
     stats: IAstScanStats,
-    scan: { readonly promoterCount: number; readonly hasStreamD: boolean; readonly sensoryModalities: number; readonly hasTandemRepeat: boolean },
+    scan: {
+      readonly promoterCount: number;
+      readonly hasStreamD: boolean;
+      readonly hasMorphogen: boolean;
+      readonly hasSynapse: boolean;
+      readonly hasContractile: boolean;
+      readonly sensoryModalities: number;
+      readonly hasTandemRepeat: boolean;
+    },
     codonCount: number
   ): NovelEvolutionaryFeature[] {
     const out: NovelEvolutionaryFeature[] = [];
@@ -191,6 +219,10 @@ export class EvolutionaryFeatureDetector {
     if (stats.sensoryInputs.has('IN7') && stats.nonTrivialCount >= 2) out.push('QUORUM_SOCIAL_COORDINATOR');
     if (scan.hasStreamD && stats.nonTrivialCount >= 1) out.push('SUBSTRATE_D_NITROGEN_CATALYST');
     if (scan.sensoryModalities >= 2) out.push('MULTIMODAL_PHYSICAL_SENSOR');
+    if (scan.hasSynapse) out.push('DIRECTIONAL_NERVE_NET');
+    if (scan.hasMorphogen) out.push('MORPHOGEN_PATTERNED_BODY');
+    if (scan.hasContractile) out.push('CONTRACTILE_MYOCYTE_MOTILITY');
+    if (scan.hasContractile && scan.hasSynapse) out.push('COORDINATED_NEUROMOTOR_CRAWLER');
     return out;
   }
 }

@@ -24,10 +24,15 @@ export interface IKinematicCellSnapshot {
   readonly tapeBitstring: string;
   readonly primaryActive: boolean;
   readonly hasOrganelle: boolean;
+  readonly organelleCount?: number;
   readonly hasSpore: boolean;
   readonly operonStates: readonly boolean[];
   readonly chelator?: number;
   readonly eps?: number;
+  readonly synapsePulseFired?: boolean;
+  readonly synapsePulseReceived?: boolean;
+  readonly morphogenSecreted?: boolean;
+  readonly contractileFired?: boolean;
 }
 
 export type KinematicBehavior =
@@ -59,7 +64,7 @@ export interface IKinematicBody {
 }
 
 export interface ITrophicRay {
-  readonly type: 'predation' | 'vent_feed' | 'scavenge' | 'parasite' | 'syntrophy' | 'kleptoplasty' | 'chelation';
+  readonly type: 'predation' | 'vent_feed' | 'scavenge' | 'parasite' | 'syntrophy' | 'kleptoplasty' | 'chelation' | 'contractile';
   readonly sourceCoord: HexCoord3D;
   readonly targetCoord: HexCoord3D;
   readonly energy: number;
@@ -311,10 +316,15 @@ export class ColonyKinematicsRecorder {
             tapeBitstring: p.tapeBitstring,
             primaryActive: p.primaryActive,
             hasOrganelle: p.hasOrganelle ?? false,
+            organelleCount: p.organelleCount ?? (p.hasOrganelle ? 1 : 0),
             hasSpore: p.hasSpore ?? false,
             operonStates: p.operonStates ?? [],
             chelator: p.chelator ?? 0,
-            eps: p.eps ?? 0
+            eps: p.eps ?? 0,
+            synapsePulseFired: p.synapsePulseFired ?? false,
+            synapsePulseReceived: p.synapsePulseReceived ?? false,
+            morphogenSecreted: p.morphogenSecreted ?? false,
+            contractileFired: p.contractileFired ?? false
           });
         }
 
@@ -413,6 +423,18 @@ export class ColonyKinematicsRecorder {
       }
     }
 
+    if (telemetry.contractileEvents) {
+      for (const ev of telemetry.contractileEvents) {
+        trophicRays.push({
+          type: 'contractile',
+          sourceCoord: ev.from,
+          targetCoord: ev.to,
+          energy: 3,
+          color: '#f97316' // Myocyte Amber Orange
+        });
+      }
+    }
+
     if (telemetry.chelationEvents) {
       for (const ev of telemetry.chelationEvents) {
         trophicRays.push({
@@ -461,7 +483,7 @@ export class ColonyKinematicsRecorder {
       }
     }
 
-    // 4. Determine Active Environmental Shock
+    // 4. Determine Active Environmental Shock or Metazoan Milestone Marker
     let activeEventDesc: string | null = null;
     if (telemetry.activeGeologicalEvents && telemetry.activeGeologicalEvents.length > 0) {
       activeEventDesc = telemetry.activeGeologicalEvents.map(e => e.description).join('; ');
@@ -471,6 +493,14 @@ export class ColonyKinematicsRecorder {
       activeEventDesc = '🔥 Boiling Thermal Plume Surge (>350°C)';
     } else if (telemetry.vent.toxinT) {
       activeEventDesc = '🧪 Heavy Metal Precipitate Plume';
+    } else if (telemetry.contractileEvents && telemetry.contractileEvents.length > 0) {
+      activeEventDesc = `💪 Contractile Myocyte Motility (${telemetry.contractileEvents.length} active)`;
+    } else if (telemetry.pores.some(p => p.synapsePulseFired)) {
+      activeEventDesc = '⚡ Directional Synaptic Nerve-Net Pulse';
+    } else if (telemetry.pores.some(p => p.morphogenSecreted)) {
+      activeEventDesc = '🧬 Developmental Morphogen Field Active';
+    } else if (telemetry.pores.some(p => (p.organelleCount ?? 0) >= 2)) {
+      activeEventDesc = '🔋 Multi-Organelle Powerhouse Active';
     }
 
     const frame: IKinematicFrame = {

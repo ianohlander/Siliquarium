@@ -33,8 +33,13 @@ export interface IPoreTelemetry {
   readonly parentId?: string | null;
   readonly cladeId?: string;
   readonly hasOrganelle?: boolean;
+  readonly organelleCount?: number;
   readonly organelleTape?: string;
   readonly organelleGateTypes?: readonly string[];
+  readonly synapsePulseFired?: boolean;
+  readonly synapsePulseReceived?: boolean;
+  readonly morphogenSecreted?: boolean;
+  readonly contractileFired?: boolean;
   readonly isSyncytium?: boolean;
   readonly syncytiumId?: string;
   readonly syncytiumMemberCount?: number;
@@ -160,6 +165,7 @@ export interface ISimulationTelemetry {
   readonly syntrophyEvents?: readonly ISyntrophyEvent[];
   readonly kleptoplastyEvents?: readonly IKleptoplastyEvent[];
   readonly chelationEvents?: readonly IChelationEvent[];
+  readonly contractileEvents?: readonly { readonly from: HexCoord3D; readonly to: HexCoord3D; readonly cellId: string }[];
   readonly macroSilicoidCount?: number;
   readonly syncytialColonies?: readonly ISyncytialColonyTelemetry[];
   readonly clades?: readonly ICladeSummary[];

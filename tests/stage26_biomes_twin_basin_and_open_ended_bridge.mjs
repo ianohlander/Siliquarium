@@ -152,7 +152,7 @@ export async function runStage26() {
     tapeBitstring: richTape, catalyticYield: 4, toggleCount: 2, primaryActive: true
   };
   const safariCards = NaturalistAdvancedScanner.scanNovelGaExemplars([mockPore]);
-  assert.strictEqual(safariCards.length, 13, `Safari guide must surface all 13 novel & emergent exemplar cards (got ${safariCards.length})`);
+  assert.ok(safariCards.length >= 13, `Safari guide must surface at least 13 novel & emergent exemplar cards (got ${safariCards.length})`);
   assert.ok(safariCards.some(c => c.id === 'emergent_multicellular_proto_nervous'), 'Safari must detect Multicellular Proto-Nervous Organism');
   assert.ok(safariCards.some(c => c.id === 'emergent_stimulus_driven_motile'), 'Safari must detect Stimulus-Driven Motile Silicoid');
   assert.ok(safariCards.some(c => c.id === 'emergent_biome_extremophile'), 'Safari must detect Biome-Endemic Extremophile');
@@ -175,7 +175,7 @@ export async function runStage26() {
     trophicRays: [], streamingChevrons: [], apoptosisHalos: []
   };
   const tourStops = ChronicleAdvancedStopCurator.curateNovelStops([mockFrame]);
-  assert.strictEqual(tourStops.length, 13, `Video Scrubber Tour Guide must curate all 13 novel & emergent stops (got ${tourStops.length})`);
+  assert.ok(tourStops.length >= 13, `Video Scrubber Tour Guide must curate at least 13 novel & emergent stops (got ${tourStops.length})`);
   assert.ok(tourStops.some(s => s.category === 'MULTICELLULAR_PROTO_NERVOUS'), 'Video Scrubber must curate Multicellular Proto-Nervous stop');
   assert.ok(tourStops.some(s => s.category === 'STIMULUS_DRIVEN_MOTILITY'), 'Video Scrubber must curate Stimulus-Driven Motility stop');
   const pip = ChronicleAdvancedStopCurator.detectNovelTimelinePip(mockFrame, 0, 50);

@@ -300,6 +300,46 @@ export class TaxonomyNomenclature {
       auraColor: '#d946ef', // Vampiric Neon Orchid
       accentColor: '#f0abfc',
       description: 'Apex contact predator that lyses prey and assimilates their metabolic organelle cassettes (kleptoplasty), stealing functional catalytic machinery.'
+    },
+    BRENNERI: {
+      binomialName: 'Vermisilica brenneri',
+      commonName: "Brenner's Neuromotor Crawler",
+      honoree: 'Sydney Brenner',
+      field: 'Molecular Biology & Nematode Neurogenetics',
+      citation: 'Brenner, S. (1974). Genetics 77(1), 71-94.',
+      auraColor: '#fb7185', // Neuromotor Coral Rose
+      accentColor: '#fda4af',
+      description: 'Coordinated metazoan crawler coupling directional synaptic pulses with contractile myocyte actuation for active locomotion.'
+    },
+    CAJALII: {
+      binomialName: 'Neurocladus cajalii',
+      commonName: "Cajal's Bioelectric Nerve-Net",
+      honoree: 'Santiago Ramón y Cajal',
+      field: 'Neuroanatomy & Neuron Doctrine',
+      citation: 'Ramón y Cajal, S. (1899). Histologie du Système Nerveux.',
+      auraColor: '#38bdf8', // Synaptic Electric Cyan
+      accentColor: '#7dd3fc',
+      description: 'Polarized syncytial lineage firing 1-tick directional bioelectric action potentials across adjacent intercellular bridges.'
+    },
+    HUXLEYI: {
+      binomialName: 'Myosilica huxleyi',
+      commonName: "Huxley's Contractile Myocyte",
+      honoree: 'Hugh Huxley',
+      field: 'Muscle Biophysics & Sliding Filament Theory',
+      citation: 'Huxley, H., & Hanson, J. (1954). Nature 173, 973-976.',
+      auraColor: '#f97316', // Myocyte Amber Orange
+      accentColor: '#fdba74',
+      description: 'Motile silicoid converting stored battery reserves into local mechanical translocation steps and acoustic ripples.'
+    },
+    LEWISII: {
+      binomialName: 'Morphocladus lewisii',
+      commonName: "Lewis's Morphogen Patterner",
+      honoree: 'Edward B. Lewis',
+      field: 'Developmental Genetics & Homeotic Patterning',
+      citation: 'Lewis, E. B. (1978). Nature 276, 565-570.',
+      auraColor: '#c084fc', // Homeotic Morphogen Violet
+      accentColor: '#d8b4fe',
+      description: 'Developmental lineage secreting diffusible morphogen gradients that gate positional M_3 operons across clonal tissues.'
     }
   };
 
@@ -411,18 +451,35 @@ export class TaxonomyNomenclature {
       }
     }
 
-    // 3. Refractory Substrate C / Cit+ key innovation (Richard Lenski & Zachary Blount homage)
-    if (gateCount >= 1 && (gates.some(g => g.includes('STREAM_C') || g.includes('PORIN_STREAM_C')) || codonValues.some(c => c >= 8 && c <= 11))) {
+    // 2b. Metazoan Neuromotor, Synaptic, Contractile & Morphogen Lineages
+    const hasSynapse = codonValues.some(c => c === 20 || c === 21 || c === 46 || c === 47);
+    const hasContractile = codonValues.some(c => c === 30 || c === 31);
+    const hasMorphogen = codonValues.some(c => c === 10 || c === 11);
+    if (gateCount >= 1 && hasContractile && hasSynapse) {
+      return this.TAXA.BRENNERI;
+    }
+    if (gateCount >= 1 && hasSynapse) {
+      return this.TAXA.CAJALII;
+    }
+    if (gateCount >= 1 && hasContractile) {
+      return this.TAXA.HUXLEYI;
+    }
+    if (gateCount >= 1 && hasMorphogen) {
+      return this.TAXA.LEWISII;
+    }
+
+    // 3. Refractory Substrate C / Cit+ key innovation (Richard Lenski & Zachary Blount homage; Codons 8-9)
+    if (gateCount >= 1 && (gates.some(g => g.includes('STREAM_C') || g.includes('PORIN_STREAM_C')) || codonValues.some(c => c === 8 || c === 9))) {
       return this.TAXA.LENSKII_CIT;
     }
 
-    // 4. Siderophore mineral chelator secretion (Joe B. Neilands homage)
-    if (gateCount >= 1 && (gates.some(g => g.includes('CHELATOR') || g.includes('SECRETION_CHELATOR')) || codonValues.some(c => c >= 18 && c <= 21))) {
+    // 4. Siderophore mineral chelator secretion (Joe B. Neilands homage; Codons 18-19)
+    if (gateCount >= 1 && (gates.some(g => g.includes('CHELATOR') || g.includes('SECRETION_CHELATOR')) || codonValues.some(c => c === 18 || c === 19))) {
       return this.TAXA.NEILSONII;
     }
 
-    // 5. Extracellular Polymeric Substance (EPS) biofilm shield (J. William Costerton homage)
-    if (gateCount >= 1 && (gates.some(g => g.includes('EPS') || g.includes('SECRETION_EPS')) || codonValues.some(c => c >= 28 && c <= 31))) {
+    // 5. Extracellular Polymeric Substance (EPS) biofilm shield (J. William Costerton homage; Codons 28-29)
+    if (gateCount >= 1 && (gates.some(g => g.includes('EPS') || g.includes('SECRETION_EPS')) || codonValues.some(c => c === 28 || c === 29))) {
       return this.TAXA.COSTERTONII;
     }
 

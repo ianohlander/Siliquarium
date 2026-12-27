@@ -125,6 +125,42 @@ const STOP_TEMPLATES: Readonly<Record<NovelEvolutionaryFeature, IStopTemplate>> 
     title: 'Multi-Modal Physical Precursor Sensor',
     subtitle: 'Concurrent IR, Acoustic, Mechano & Redox Sensing',
     narrative: 'Combines two or more physical sensory porin modalities to detect multi-stage geological precursors before toxic surges arrive.'
+  },
+  DIRECTIONAL_NERVE_NET: {
+    category: 'DIRECTIONAL_NERVE_NET',
+    badge: 'NERVE NET',
+    badgeColor: '#38bdf8',
+    icon: '⚡',
+    title: 'Directional Bioelectric Nerve Net',
+    subtitle: 'Polarized 1-Tick Intercellular Action-Potential Relay',
+    narrative: 'Expresses directional synaptic emitters (SYNAPSE_PULSE) or receptors (PORIN_SYNAPSE_RX), propagating 1-tick bioelectric signals across polarized syncytial bridges—a Cnidarian nerve-net analog.'
+  },
+  MORPHOGEN_PATTERNED_BODY: {
+    category: 'MORPHOGEN_PATTERNED_BODY',
+    badge: 'MORPHOGEN HOX',
+    badgeColor: '#c084fc',
+    icon: '🧬',
+    title: 'Developmental Morphogen Gradient Patterning',
+    subtitle: 'Turing-Wolpert Concentration-Gated Positional Operons',
+    narrative: 'Secretes diffusible developmental morphogens that cross the M_3 operon threshold in neighboring cells, enabling positional tissue differentiation from a single shared genome.'
+  },
+  CONTRACTILE_MYOCYTE_MOTILITY: {
+    category: 'CONTRACTILE_MYOCYTE_MOTILITY',
+    badge: 'CONTRACTILE',
+    badgeColor: '#f97316',
+    icon: '💪',
+    title: 'Contractile Myocyte Active Locomotion',
+    subtitle: 'Costly Mechanical Translocation & Acoustic Ripples',
+    narrative: 'Converts stored battery reserves (3T per contraction) into local mechanical translocation along its internal polarity axis, emitting detectable acoustic ripples.'
+  },
+  COORDINATED_NEUROMOTOR_CRAWLER: {
+    category: 'COORDINATED_NEUROMOTOR_CRAWLER',
+    badge: 'NEUROMOTOR',
+    badgeColor: '#fb7185',
+    icon: '🐛',
+    title: 'Coordinated Neuromotor Crawler',
+    subtitle: 'Coupled Synaptic Signaling & Contractile Propulsion',
+    narrative: 'Integrates intercellular bioelectric nerve signaling with contractile myocyte actuation in one regulatory genome—an early bilaterian / acoelomorph neuromotor analog.'
   }
 });
 

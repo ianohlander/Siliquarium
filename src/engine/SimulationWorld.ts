@@ -1504,9 +1504,15 @@ export class SimulationWorld {
       pt.id = cell?.getId() ?? sp?.id;
       pt.parentId = cell?.getParentId() ?? sp?.parentId ?? null;
       pt.cladeId = cell?.getCladeId() ?? sp?.cladeId;
+      const lastTele = cell?.getLastTickResult()?.telemetry;
       pt.hasOrganelle = hasOrganelle;
+      pt.organelleCount = cell?.getOrganelleCount() ?? 0;
       pt.organelleTape = organelleTape;
       pt.organelleGateTypes = organelleGateTypes;
+      pt.synapsePulseFired = lastTele?.synapsePulseFired ?? false;
+      pt.synapsePulseReceived = lastTele?.synapsePulseReceived ?? false;
+      pt.morphogenSecreted = lastTele?.morphogenSecreted ?? false;
+      pt.contractileFired = lastTele?.contractileFired ?? false;
       pt.isSyncytium = isSyncytium;
       pt.syncytiumId = colony?.colonyId;
       pt.syncytiumMemberCount = colony?.memberCoords.length;
@@ -1586,7 +1592,8 @@ export class SimulationWorld {
       tidalVector: this.geologicalEngine.currentTidalVector,
       syntrophyEvents: this.activeSyntrophyEvents,
       kleptoplastyEvents: this.activeKleptoplastyEvents,
-      chelationEvents: this.activeChelationEvents
+      chelationEvents: this.activeChelationEvents,
+      contractileEvents: this.activeContractileEvents
     };
     this.cachedTelemetry = telemetry;
     this.telemetryDirty = false;
