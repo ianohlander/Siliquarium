@@ -24,9 +24,8 @@ This document distills the complete set of operational, scientific, editorial, v
    - **Preserve the Entire Raw Archive:** Keep **all original uncropped 1920×1080 PNG screenshots, all raw 30fps `.webm` video clips, and the complete temporal metadata manifest (`.json`)** untouched as the master footage vault from which all final crops, overlays, Rosetta Stone plates, and embedded videos are edited.
 6. **Multi-Surface Climax Capture:**
    - **Observatory Bio-Lenses:** `Hybrid`, `Plasmodium`, `Vascular`, `Potential` + live 30fps `.webm` ecosystem & conduit flow videos.
-   - **Safari Guide Survey:** Cycle through diverse evolved specimens (e.g., Rosette Metazoan, Biofilm EPS, Endosymbiont, Pelagic Spore, Proto-Nervous Colony, Stimulus Mover), capturing full views, dossiers, and live firing logic-netlist `.webm` clips.
-   - **Chronicle & Scrubber:** Capture the full sparkline scrubber (`Biomass · Plume °C`), active environmental shock pins, **all 4 histological stains (`Morphology`, `GRN Operons`, `Vascular Flux`, `Battery PMF`) on the exact same frozen frame**, and live playback `.webm` clips.
-   - **Guided Tour:** Capture multiple tour stops (e.g., Slime-Mold Treadmilling, Wolpert's French Flag, Predation Strike & Siphon Ray) + live cinema `.webm` clip.
+   - **Safari Guide & Guided Tour — Zero Artificial Ceilings:** Never impose a fixed cap (such as "5 stops" or "4 specimens") on Guided Tour stops or Safari surveys. Dynamically inspect the live DOM to discover *every* unique evolved organism archetype and *every* interesting Guided Tour stop that emerged during the run so artificial ceilings never hide unexpected innovations.
+   - **Untouched Default Genetics (Zero Table-Tilting):** Keep genetic operator rates at their untouched biological defaults (`0.10%` point mutation, `0.50%` Ohno gene duplication, `0.50%` Landauer deletion) unless specifically running a comparative mutation-rate ablation study; rely on biome richness, rhythmic environmental structure, and deep generational time rather than juicing genetic knobs.
    - **Phylogeny:** Capture both mid-run (e.g., Hour 2) and climax (Hour 4) Muller plots (`Sqrt` & `Log10`), Hierarchical LCA Cladograms, and clade tables.
 
 ---
@@ -59,6 +58,7 @@ This document distills the complete set of operational, scientific, editorial, v
 3. **Textbook-Style Anatomical Illustrations (Not From the App):** Create clean, color-coded cutaway drawings (biology-textbook style, zero garbled text) for the opening biome and each major evolved body plan/behavior.
 4. **1-to-1 "Visual Rosetta Stone" Plates (Mandatory for Every Drawing, Including the Biome):**
    - Pair every textbook drawing on the **left** directly beside the **actual live Siliquarium capture** on the **right**.
+   - **Multi-Angle, Multi-Zoom Biome Reality Mapping:** For the opening biome layout in particular, pair the textbook cross-section with **multiple real Siliquarium screenshots at different camera angles and zoom levels** (top-down map, oblique 3/4 valley view, low-angle chimney & cavern close-up) so the viewer unmistakably recognizes the 3D physical reality of the simulation as depicted in the illustration.
    - Place **identical numbered pins (`1`–`4`)** on the exact matching structures in BOTH panels, backed by a clean color-coded bottom legend strip.
    - Apply **visual spotlighting / background push-back** (softly dimming and desaturating empty wireframes and dark background) on the live Siliquarium panel so the real evolved morphology pops cleanly—proving nothing was invented and teaching the viewer how to read the live simulation.
 5. **Clean Cropping & Zero UI Debris:**
