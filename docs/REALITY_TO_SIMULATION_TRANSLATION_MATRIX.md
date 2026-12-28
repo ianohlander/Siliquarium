@@ -91,6 +91,100 @@
 
 ---
 
+## 0.5 Bridging Two Mediums: How Analog Biology Runs on Discrete Digital Circuits
+
+A natural question arises whenever you read about *chemical gradients*, *diffusing morphogens*, *directional currents*, *acoustic ripples*, or *viscoelastic slime shields* inside a universe of **binary `0`/`1` digital logic gates**:
+
+> *"Digital circuits only understand `0` and `1`. How can a smooth analog world—with gradients, diffusion, direction, and slime—exist inside discrete silicon logic?"*
+
+Siliquarium solves this the exact same way real living cells do: through a **three-stage Analog → Digital → Analog (ADC / Logic / DAC) loop** executed on every simulation tick.
+
+<!-- Figure 0.2: Analog Field -> Digital Porin ADC -> CMOS Logic -> Analog Effector DAC -->
+<div class="my-6 p-5 rounded-xl bg-slate-950/90 border border-slate-800 shadow-xl flex flex-col items-center">
+  <div class="text-xs font-semibold text-cyan-400 mb-2 tracking-wider uppercase font-mono">Figure 0.2: The Hybrid Medium — Continuous Analog Seafloor Coupled to Discrete Digital Circuits</div>
+  <svg viewBox="0 0 760 195" class="w-full max-w-3xl" style="font-family: system-ui, -apple-system, sans-serif;">
+    <defs>
+      <marker id="arrHybrid" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+      </marker>
+    </defs>
+    <!-- Box 1: Analog Seafloor -->
+    <rect x="12" y="20" width="170" height="145" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.6" />
+    <text x="97" y="42" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">1. ANALOG SEAFLOOR</text>
+    <text x="97" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Floating-Point Fields</text>
+    <text x="24" y="80" fill="#cbd5e1" font-size="9.5">• Temp (2°C – 431°C)</text>
+    <text x="24" y="96" fill="#cbd5e1" font-size="9.5">• Conc. A–D, Toxin [0..1]</text>
+    <text x="24" y="112" fill="#cbd5e1" font-size="9.5">• Morphogen, Quorum, EPS</text>
+    <text x="24" y="128" fill="#cbd5e1" font-size="9.5">• 6-Neighbor Diffusion</text>
+    <text x="24" y="144" fill="#6ee7b7" font-size="9">Continuous in value</text>
+
+    <line x1="182" y1="92" x2="208" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 2: Porin ADC -->
+    <rect x="212" y="20" width="155" height="145" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+    <text x="289" y="42" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">2. PORIN ADC</text>
+    <text x="289" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Threshold &amp; Hill Curve</text>
+    <text x="224" y="80" fill="#cbd5e1" font-size="9.5">• Membrane receptors</text>
+    <text x="224" y="96" fill="#cbd5e1" font-size="9.5">• Threshold → 0 or 1</text>
+    <text x="224" y="112" fill="#cbd5e1" font-size="9.5">• Morphogen ≥ 0.35 → M₃</text>
+    <text x="224" y="128" fill="#cbd5e1" font-size="9.5">• Hill sigmoid (n=4)</text>
+    <text x="224" y="144" fill="#7dd3fc" font-size="9">Analog → Binary Wire</text>
+
+    <line x1="367" y1="92" x2="393" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 3: Digital Logic Core -->
+    <rect x="397" y="20" width="155" height="145" rx="10" fill="#0f172a" stroke="#c084fc" stroke-width="1.6" />
+    <text x="474" y="42" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle">3. DIGITAL LOGIC</text>
+    <text x="474" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">PoreWorkshop AST</text>
+    <text x="409" y="80" fill="#cbd5e1" font-size="9.5">• AND / OR / NOT gates</text>
+    <text x="409" y="96" fill="#cbd5e1" font-size="9.5">• Operon M₀..M₃ gating</text>
+    <text x="409" y="112" fill="#cbd5e1" font-size="9.5">• 1-tick state memory</text>
+    <text x="409" y="128" fill="#cbd5e1" font-size="9.5">• Landauer heat tax</text>
+    <text x="409" y="144" fill="#d8b4fe" font-size="9">Discrete Computation</text>
+
+    <line x1="552" y1="92" x2="578" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 4: Effector DAC -->
+    <rect x="582" y="20" width="166" height="145" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6" />
+    <text x="665" y="42" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">4. EFFECTOR DAC</text>
+    <text x="665" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Action Back to World</text>
+    <text x="594" y="80" fill="#cbd5e1" font-size="9.5">• Secrete EPS / Acid (+1.0)</text>
+    <text x="594" y="96" fill="#cbd5e1" font-size="9.5">• Secrete Morphogen (+0.45)</text>
+    <text x="594" y="112" fill="#cbd5e1" font-size="9.5">• Fire Synapse (1-tick)</text>
+    <text x="594" y="128" fill="#cbd5e1" font-size="9.5">• Contractile Step (3T)</text>
+    <text x="594" y="144" fill="#fcd34d" font-size="9">Binary → Spatial/Analog</text>
+  </svg>
+</div>
+
+### How Analog Concepts Work in a Discrete Circuit Medium
+
+1. **Diffusion on a Discrete Grid (Morphogens, Quorum Pheromones, EPS Slime, Chelators):**  
+   Siliquarium does not need a slow continuous fluid-dynamics solver to produce authentic chemical gradients. Every pore `(q, r, z)` holds floating-point scalars (`[0.0, 1.0]`). On each tick, a **6-neighbor hexagonal diffusion stencil** splits a fraction of each pore's concentration evenly across its 6 adjacent planar neighbors and applies exponential decay (`retained = val * (1 - decay - diffusion)`). Over just a few ticks, a single secreting cell naturally builds a smooth, dome-shaped concentration gradient across space.
+2. **Thresholding & Hill-Langmuir Canalization (The Biological ADC):**  
+   Real biological receptors are themselves analog-to-digital converters: an enzyme or promoter stays mostly OFF below a chemical threshold and snaps ON above it (*cooperativity*). In Siliquarium, membrane porins sample the local continuous scalar field and convert it into a discrete `0` or `1` input wire for the cell's `AND`/`OR`/`NOT` gates—while `PoreWorkshop.hillTransfer(x)` computes a continuous Hill-Langmuir sigmoid ($n=4, K_d=0.5$) so circuit signal-to-noise margins remain physically grounded.
+3. **Directional Stimuli Without "Eyes" or Compass Cheating:**  
+   How does a binary gate tell *which direction* a plume, current, or neighbor lies? Through four purely local mechanisms—zero global telemetry smuggling ($I_+ = 0$):
+   - **Plume Advection Bias:** Moving currents multiply local chemical fields by `1.0 + 0.35 * dot(offset, tidalVector)`, so downstream pores cross the porin threshold (`1`) while upstream pores stay `0`.
+   - **Temporal Differencing ($dc/dt$):** A single cell compares *now* (`t`) against *one tick ago* (`t-1`) using a delayed gate (`I1-FFL` or `lastOutput`), turning movement up or down a spatial slope into a time-domain pulse.
+   - **Colony-Wide Spatial Sampling:** Inside a multi-cell syncytium, leading-edge pores read `1` while trailing pores read `0`, giving the whole body an emergent front-to-back vector.
+   - **Intrinsic Polarity Axis (`primaryDirection`):** Each cell's genome encodes a fixed local hex heading (`0..5` in `HexCoord3D.PLANAR_DIRECTIONS`). Directional synapses (`SYNAPSE_PULSE`) and contractile fibers (`ACTUATOR_CONTRACTILE`) fire strictly along that local axis—completely blind to where food is. Purposeful navigation only emerges if evolution wires sensors and pacemakers to gate *when* to fire.
+
+### Demystifying "Wet Biology" Metaphors on Silicon Circuits
+
+Biological terms like *"slime shield"*, *"rock-eating acid"*, or *"organelle theft"* are not mere decorative labels—each maps to a concrete, conserved physical mechanism in the engine:
+
+| Biological Metaphor | What It Sounds Like | ⚡ What Actually Happens to the Digital Circuit & Hex Lattice |
+| :--- | :--- | :--- |
+| **Viscoelastic Slime Shield (`Biofilm EPS`)** | Sticky physical mucus coating a cell | Firing `SECRETION_EPS` (`1`, cost `1T`) adds `+1.0` to a pore's floating-point `eps` scalar (which diffuses to neighbors and decays). In the physics engine, high `eps` acts as a **numerical damping field** that buffers local shear stress and attenuates incoming toxin/lytic damage. |
+| **Rock-Dissolving Acid (`Siderophore Chelator`)** | Corrosive liquid melting stone | Firing `SECRETION_CHELATOR` (`1`, cost `1T`) increments `pore.chelator`. When `chelator >= 1.0` adjacent to a `isBasalt === true` barrier or `mineralCrust`, the engine spends `1.0` chelator to dissolve crust and credit `+1` conserved matter token (`ΔM = 0`) into the cell's battery. |
+| **Developmental Morphogen (`Hox` Gradient)** | Embryonic hormone sculpting limbs | Firing `SECRETION_MORPHOGEN` (`1`, cost `1T`) injects `+0.45` into `MetazoanSignalingEngine`'s diffusing scalar field (`decay = 0.18, diffusion = 0.24`). Any neighboring cell where `morphogenLevel >= 0.35` flips its `M_3` regulatory channel ON—activating or silencing whole operons by distance from the source. |
+| **Directional Nerve Pulse (`Synapse`)** | Neuron firing down an axon | Firing `SYNAPSE_PULSE` (`1`, cost `1T`) queues a 1-tick double-buffered boolean flag into the adjacent occupied pore most aligned with the cell's `primaryDirection`. On the next tick, that neighbor's `PORIN_SYNAPSE_RX` reads `1` (paying `1T` Landauer sensing cost on state change). |
+| **Contractile Myocyte (`Muscle Fiber`)** | Flexing actin-myosin tissue | Firing `ACTUATOR_CONTRACTILE` (`1`, cost `3T` dissipated as waste heat) emits a 1-tick `acousticRipple` to neighbors and executes `sourcePore.clearResident() → targetPore.setResident(cell)` into an adjacent open non-basalt pore along `primaryDirection` (`ΔE = 0, ΔM = 0`). |
+| **Endosymbiotic Organelle & Kleptoplasty** | Swallowing a mitochondrion or chloroplast | A host `PoreCell` stores up to `8` secondary `GenomeSafe` bitstrings in `organelleCassettes`, compiling each into an autonomous internal `PoreWorkshop`. Each cassette expands `PoreBattery` capacitance by `+40 mV` (`100 → 140+ mV`) while charging a strict `1T` maintenance tax every `5` ticks. |
+| **Vampiric Siphon (`Lytic Predation`)** | A microbe biting and drinking prey | An attacker expressing active `NOT`-gated lytic output against an unshielded neighbor transfers integer energy tokens from the prey's `PoreBattery` to its own (`ΔE = 0`). If the prey lyses while carrying an organelle, the predator can assimilate that bitstring (kleptoplasty). |
+
+---
+
 ## 1. Decision-Making & Logic: The Cellular Brain
 
 Before life evolved complex nervous systems, single cells had to make critical operational decisions: *When should I absorb nutrients? When must I block poison? When is it safe to replicate?* 
@@ -159,6 +253,100 @@ In biology, cells make decisions using **protein enzymes**. In Siliquarium, cell
     <text x="657" y="170" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Evolved from {OR, AND, NOT, AND}</text>
   </svg>
 </div>
+
+---
+
+## 0.5 Bridging Two Mediums: How Analog Biology Runs on Discrete Digital Circuits
+
+A natural question arises whenever you read about *chemical gradients*, *diffusing morphogens*, *directional currents*, *acoustic ripples*, or *viscoelastic slime shields* inside a universe of **binary `0`/`1` digital logic gates**:
+
+> *"Digital circuits only understand `0` and `1`. How can a smooth analog world—with gradients, diffusion, direction, and slime—exist inside discrete silicon logic?"*
+
+Siliquarium solves this the exact same way real living cells do: through a **three-stage Analog → Digital → Analog (ADC / Logic / DAC) loop** executed on every simulation tick.
+
+<!-- Figure 0.2: Analog Field -> Digital Porin ADC -> CMOS Logic -> Analog Effector DAC -->
+<div class="my-6 p-5 rounded-xl bg-slate-950/90 border border-slate-800 shadow-xl flex flex-col items-center">
+  <div class="text-xs font-semibold text-cyan-400 mb-2 tracking-wider uppercase font-mono">Figure 0.2: The Hybrid Medium — Continuous Analog Seafloor Coupled to Discrete Digital Circuits</div>
+  <svg viewBox="0 0 760 195" class="w-full max-w-3xl" style="font-family: system-ui, -apple-system, sans-serif;">
+    <defs>
+      <marker id="arrHybrid" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#38bdf8" />
+      </marker>
+    </defs>
+    <!-- Box 1: Analog Seafloor -->
+    <rect x="12" y="20" width="170" height="145" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.6" />
+    <text x="97" y="42" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">1. ANALOG SEAFLOOR</text>
+    <text x="97" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Floating-Point Fields</text>
+    <text x="24" y="80" fill="#cbd5e1" font-size="9.5">• Temp (2°C – 431°C)</text>
+    <text x="24" y="96" fill="#cbd5e1" font-size="9.5">• Conc. A–D, Toxin [0..1]</text>
+    <text x="24" y="112" fill="#cbd5e1" font-size="9.5">• Morphogen, Quorum, EPS</text>
+    <text x="24" y="128" fill="#cbd5e1" font-size="9.5">• 6-Neighbor Diffusion</text>
+    <text x="24" y="144" fill="#6ee7b7" font-size="9">Continuous in value</text>
+
+    <line x1="182" y1="92" x2="208" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 2: Porin ADC -->
+    <rect x="212" y="20" width="155" height="145" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+    <text x="289" y="42" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">2. PORIN ADC</text>
+    <text x="289" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Threshold &amp; Hill Curve</text>
+    <text x="224" y="80" fill="#cbd5e1" font-size="9.5">• Membrane receptors</text>
+    <text x="224" y="96" fill="#cbd5e1" font-size="9.5">• Threshold → 0 or 1</text>
+    <text x="224" y="112" fill="#cbd5e1" font-size="9.5">• Morphogen ≥ 0.35 → M₃</text>
+    <text x="224" y="128" fill="#cbd5e1" font-size="9.5">• Hill sigmoid (n=4)</text>
+    <text x="224" y="144" fill="#7dd3fc" font-size="9">Analog → Binary Wire</text>
+
+    <line x1="367" y1="92" x2="393" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 3: Digital Logic Core -->
+    <rect x="397" y="20" width="155" height="145" rx="10" fill="#0f172a" stroke="#c084fc" stroke-width="1.6" />
+    <text x="474" y="42" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="middle">3. DIGITAL LOGIC</text>
+    <text x="474" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">PoreWorkshop AST</text>
+    <text x="409" y="80" fill="#cbd5e1" font-size="9.5">• AND / OR / NOT gates</text>
+    <text x="409" y="96" fill="#cbd5e1" font-size="9.5">• Operon M₀..M₃ gating</text>
+    <text x="409" y="112" fill="#cbd5e1" font-size="9.5">• 1-tick state memory</text>
+    <text x="409" y="128" fill="#cbd5e1" font-size="9.5">• Landauer heat tax</text>
+    <text x="409" y="144" fill="#d8b4fe" font-size="9">Discrete Computation</text>
+
+    <line x1="552" y1="92" x2="578" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrHybrid)" />
+
+    <!-- Box 4: Effector DAC -->
+    <rect x="582" y="20" width="166" height="145" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6" />
+    <text x="665" y="42" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">4. EFFECTOR DAC</text>
+    <text x="665" y="57" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">Action Back to World</text>
+    <text x="594" y="80" fill="#cbd5e1" font-size="9.5">• Secrete EPS / Acid (+1.0)</text>
+    <text x="594" y="96" fill="#cbd5e1" font-size="9.5">• Secrete Morphogen (+0.45)</text>
+    <text x="594" y="112" fill="#cbd5e1" font-size="9.5">• Fire Synapse (1-tick)</text>
+    <text x="594" y="128" fill="#cbd5e1" font-size="9.5">• Contractile Step (3T)</text>
+    <text x="594" y="144" fill="#fcd34d" font-size="9">Binary → Spatial/Analog</text>
+  </svg>
+</div>
+
+### How Analog Concepts Work in a Discrete Circuit Medium
+
+1. **Diffusion on a Discrete Grid (Morphogens, Quorum Pheromones, EPS Slime, Chelators):**  
+   Siliquarium does not need a slow continuous fluid-dynamics solver to produce authentic chemical gradients. Every pore `(q, r, z)` holds floating-point scalars (`[0.0, 1.0]`). On each tick, a **6-neighbor hexagonal diffusion stencil** splits a fraction of each pore's concentration evenly across its 6 adjacent planar neighbors and applies exponential decay (`retained = val * (1 - decay - diffusion)`). Over just a few ticks, a single secreting cell naturally builds a smooth, dome-shaped concentration gradient across space.
+2. **Thresholding & Hill-Langmuir Canalization (The Biological ADC):**  
+   Real biological receptors are themselves analog-to-digital converters: an enzyme or promoter stays mostly OFF below a chemical threshold and snaps ON above it (*cooperativity*). In Siliquarium, membrane porins sample the local continuous scalar field and convert it into a discrete `0` or `1` input wire for the cell's `AND`/`OR`/`NOT` gates—while `PoreWorkshop.hillTransfer(x)` computes a continuous Hill-Langmuir sigmoid ($n=4, K_d=0.5$) so circuit signal-to-noise margins remain physically grounded.
+3. **Directional Stimuli Without "Eyes" or Compass Cheating:**  
+   How does a binary gate tell *which direction* a plume, current, or neighbor lies? Through four purely local mechanisms—zero global telemetry smuggling ($I_+ = 0$):
+   - **Plume Advection Bias:** Moving currents multiply local chemical fields by `1.0 + 0.35 * dot(offset, tidalVector)`, so downstream pores cross the porin threshold (`1`) while upstream pores stay `0`.
+   - **Temporal Differencing ($dc/dt$):** A single cell compares *now* (`t`) against *one tick ago* (`t-1`) using a delayed gate (`I1-FFL` or `lastOutput`), turning movement up or down a spatial slope into a time-domain pulse.
+   - **Colony-Wide Spatial Sampling:** Inside a multi-cell syncytium, leading-edge pores read `1` while trailing pores read `0`, giving the whole body an emergent front-to-back vector.
+   - **Intrinsic Polarity Axis (`primaryDirection`):** Each cell's genome encodes a fixed local hex heading (`0..5` in `HexCoord3D.PLANAR_DIRECTIONS`). Directional synapses (`SYNAPSE_PULSE`) and contractile fibers (`ACTUATOR_CONTRACTILE`) fire strictly along that local axis—completely blind to where food is. Purposeful navigation only emerges if evolution wires sensors and pacemakers to gate *when* to fire.
+
+### Demystifying "Wet Biology" Metaphors on Silicon Circuits
+
+Biological terms like *"slime shield"*, *"rock-eating acid"*, or *"organelle theft"* are not mere decorative labels—each maps to a concrete, conserved physical mechanism in the engine:
+
+| Biological Metaphor | What It Sounds Like | ⚡ What Actually Happens to the Digital Circuit & Hex Lattice |
+| :--- | :--- | :--- |
+| **Viscoelastic Slime Shield (`Biofilm EPS`)** | Sticky physical mucus coating a cell | Firing `SECRETION_EPS` (`1`, cost `1T`) adds `+1.0` to a pore's floating-point `eps` scalar (which diffuses to neighbors and decays). In the physics engine, high `eps` acts as a **numerical damping field** that buffers local shear stress and attenuates incoming toxin/lytic damage. |
+| **Rock-Dissolving Acid (`Siderophore Chelator`)** | Corrosive liquid melting stone | Firing `SECRETION_CHELATOR` (`1`, cost `1T`) increments `pore.chelator`. When `chelator >= 1.0` adjacent to a `isBasalt === true` barrier or `mineralCrust`, the engine spends `1.0` chelator to dissolve crust and credit `+1` conserved matter token (`ΔM = 0`) into the cell's battery. |
+| **Developmental Morphogen (`Hox` Gradient)** | Embryonic hormone sculpting limbs | Firing `SECRETION_MORPHOGEN` (`1`, cost `1T`) injects `+0.45` into `MetazoanSignalingEngine`'s diffusing scalar field (`decay = 0.18, diffusion = 0.24`). Any neighboring cell where `morphogenLevel >= 0.35` flips its `M_3` regulatory channel ON—activating or silencing whole operons by distance from the source. |
+| **Directional Nerve Pulse (`Synapse`)** | Neuron firing down an axon | Firing `SYNAPSE_PULSE` (`1`, cost `1T`) queues a 1-tick double-buffered boolean flag into the adjacent occupied pore most aligned with the cell's `primaryDirection`. On the next tick, that neighbor's `PORIN_SYNAPSE_RX` reads `1` (paying `1T` Landauer sensing cost on state change). |
+| **Contractile Myocyte (`Muscle Fiber`)** | Flexing actin-myosin tissue | Firing `ACTUATOR_CONTRACTILE` (`1`, cost `3T` dissipated as waste heat) emits a 1-tick `acousticRipple` to neighbors and executes `sourcePore.clearResident() → targetPore.setResident(cell)` into an adjacent open non-basalt pore along `primaryDirection` (`ΔE = 0, ΔM = 0`). |
+| **Endosymbiotic Organelle & Kleptoplasty** | Swallowing a mitochondrion or chloroplast | A host `PoreCell` stores up to `8` secondary `GenomeSafe` bitstrings in `organelleCassettes`, compiling each into an autonomous internal `PoreWorkshop`. Each cassette expands `PoreBattery` capacitance by `+40 mV` (`100 → 140+ mV`) while charging a strict `1T` maintenance tax every `5` ticks. |
+| **Vampiric Siphon (`Lytic Predation`)** | A microbe biting and drinking prey | An attacker expressing active `NOT`-gated lytic output against an unshielded neighbor transfers integer energy tokens from the prey's `PoreBattery` to its own (`ΔE = 0`). If the prey lyses while carrying an organelle, the predator can assimilate that bitstring (kleptoplasty). |
 
 ---
 
@@ -731,6 +919,20 @@ With the BooleanGA v3.2.0 evolutionary kernel (`src/core/ga/`) and open-ended ve
 
 ---
 
+## 7.5 Metazoan Physics Primitives (True Movement, Nerve Nets, Morphogens & Multi-Organelle Scaling)
+
+To let blind evolution cross the threshold from sessile/treadmilling colonies into early animal-grade metazoans (*Hydra* nerve nets, *Trichoplax* tissues, and primitive acoelomorph crawlers) without violating Zero-Smuggling ($\Delta E \equiv 0.000, \Delta M \equiv 0.000, I_+ = 0$), Siliquarium provides four atomic, local, costly metazoan codons (`CodonTable.ts`) plus multi-organelle bioenergetic scaling (`PoreCell.ts`):
+
+| Metazoan Primitive & Taxon | Codons / Mechanism | 💡 Abstract Concept | 🌿 Biological Analog | ⚡ Digital Reality & Honest Energy Cost |
+| :--- | :--- | :--- | :--- | :--- |
+| **Directional Bioelectric Nerve Net** (*Neurocladus cajalii*) | `SYNAPSE_PULSE` (`20–21`) & `PORIN_SYNAPSE_RX` (`46–47`) | 1-tick polarized cell-to-cell signal relay | Cnidarian (*Hydra*) diffuse nerve net & gap junctions | Emits a 1-tick double-buffered pulse along `primaryDirection` (`MetazoanSignalingEngine.ts`); costs `1T` Landauer per pulse + `1T` per receiver transition |
+| **Developmental Morphogen Patterner** (*Morphocladus lewisii*) | `SECRETION_MORPHOGEN` (`10–11`) → `M_3` operon | Concentration-gated positional gene switching | Turing–Wolpert morphogen gradient & *Hox* axis patterning | Secretes diffusing morphogen (`1T` cost); neighbors experiencing `morphogenLevel >= 0.35` flip `M_3` operons ON, differentiating clones with identical DNA |
+| **Contractile Myocyte Crawler** (*Myosilica huxleyi*) | `ACTUATOR_CONTRACTILE` (`30–31`) | Costly local mechanical translocation | Actin–myosin epitheliomuscular cell | Burns `3T` mechanical energy (conserved as waste heat) to step into an adjacent open pore along `primaryDirection` (`ContractileMotilityEngine.ts`), emitting a 1-tick acoustic wake |
+| **Coordinated Neuromotor Crawler** (*Vermisilica brenneri*) | `ACTUATOR_CONTRACTILE` + (`SYNAPSE_PULSE` \| `PORIN_SYNAPSE_RX`) | Coupled sensory-synaptic-motor locomotion | Primitive bilaterian / acoelomorph flatworm | Single genome unifying directional bioelectric signaling and contractile propulsion; blind twitching starves faster than quiet cells (verified by Stage 28 Zero-Free-Lunch audit) |
+| **Multi-Organelle Powerhouse** (*Chimerococcus margulisiae*) | `PoreCell.organelleCassettes` (up to `8`) | Internal energetic scaling for larger circuits | Multi-mitochondrial eukaryotes (Lane & Martin, 2010) | Each inherited/stolen organelle adds `+40 mV` battery capacitance (`100 → 140+ mV`) to fund 5+ gate circuits, while paying a linear `1T / 5 ticks` maintenance tax per organelle |
+
+---
+
 ## 8. Master Summary Table: The Quick Reference Rosetta Stone
 
 | Phenomenon | 💡 The Abstract Concept | 🌿 In Nature (Biology) | ⚡ In Siliquarium (Digital Reality) |
@@ -772,6 +974,12 @@ With the BooleanGA v3.2.0 evolutionary kernel (`src/core/ga/`) and open-ended ve
 | **Cryogenic Incursion**| Deep freeze testing dormancy clamps | Frigid polar deep-water downwelling ($2^\circ\text{C}$) | Simulation clock slows $75\%$; tests low-power survival |
 | **Toxin Cloud** | Hostile chemical invasion | Heavy-metal plumes ($\text{Cd}^{2+}, \text{H}_2\text{S}$) | `Stream T = 1`; drains unshielded batteries by $-5\text{ tokens}$ |
 | **First-Law Ledger** | Absolute physical conservation | First Law of Thermodynamics | Automated audit: $\Delta E \equiv 0.000, \Delta M \equiv 0.000$ |
+| **Biofilm EPS Shield** | Damping buffer against external flux | Bacterial glycocalyx slime matrix | Floating-point `pore.eps` scalar (`+1.0` per `1T` secretion) attenuating shear & toxin damage |
+| **Siderophore Chelator** | Dissolving solid barriers into mass | Iron-binding bacterial acid chelators | `pore.chelator >= 1.0` adjacent to basalt/crust yields `+1M` conserved matter (`ΔM = 0`) |
+| **Morphogen Gradient** | Distance-based embryonic tissue switch | Turing–Wolpert *Hox* morphogen cloud | Diffusing `morphogenLevel` (`SECRETION_MORPHOGEN`, `1T`) flipping `M_3` operons at `>= 0.35` |
+| **Directional Synapse** | Polarized cell-to-cell electrical pulse | *Hydra* nerve-net action potential | 1-tick double-buffered pulse (`SYNAPSE_PULSE` → `PORIN_SYNAPSE_RX`, `1T`) along `primaryDirection` |
+| **Contractile Myocyte** | Active mechanical translocation | Actin–myosin muscle fiber | `ACTUATOR_CONTRACTILE` (`3T` heat cost) moving cell to open neighbor pore + 1-tick acoustic wake |
+| **Multi-Organelle Scaling** | Expanded intracellular power budget | Multi-mitochondrial eukaryotic cells | Up to `8` `organelleCassettes` (`+40 mV` capacitance each; `1T / 5 ticks` per-organelle tax) |
 
 ---
 
