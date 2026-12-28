@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-12-28T04:46:00.940Z",
-  "totalFiles": 181,
+  "timestamp": "2026-12-28T05:37:02.470Z",
+  "totalFiles": 182,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
   "fileLengthViolations": [
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "lineCount": 3086,
-      "overBudget": 2786
+      "lineCount": 3132,
+      "overBudget": 2832
     },
     {
       "file": "src/engine/SimulationWorld.ts",

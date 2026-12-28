@@ -25,9 +25,14 @@ import {
 } from './presentation/VisualClarityConfig.js';
 import {
   IDarkFieldStageContext,
+  isDarkFieldStaged,
   resolveSubstrateVisualStyle,
   resolveWaterCapVisualStyle
 } from './scivis/DarkFieldStagePolicy.js';
+import {
+  drawBathymetricPoreOverlay,
+  resolveCliffWallFillAlpha
+} from './scivis/BathymetricTerrainShader.js';
 import {
   getBioLensBehavior,
   drawPlasmodiumBridge,
@@ -165,6 +170,7 @@ export class SeafloorRenderer3D {
 
   // High-performance geometry and topology caches
   private readonly solidMap: Set<string> = new Set();
+  private readonly basaltMap: Set<string> = new Set();
   private readonly exposedCliffPoreKeys: Set<string> = new Set();
   private solidMapPoreCount: number = -1;
   private lastProjectedHexes: IProjectedHex[] = [];
@@ -228,10 +234,14 @@ export class SeafloorRenderer3D {
     // Populate solid rock coordinates map and exposed cliff set (Cached: rebuilt only on world/pore size changes)
     if (this.solidMap.size === 0 || this.solidMapPoreCount !== telemetry.pores.length) {
       this.solidMap.clear();
+      this.basaltMap.clear();
       this.exposedCliffPoreKeys.clear();
       for (const pore of telemetry.pores) {
         if (!pore.isAqueous) {
           this.solidMap.add(pore.coord.toKey());
+          if (pore.isBasalt) {
+            this.basaltMap.add(pore.coord.toKey());
+          }
         }
       }
       for (const pore of telemetry.pores) {
@@ -1107,7 +1117,11 @@ export class SeafloorRenderer3D {
         const baseB = isBasalt ? (isSub ? 20 : 38) : (isSub ? 32 : 44);
 
         const showWallSel = isSelected && !(this.highlightedRoleName && this.muteNonSpecificRoles);
-        this.ctx.fillStyle = `rgb(${Math.round(baseR * diffuse)}, ${Math.round(baseG * diffuse)}, ${Math.round(baseB * diffuse)})`;
+        const wallFillAlpha = resolveCliffWallFillAlpha(isBasalt, isSub, isDarkFieldStaged(this.getDarkFieldContext()));
+        this.ctx.fillStyle = `rgba(${Math.round(baseR * diffuse)}, ${Math.round(baseG * diffuse)}, ${Math.round(baseB * diffuse)}, ${wallFillAlpha.toFixed(2)})`;
+        if (alpha >= 0.15) {
+          this.ctx.fill();
+        }
         this.ctx.strokeStyle = showWallSel ? '#38bdf8' : (isHovered ? '#fbbf24' : (isBasalt
           ? (isSub ? 'rgba(51, 65, 85, 0.25)' : 'rgba(71, 85, 105, 0.30)')
           : (isSub ? 'rgba(30, 58, 76, 0.16)' : 'rgba(56, 130, 168, 0.18)')));
@@ -1194,6 +1208,10 @@ export class SeafloorRenderer3D {
     const rawRadius = Math.hypot(hex.topScreenVertices[0].x - hex.centerScreen.x, hex.topScreenVertices[0].y - hex.centerScreen.y);
     const projRadius = Math.min(85, Math.max(3, rawRadius));
 
+    if (!isAqueous && !suppressFill && !this.highlightedRoleName && !isIsolated) {
+      this.applyBathymetricTerrainShading(hex, isVent, projRadius, dfCtx);
+    }
+
     // Surface Visual Indicator for Subterranean Caverns beneath this pore
     if (hex.pore.coord.z >= 0 && alpha > 0.05 && !isIsolated) {
       const cavInfo = this.subterraneanCaverns.get(`${hex.pore.coord.q},${hex.pore.coord.r}`);
@@ -1237,6 +1255,34 @@ export class SeafloorRenderer3D {
     }
 
     this.ctx.globalAlpha = prevAlpha;
+  }
+
+  private applyBathymetricTerrainShading(
+    hex: IProjectedHex,
+    isVent: boolean,
+    projRadius: number,
+    dfCtx: IDarkFieldStageContext
+  ): void {
+    const { q, r, z } = hex.pore.coord;
+    let adjacentBasaltCount = 0;
+    for (let i = 0; i < 6; i++) {
+      const en = SeafloorRenderer3D.EDGE_NEIGHBORS[i];
+      if (this.basaltMap.has(`${q + en.dq},${r + en.dr},${z}`)) {
+        adjacentBasaltCount++;
+      }
+    }
+    const hasRoofOverhang = this.basaltMap.has(`${q},${r},${z + 1}`);
+    const isVentAdjacent = !isVent && this.currentVent !== null &&
+      hex.pore.coord.distanceTo(this.currentVent.nozzleCoord) === 1;
+
+    drawBathymetricPoreOverlay(this.ctx, hex, {
+      isVent,
+      isVentAdjacent,
+      isDarkField: isDarkFieldStaged(dfCtx),
+      adjacentBasaltCount,
+      hasRoofOverhang,
+      projRadius,
+    });
   }
 
   private drawSubterraneanCavernIndicator(
