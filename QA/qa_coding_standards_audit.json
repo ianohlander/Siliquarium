@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-27T18:44:00.162Z",
+  "timestamp": "2026-12-28T03:35:35.191Z",
   "totalFiles": 180,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
@@ -116,12 +116,12 @@
       "overBudget": 176
     },
     {
-      "file": "src/ui/PedagogicalCourseController.ts",
-      "lineCount": 303,
-      "overBudget": 3
+      "file": "src/visualizers/CircuitTopology.ts",
+      "lineCount": 304,
+      "overBudget": 4
     },
     {
-      "file": "src/visualizers/CircuitTopology.ts",
+      "file": "src/ui/PedagogicalCourseController.ts",
       "lineCount": 303,
       "overBudget": 3
     }

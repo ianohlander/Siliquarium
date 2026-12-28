@@ -251,6 +251,7 @@ export class CircuitTopology {
       hasB,
       hasT,
       hasBattery,
+      hasSeptum,
       aActive,
       bActive,
       tActive,
