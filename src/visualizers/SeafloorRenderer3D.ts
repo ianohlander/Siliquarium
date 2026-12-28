@@ -49,6 +49,7 @@ import {
   resolveOkabeItoRoleMeta
 } from './scivis/SafariFocusPolicy.js';
 import { ITourSpotlightSpec, isWithinTourFocalZone } from './scivis/TourEventSpotlightRenderer.js';
+import { OrganismSilhouetteAndMotionRenderer } from './scivis/OrganismSilhouetteAndMotionRenderer.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -77,6 +78,7 @@ export class SeafloorRenderer3D {
   private selectedColony: ISyncytialColonyTelemetry | null = null;
   private readonly selectedColonyMemberKeys: Set<string> = new Set();
   private readonly colonyByCoordKey: Map<string, ISyncytialColonyTelemetry> = new Map();
+  private readonly organismSilhouetteRenderer: OrganismSilhouetteAndMotionRenderer = new OrganismSilhouetteAndMotionRenderer();
 
   // Viewport layer visibility flags
   public showSpores: boolean = true;
@@ -373,6 +375,11 @@ export class SeafloorRenderer3D {
         colonyProjectedHexes.push(item);
       }
       this.drawHexPrism(item);
+    }
+
+    // COHESIVE ORGANISM SILHOUETTES, MOTION TRAILS & STIMULUS CLOUDS PASS
+    if (!this.isChronicleMode) {
+      this.organismSilhouetteRenderer.render(this.ctx, projectedHexes, telemetry);
     }
 
     if (!inSafari) {
