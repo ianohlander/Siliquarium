@@ -42,6 +42,7 @@ export interface ICellSensoryPacket {
   readonly electroRedox?: boolean;
   readonly synapticPulseIn?: boolean;
   readonly morphogenLevel?: number;
+  readonly isInteriorCore?: boolean;
 }
 
 export interface ICellReproductionOptions {

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-28T03:35:35.191Z",
+  "timestamp": "2026-12-28T04:16:22.642Z",
   "totalFiles": 180,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
@@ -12,8 +12,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 3047,
-      "overBudget": 2747
+      "lineCount": 3054,
+      "overBudget": 2754
     },
     {
       "file": "src/main.ts",
@@ -47,8 +47,8 @@
     },
     {
       "file": "src/core/domain/PoreWorkshop.ts",
-      "lineCount": 977,
-      "overBudget": 677
+      "lineCount": 1009,
+      "overBudget": 709
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
@@ -92,8 +92,8 @@
     },
     {
       "file": "src/core/domain/PoreCell.ts",
-      "lineCount": 557,
-      "overBudget": 257
+      "lineCount": 558,
+      "overBudget": 258
     },
     {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",

@@ -1,13 +1,17 @@
 /**
- * Siliquarium Metazoan Signaling & Developmental Morphogen Engine.
- * Models 1-tick directional intercellular bioelectric pulses (nerve-net primitives),
- * diffusible developmental morphogen gradients (Hox-like positional operon switching),
- * and local mechanical acoustic ripples from contractile motion.
- * Strictly zero-DOM, deterministic, and blind to organism goals.
+ * Siliquarium Metazoan Signaling, Fast Nerve Conduction, Ocelli Optics & Morphogen Engine.
+ * Models:
+ * 1. Fast multi-hop directional bioelectric nerve conduction (up to 5 hops/tick through neural cells, 1T/hop)
+ * 2. Geometric-optics directional photon ray-casting ("ocelli" eyespots, 4-pore line of sight blocked by basalt)
+ * 3. Diffusible developmental morphogen gradients (Hox-like positional operon switching)
+ * 4. Local mechanical acoustic ripples from contractile motion.
+ * Strictly zero-DOM, deterministic, First-Law conserved, and blind to organism goals.
  */
 
 import { HexCoord3D } from '../../core/spatial/HexCoord3D.js';
 import { Pore, PoreState } from '../../core/domain/Pore.js';
+import { CodonType } from '../../core/codons/CodonTable.js';
+import { ThermodynamicLedger } from '../../core/physics/ThermodynamicLedger.js';
 
 export interface IMetazoanFieldState {
   readonly morphogens: readonly [string, number][];
@@ -16,6 +20,9 @@ export interface IMetazoanFieldState {
 }
 
 export class MetazoanSignalingEngine {
+  public static readonly MAX_NERVE_HOPS = 5;
+  public static readonly OCELLI_RAY_RANGE = 4;
+
   private readonly morphogenDecay: number;
   private readonly morphogenDiffusion: number;
   private readonly morphogens = new Map<string, number>();
@@ -45,16 +52,65 @@ export class MetazoanSignalingEngine {
   }
 
   /**
-   * Queues a 1-tick directional action-potential pulse along the emitting cell's
-   * morphogenetic polarity axis into an adjacent occupied neighbor pore.
+   * Propagates a directional bioelectric pulse along the cell's polarity axis.
+   * Travels up to MAX_NERVE_HOPS cells in 1 tick ONLY across cells expressing neural codons
+   * (PORIN_SYNAPSE_RX or SYNAPSE_PULSE), charging 1T Landauer relay tax per hop.
    */
-  public emitDirectionalPulse(sourcePore: Pore): boolean {
+  public emitDirectionalPulse(sourcePore: Pore, ledger?: ThermodynamicLedger): boolean {
+    const first = MetazoanSignalingEngine.selectPolarizedNeighbor(sourcePore);
+    if (!first) return false;
+
+    const visited = new Set<string>([sourcePore.coord.toKey(), first.coord.toKey()]);
+    this.synapticNext.add(first.coord.toKey());
+
+    let cursor = first;
+    for (let hop = 1; hop < MetazoanSignalingEngine.MAX_NERVE_HOPS; hop++) {
+      const relayCell = cursor.getResident();
+      if (!relayCell || !MetazoanSignalingEngine.isNeuralRelayCell(relayCell.getSafe().getTape())) {
+        break;
+      }
+      if (relayCell.getBattery().getEnergy() <= 1) break;
+      const nextPore = MetazoanSignalingEngine.selectPolarizedNeighbor(cursor, visited);
+      if (!nextPore) break;
+
+      const burned = relayCell.getBattery().burnLandauer(1);
+      if (burned > 0) ledger?.recordLandauerBurn(burned);
+
+      visited.add(nextPore.coord.toKey());
+      this.synapticNext.add(nextPore.coord.toKey());
+      cursor = nextPore;
+    }
+    return true;
+  }
+
+  /**
+   * Geometric-optics directional ray-cast ("ocelli" pigment-cup eyespot):
+   * Walks up to OCELLI_RAY_RANGE pores along primaryDirection. Blocked by opaque basalt walls.
+   * Returns true if a bright hydrothermal vent or high-energy bioluminescent cell lies in line of sight.
+   */
+  public static castDirectionalPhotonRay(
+    sourcePore: Pore,
+    poreMap: ReadonlyMap<string, Pore>,
+    ventCoord: HexCoord3D
+  ): boolean {
     const cell = sourcePore.getResident();
     if (!cell) return false;
-    const target = MetazoanSignalingEngine.selectPolarizedNeighbor(sourcePore);
-    if (!target) return false;
-    this.synapticNext.add(target.coord.toKey());
-    return true;
+
+    const dirIdx = cell.getMorphogeneticPlan().primaryDirection % HexCoord3D.PLANAR_DIRECTIONS.length;
+    const [dq, dr] = HexCoord3D.PLANAR_DIRECTIONS[dirIdx];
+
+    for (let step = 1; step <= MetazoanSignalingEngine.OCELLI_RAY_RANGE; step++) {
+      const q = sourcePore.coord.q + dq * step;
+      const r = sourcePore.coord.r + dr * step;
+      const z = sourcePore.coord.z;
+      if (q === ventCoord.q && r === ventCoord.r) return true;
+
+      const hit = poreMap.get(`${q},${r},${z}`);
+      if (!hit || hit.isBasalt()) return false; // Opaque basalt occludes line of sight
+      const res = hit.getResident();
+      if (res && res.getBattery().getEnergy() >= 85) return true;
+    }
+    return false;
   }
 
   public secreteMorphogen(coord: HexCoord3D, amount: number = 0.45): void {
@@ -123,19 +179,26 @@ export class MetazoanSignalingEngine {
     }
   }
 
-  private static selectPolarizedNeighbor(sourcePore: Pore): Pore | null {
+  private static isNeuralRelayCell(tape: string): boolean {
+    for (let i = 0; i + 6 <= tape.length; i += 6) {
+      const idx = parseInt(tape.slice(i, i + 6), 2);
+      if (idx === 20 || idx === 21 || idx === 46 || idx === 47) return true;
+    }
+    return false;
+  }
+
+  private static selectPolarizedNeighbor(sourcePore: Pore, exclude?: ReadonlySet<string>): Pore | null {
     const cell = sourcePore.getResident();
     if (!cell) return null;
-    const occupied = sourcePore.getNeighbors().filter(p => p.getState() === PoreState.OCCUPIED);
+    const occupied = sourcePore.getNeighbors().filter(
+      p => p.getState() === PoreState.OCCUPIED && !(exclude?.has(p.coord.toKey()))
+    );
     if (occupied.length === 0) return null;
-    const plan = cell.getMorphogeneticPlan();
-    const dir = HexCoord3D.PLANAR_DIRECTIONS[plan.primaryDirection % HexCoord3D.PLANAR_DIRECTIONS.length];
+    const dir = HexCoord3D.PLANAR_DIRECTIONS[cell.getMorphogeneticPlan().primaryDirection % 6];
     let best = occupied[0];
     let bestDot = -Infinity;
     for (const n of occupied) {
-      const dq = n.coord.q - sourcePore.coord.q;
-      const dr = n.coord.r - sourcePore.coord.r;
-      const dot = dq * dir[0] + dr * dir[1];
+      const dot = (n.coord.q - sourcePore.coord.q) * dir[0] + (n.coord.r - sourcePore.coord.r) * dir[1];
       if (dot > bestDot) {
         bestDot = dot;
         best = n;
@@ -144,3 +207,5 @@ export class MetazoanSignalingEngine {
     return best;
   }
 }
+
+export { CodonType };

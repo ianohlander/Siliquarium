@@ -866,9 +866,12 @@ export class SimulationWorld {
       const effStreamC = v.streamC || this.activeTacticalSubstrateC;
       const effStreamD = v.streamD || this.activeTacticalSubstrateD;
       const effToxin = toxinOverride ? true : v.toxinT;
-      const effPhotonIr = v.photonIr || this.activeTacticalPhotonFlare;
+      const ocelliRayHit = MetazoanSignalingEngine.castDirectionalPhotonRay(pore, this.poreMap, this.vent.nozzleCoord);
+      const effPhotonIr = v.photonIr || this.activeTacticalPhotonFlare || ocelliRayHit;
       const effBaroAcoustic = v.baroAcoustic || this.activeTacticalAcousticShock || this.metazoanSignaling.hasAcousticRipple(pore.coord);
-      const effMechanoTouch = pore.getNeighbors().some(n => n.isBasalt() || n.getState() === PoreState.OCCUPIED);
+      const occupiedOrRockCount = pore.getNeighbors().filter(n => n.isBasalt() || n.getState() === PoreState.OCCUPIED).length;
+      const effMechanoTouch = occupiedOrRockCount > 0;
+      const isInteriorCore = occupiedOrRockCount >= 5;
       const effElectroRedox = v.electroRedox || pore.getNeighbors().some(n => n.getState() === PoreState.OCCUPIED && (n.getResident()?.getBattery().getEnergy() ?? 0) > 40);
 
       const env = this.deepVentEcosystem.sampleEnrichedEnvironment(pore.coord, pore.getChelator());
@@ -885,7 +888,8 @@ export class SimulationWorld {
           electroRedox: effElectroRedox
         }, env),
         synapticPulseIn: this.metazoanSignaling.hasIncomingPulse(pore.coord),
-        morphogenLevel: this.metazoanSignaling.getMorphogenLevel(pore.coord)
+        morphogenLevel: this.metazoanSignaling.getMorphogenLevel(pore.coord),
+        isInteriorCore
       };
 
       const res = cell.tick(sensoryInputs);
@@ -1142,15 +1146,18 @@ export class SimulationWorld {
     }
   ): void {
     if (telemetry.synapsePulseFired) {
-      this.metazoanSignaling.emitDirectionalPulse(pore);
+      this.metazoanSignaling.emitDirectionalPulse(pore, this.ledger);
     }
     if (telemetry.morphogenSecreted) {
       this.metazoanSignaling.secreteMorphogen(pore.coord);
     }
     if (telemetry.contractileFired) {
       this.metazoanSignaling.emitAcousticRipple(pore);
-      const move = ContractileMotilityEngine.executeContraction(pore, (_from, to) => {
-        this.activePores.add(to);
+      const move = ContractileMotilityEngine.executeContraction(pore, {
+        ledger: this.ledger,
+        onMoved: (_from, to) => {
+          this.activePores.add(to);
+        }
       });
       if (move) {
         this.activeContractileEvents.push(move);

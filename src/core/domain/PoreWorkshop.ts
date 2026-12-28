@@ -82,6 +82,7 @@ export interface IWorkshopEnvironmentPacket {
   readonly electroRedox?: boolean;
   readonly synapticPulseIn?: boolean;
   readonly morphogenLevel?: number;
+  readonly isInteriorCore?: boolean;
 }
 
 export interface IAstEvaluationContext {
@@ -130,6 +131,9 @@ export class PoreWorkshop {
   private lastMechanoState: boolean = false;
   private lastElectroState: boolean = false;
   private lastSynapseState: boolean = false;
+  // Blind uniform sensory receptor saturation counters (photon, baro, mechano, electro)
+  private readonly receptorSaturationTicks: number[] = [0, 0, 0, 0];
+  private readonly receptorRefractoryTicks: number[] = [0, 0, 0, 0];
   private lastAnalogMargin: number = 1.0;
   // Cytoplasmic metabolite pool (M_0..M_3) allowing authentic temporal feedback & allosteric regulation
   private metabolitePool: boolean[] = [false, false, false, false];
@@ -308,25 +312,30 @@ export class PoreWorkshop {
     const voltage = isPacket ? (envOrStreamA.batteryVoltage ?? 50) : batteryVoltage;
     const streamC = isPacket ? (envOrStreamA.streamC ?? false) : Boolean(arguments[4]);
     const streamD = isPacket ? (envOrStreamA.streamD ?? false) : Boolean(arguments[5]);
-    const photonIr = isPacket ? (envOrStreamA.photonIr ?? false) : Boolean(arguments[6]);
-    const baroAcoustic = isPacket ? (envOrStreamA.baroAcoustic ?? false) : Boolean(arguments[7]);
-    const mechanoTouch = isPacket ? (envOrStreamA.mechanoTouch ?? false) : Boolean(arguments[8]);
-    const electroRedox = isPacket ? (envOrStreamA.electroRedox ?? false) : Boolean(arguments[9]);
+    const rawPhotonIr = isPacket ? (envOrStreamA.photonIr ?? false) : Boolean(arguments[6]);
+    const rawBaroAcoustic = isPacket ? (envOrStreamA.baroAcoustic ?? false) : Boolean(arguments[7]);
+    const rawMechanoTouch = isPacket ? (envOrStreamA.mechanoTouch ?? false) : Boolean(arguments[8]);
+    const rawElectroRedox = isPacket ? (envOrStreamA.electroRedox ?? false) : Boolean(arguments[9]);
+    const photonIr = this.applyBlindReceptorAdaptation(0, rawPhotonIr);
+    const baroAcoustic = this.applyBlindReceptorAdaptation(1, rawBaroAcoustic);
+    const mechanoTouch = this.applyBlindReceptorAdaptation(2, rawMechanoTouch);
+    const electroRedox = this.applyBlindReceptorAdaptation(3, rawElectroRedox);
     const synapticPulseIn = isPacket ? (envOrStreamA.synapticPulseIn ?? false) : false;
     const morphogenLevel = isPacket ? (envOrStreamA.morphogenLevel ?? 0) : 0;
+    const isInteriorCore = isPacket ? (envOrStreamA.isInteriorCore ?? false) : false;
 
     // 1. Biological Gene Regulatory Network (GRN) Expression Evaluation
     // Non-teleological sequence-affinity regulation:
     // Regulatory channels M_0..M_3 are initialized to basal sensory inputs:
     // M_0 = Stream A fuel flux
     // M_1 = Stream B oxidizer flux
-    // M_2 = Toxin T stress flux OR acoustic shock
+    // M_2 = Toxin T / acoustic shock OR interior tissue core geometry (2-axis orthogonal patterning)
     // M_3 = Chemiosmotic starvation potential (batteryVoltage < 25 mV) OR developmental morphogen threshold (>= 0.35)
     const operonStates: boolean[] = [];
     const regulatoryChannels: boolean[] = [
       streamA,
       b,
-      toxin || baroAcoustic,
+      toxin || baroAcoustic || isInteriorCore,
       voltage < 25 || morphogenLevel >= 0.35
     ];
 
@@ -908,6 +917,29 @@ export class PoreWorkshop {
 
   public getGateCount(): number {
     return this.gates.length;
+  }
+
+  /**
+   * Blind Uniform Receptor Adaptation (Zero Teleology):
+   * Any physical sensory channel pinned at 1 for >= 12 consecutive ticks saturates for 2 ticks,
+   * modeling universal membrane receptor desensitization with zero "good vs. bad" bias.
+   */
+  private applyBlindReceptorAdaptation(channelIdx: number, raw: boolean): boolean {
+    if (this.receptorRefractoryTicks[channelIdx] > 0) {
+      this.receptorRefractoryTicks[channelIdx]--;
+      return false;
+    }
+    if (!raw) {
+      this.receptorSaturationTicks[channelIdx] = 0;
+      return false;
+    }
+    this.receptorSaturationTicks[channelIdx]++;
+    if (this.receptorSaturationTicks[channelIdx] >= 12) {
+      this.receptorSaturationTicks[channelIdx] = 0;
+      this.receptorRefractoryTicks[channelIdx] = 2;
+      return false;
+    }
+    return true;
   }
 
   public getGates(): readonly IGateNode[] {

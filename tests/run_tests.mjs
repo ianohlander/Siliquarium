@@ -51,6 +51,7 @@ import { runStage25 } from './stage25_boolean_ga_sync.mjs';
 import { runStage26 } from './stage26_biomes_twin_basin_and_open_ended_bridge.mjs';
 import { runStage27 } from './stage27_deep_vent_biogeochemistry_and_live_biomes.mjs';
 import { runStage28 } from './stage28_metazoan_physics_and_zero_smuggling.mjs';
+import { runStage29 } from './stage29_cambrian_physics_suite.mjs';
 
 console.log('=========================================');
 console.log('🐠 Siliquarium Comprehensive Test Suite');
@@ -58,7 +59,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 29;
+const totalStages = 30;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -576,6 +577,11 @@ runStage(27, 'Testing Deep-Vent Biogeochemistry, Micro-Weather, Dynamic Geology,
 // Stage 28: Metazoan Physics Upgrade & Zero-Free-Lunch Falsification Audit
 runStage(28, 'Testing Metazoan Physics (Multi-Organelle, Synapses, Morphogens, Contractile) & Zero-Free-Lunch Audit', () => {
   runStage28();
+});
+
+// Stage 29: Cambrian Physics Suite (Bonded Chains, Ocelli, 2-Axis Organs, Fast Nerves, Engulfment, Blind Adaptation)
+runStage(29, 'Testing Cambrian Physics Suite (Bonded Chains, Ocelli, 2-Axis Organs, Multi-Hop Nerves, Engulfment)', () => {
+  runStage29();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

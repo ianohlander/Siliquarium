@@ -15,8 +15,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lines": 3047,
-      "overBudget": 2747
+      "lines": 3054,
+      "overBudget": 2754
     },
     {
       "file": "src/main.ts",
@@ -50,8 +50,8 @@
     },
     {
       "file": "src/core/domain/PoreWorkshop.ts",
-      "lines": 977,
-      "overBudget": 677
+      "lines": 1009,
+      "overBudget": 709
     },
     {
       "file": "src/ui/EvolutionaryBranchModal.ts",
@@ -95,8 +95,8 @@
     },
     {
       "file": "src/core/domain/PoreCell.ts",
-      "lines": 557,
-      "overBudget": 257
+      "lines": 558,
+      "overBudget": 258
     },
     {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",
@@ -119,12 +119,12 @@
       "overBudget": 176
     },
     {
-      "file": "src/ui/PedagogicalCourseController.ts",
-      "lines": 303,
-      "overBudget": 3
+      "file": "src/visualizers/CircuitTopology.ts",
+      "lines": 304,
+      "overBudget": 4
     },
     {
-      "file": "src/visualizers/CircuitTopology.ts",
+      "file": "src/ui/PedagogicalCourseController.ts",
       "lines": 303,
       "overBudget": 3
     }
@@ -203,7 +203,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1303,
+      "line": 1310,
       "lines": 299,
       "overBudget": 239
     },
@@ -273,7 +273,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2470,
+      "line": 2477,
       "lines": 205,
       "overBudget": 145
     },
@@ -308,7 +308,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "evaluateGateInAstContext",
-      "line": 665,
+      "line": 674,
       "lines": 172,
       "overBudget": 112
     },
@@ -322,7 +322,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "if",
-      "line": 363,
+      "line": 372,
       "lines": 164,
       "overBudget": 104
     },
@@ -330,13 +330,13 @@
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCellMetabolism",
       "line": 848,
-      "lines": 160,
-      "overBudget": 100
+      "lines": 164,
+      "overBudget": 104
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2250,
+      "line": 2257,
       "lines": 159,
       "overBudget": 99
     },
@@ -351,13 +351,6 @@
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawLithosphericCrustMantle",
       "line": 651,
-      "lines": 153,
-      "overBudget": 93
-    },
-    {
-      "file": "src/visualizers/CircuitWireRouter.ts",
-      "function": "routeWires",
-      "line": 36,
       "lines": 153,
       "overBudget": 93
     },
@@ -476,7 +469,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 1009,
+      "line": 1013,
       "lines": 104,
       "overBudget": 44
     },
@@ -525,7 +518,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "assembleFromTranslation",
-      "line": 143,
+      "line": 147,
       "lines": 94,
       "overBudget": 34
     },
@@ -595,7 +588,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1174,
+      "line": 1181,
       "lines": 86,
       "overBudget": 26
     },
@@ -877,7 +870,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "if",
-      "line": 363,
+      "line": 372,
       "complexity": 73,
       "overBudget": 66
     },
@@ -891,7 +884,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "evaluateGateInAstContext",
-      "line": 665,
+      "line": 674,
       "complexity": 70,
       "overBudget": 63
     },
@@ -932,17 +925,17 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "function": "loadEnvironmentPreset",
-      "line": 2250,
+      "function": "stepCellMetabolism",
+      "line": 848,
       "complexity": 53,
       "overBudget": 46
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "function": "stepCellMetabolism",
-      "line": 848,
-      "complexity": 52,
-      "overBudget": 45
+      "function": "loadEnvironmentPreset",
+      "line": 2257,
+      "complexity": 53,
+      "overBudget": 46
     },
     {
       "file": "src/main.ts",
@@ -968,7 +961,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1303,
+      "line": 1310,
       "complexity": 49,
       "overBudget": 42
     },
@@ -1150,7 +1143,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 1009,
+      "line": 1013,
       "complexity": 29,
       "overBudget": 22
     },
@@ -1164,7 +1157,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "switch",
-      "line": 267,
+      "line": 271,
       "complexity": 27,
       "overBudget": 20
     },
@@ -1241,7 +1234,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1174,
+      "line": 1181,
       "complexity": 23,
       "overBudget": 16
     },
@@ -1276,7 +1269,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2470,
+      "line": 2477,
       "complexity": 22,
       "overBudget": 15
     },
@@ -1304,7 +1297,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1653,
+      "line": 1660,
       "complexity": 19,
       "overBudget": 12
     },
@@ -1326,13 +1319,6 @@
       "file": "src/ui/ChronicleAnalysisLabModal.ts",
       "function": "bindEvents",
       "line": 102,
-      "complexity": 18,
-      "overBudget": 11
-    },
-    {
-      "file": "src/visualizers/CircuitWireRouter.ts",
-      "function": "routeWires",
-      "line": 36,
       "complexity": 18,
       "overBudget": 11
     },
@@ -1360,7 +1346,7 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "assembleFromTranslation",
-      "line": 143,
+      "line": 147,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1402,7 +1388,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2904,
+      "line": 2911,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1598,7 +1584,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restartWithConfig",
-      "line": 1942,
+      "line": 1949,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1668,7 +1654,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2438,
+      "line": 2445,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1717,14 +1703,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 2040,
+      "line": 2047,
       "complexity": 12,
       "overBudget": 5
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2165,
+      "line": 2172,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1850,7 +1836,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2106,
+      "line": 2113,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2044,6 +2030,13 @@
       "overBudget": 3
     },
     {
+      "file": "src/engine/kinematics/ContractileMotilityEngine.ts",
+      "function": "selectForwardOrDeflectedTarget",
+      "line": 166,
+      "complexity": 10,
+      "overBudget": 3
+    },
+    {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
       "line": 2311,
@@ -2053,7 +2046,7 @@
     {
       "file": "src/core/domain/PoreCell.ts",
       "function": "getMorphogeneticPlan",
-      "line": 337,
+      "line": 338,
       "complexity": 9,
       "overBudget": 2
     },
@@ -2270,14 +2263,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
-      "line": 1763,
+      "line": 1770,
       "complexity": 8,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 1785,
+      "line": 1792,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2304,8 +2297,22 @@
     },
     {
       "file": "src/engine/kinematics/MetazoanSignalingEngine.ts",
+      "function": "emitDirectionalPulse",
+      "line": 59,
+      "complexity": 8,
+      "overBudget": 1
+    },
+    {
+      "file": "src/engine/kinematics/MetazoanSignalingEngine.ts",
+      "function": "for",
+      "line": 102,
+      "complexity": 8,
+      "overBudget": 1
+    },
+    {
+      "file": "src/engine/kinematics/MetazoanSignalingEngine.ts",
       "function": "stepMorphogenDiffusion",
-      "line": 103,
+      "line": 159,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2350,14 +2357,14 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepReproduction",
-      "line": 1009,
+      "line": 1013,
       "depth": 7,
       "overBudget": 4
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "exportTelemetry",
-      "line": 1303,
+      "line": 1310,
       "depth": 7,
       "overBudget": 4
     },
@@ -2462,7 +2469,7 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepSyncytialHomeostasis",
-      "line": 1174,
+      "line": 1181,
       "depth": 6,
       "overBudget": 3
     },
@@ -2490,21 +2497,21 @@
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "assembleFromTranslation",
-      "line": 143,
+      "line": 147,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "if",
-      "line": 363,
+      "line": 372,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/core/domain/PoreWorkshop.ts",
       "function": "evaluateGateInAstContext",
-      "line": 665,
+      "line": 674,
       "depth": 5,
       "overBudget": 2
     },
@@ -2614,13 +2621,6 @@
       "overBudget": 2
     },
     {
-      "file": "src/visualizers/CircuitWireRouter.ts",
-      "function": "routeWires",
-      "line": 36,
-      "depth": 5,
-      "overBudget": 2
-    },
-    {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
       "line": 448,
@@ -2630,28 +2630,28 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setPoreBasalt",
-      "line": 1653,
+      "line": 1660,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "gougeTrench",
-      "line": 2040,
+      "line": 2047,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "buildBasaltWall",
-      "line": 2106,
+      "line": 2113,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "loadEnvironmentPreset",
-      "line": 2250,
+      "line": 2257,
       "depth": 5,
       "overBudget": 2
     },
@@ -3057,49 +3057,49 @@
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "stepCarcassDecay",
-      "line": 1290,
+      "line": 1297,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "setVentConfiguration",
-      "line": 1890,
+      "line": 1897,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "expandMinZToNegativeOne",
-      "line": 1988,
+      "line": 1995,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "recomputeNeighborPointersForColumn",
-      "line": 2019,
+      "line": 2026,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "placeVent",
-      "line": 2165,
+      "line": 2172,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "if",
-      "line": 2470,
+      "line": 2477,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/engine/SimulationWorld.ts",
       "function": "restoreWorldSnapshot",
-      "line": 2904,
+      "line": 2911,
       "depth": 4,
       "overBudget": 1
     },
