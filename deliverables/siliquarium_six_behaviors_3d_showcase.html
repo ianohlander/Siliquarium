@@ -131,7 +131,7 @@ const bodyCtx = bodyBuf.getContext('2d');
 
 const SCENES = {
   predation: {
-    mapKey: 'r9', burstKey: 'mature', startFrame: 5, title: '1. Predation — Lytic Trophic Strike',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 5, frameRange: [5, 9], title: '1. Predation — Lytic Trophic Strike',
     desc: 'Crimson predators latch onto cyan prey and fire directional <strong>Catabolic Siphon Beams (>>>)</strong>—visibly pulling glowing golden energy droplets <strong>from prey into predator</strong> while background colonies are dimmed for focus.',
     legend: [['#fb7185','Crimson Predator (Feeder)'],['#38bdf8','Cyan Prey (Draining)'],['#fde047','Directional Energy Flow >>>']],
     defaultCam: { yaw: 0.65, pitch: 0.52, dist: 12.2, tx: -5.8, ty: 0.5, tz: -2.2 }
@@ -143,7 +143,7 @@ const SCENES = {
     defaultCam: { yaw: 0.62, pitch: 0.48, dist: 11.5, tx: -9.5, ty: 0.3, tz: -1.5 }
   },
   parasitism: {
-    mapKey: 'r9', burstKey: 'mature', startFrame: 3, title: '3. Parasitism & Vampiric Kleptoplasty',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 2, frameRange: [2, 4], title: '3. Parasitism & Vampiric Kleptoplasty',
     desc: 'A lean <strong>violet-magenta parasite</strong> clings to the flank of a much larger calm <strong>emerald host colony</strong>, extending a hooked leeching filament with directional chevrons (>>>) draining energy from host into parasite.',
     legend: [['#e879f9','Small Violet Parasite (Draining)'],['#34d399','Large Emerald Host'],['#fde047','Stolen Energy Flow >>>']],
     defaultCam: { yaw: 0.72, pitch: 0.48, dist: 10.6, tx: -9.9, ty: 0.4, tz: 0.7 }
@@ -255,8 +255,10 @@ function drawSelectionReticle(ctx, x, y, r) {
 
 function renderScene(timeSec) {
   const sc = SCENES[activeScene];
-  const frames = P.bursts[sc.burstKey];
-  const frame = frames[frameIdx % frames.length];
+  const allFrames = P.bursts[sc.burstKey];
+  const [fStart, fEnd] = sc.frameRange || [0, allFrames.length - 1];
+  const span = Math.max(1, fEnd - fStart + 1);
+  const frame = allFrames[fStart + (frameIdx % span)];
   const staticMap = P.maps[sc.mapKey];
   document.getElementById('tickLbl').textContent = 'Tick ' + frame.tick;
 
@@ -314,31 +316,42 @@ function renderScene(timeSec) {
     ctx.lineWidth = item.isVent ? 1.8 : 0.6; ctx.stroke();
   }
 
-  // Build active predation/parasitism participant sets for spotlighting!
-  const predCoordSet = new Set(frame.events.pred.map(([a]) => a.join(',')));
-  const preyCoordSet = new Set(frame.events.pred.map(([,b]) => b.join(',')));
+  // Aggregate real predation/parasitism participants across the active burst window so spotlight & roles NEVER flicker!
+  const burstPredEvents = [];
+  const seenBeam = new Set();
+  const predCoordSet = new Set();
+  const preyCoordSet = new Set();
+  for (let fi = fStart; fi <= fEnd; fi++) {
+    for (const [a, b] of allFrames[fi].events.pred) {
+      const k = a.join(',') + '>' + b.join(',');
+      if (!seenBeam.has(k)) { seenBeam.add(k); burstPredEvents.push([a, b, fi === (fStart + (frameIdx % span))]); }
+      predCoordSet.add(a.join(','));
+      preyCoordSet.add(b.join(','));
+    }
+  }
   const activePredGroupIds = new Set();
   for (const c of frame.cells) {
     const ck = c.q + ',' + c.r + ',' + c.z;
     if (predCoordSet.has(ck) || preyCoordSet.has(ck)) activePredGroupIds.add(c.syn || ('solo:' + c.id));
   }
 
-  // 2. Group real cells into macro-organisms
+  // 2. Group real cells into macro-organisms (SORT FIRST by size so colors NEVER flip between ticks!)
   const groupMap = new Map();
   for (const c of frame.cells) {
     const gid = (activeScene === 'movement' || activeScene === 'nerves') ? 'body:unified' : (c.syn || ('solo:' + c.id));
     if (!groupMap.has(gid)) groupMap.set(gid, []);
     groupMap.get(gid).push(c);
   }
-  const groups = Array.from(groupMap.entries()).map(([id, members], idx) => ({
+  const sortedEntries = Array.from(groupMap.entries()).sort((a, b) => b[1].length - a[1].length);
+  const groups = sortedEntries.map(([id, members], idx) => ({
     id, members, isMulti: members.length >= 2, color: colorForGroup(id, activeScene, idx)
-  })).sort((a, b) => b.members.length - a.members.length);
+  }));
 
   // Auto-select the TRUE HERO cell for each behavior!
   if (!selectedCellId || !frame.cells.some(c => c.id === selectedCellId)) {
     let pick = null;
-    if ((activeScene === 'predation' || activeScene === 'parasitism') && frame.events.pred.length > 0) {
-      const targetKey = frame.events.pred[0][0].join(',');
+    if ((activeScene === 'predation' || activeScene === 'parasitism') && burstPredEvents.length > 0) {
+      const targetKey = burstPredEvents[0][0].join(',');
       pick = frame.cells.find(c => (c.q + ',' + c.r + ',' + c.z) === targetKey);
     } else if (activeScene === 'endosymbiosis') {
       pick = frame.cells.find(c => c.org > 0 && c.e >= 135 && c.q <= -5) || frame.cells.find(c => c.org > 0);
@@ -654,14 +667,14 @@ function renderScene(timeSec) {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2); ctx.fill();
   }
 
-  // 5. UNMISTAKABLE ARCHED DIRECTIONAL PREDATION & PARASITISM BEAMS (Prey/Host >>> Predator/Parasite!)
+  // 5. UNMISTAKABLE ARCHED DIRECTIONAL PREDATION & PARASITISM BEAMS (Smooth burst persistence — ZERO flickering!)
   const drainT = (timeSec * 1.5) % 1;
-  for (const [predC, preyC] of frame.events.pred) {
+  const beamList = (activeScene === 'predation' || activeScene === 'parasitism') ? burstPredEvents : frame.events.pred.map(([a,b]) => [a,b,true]);
+  for (const [predC, preyC, isExactTick] of beamList) {
     const pPred = project3D(axialTo3D(predC[0], predC[1], predC[2] + 0.65), w, h);
     const pPrey = project3D(axialTo3D(preyC[0], preyC[1], preyC[2] + 0.65), w, h);
     if (pPred && pPrey) {
       const beamCol = activeScene === 'parasitism' ? '#e879f9' : '#fb7185';
-      // Arch the siphon filament clearly above the cell borders so directional chevrons are NEVER cramped!
       const archH = activeScene === 'parasitism' ? 46 : 32;
       const ctrlX = (pPrey.x + pPred.x) * 0.5;
       const ctrlY = Math.min(pPrey.y, pPred.y) - archH;
@@ -674,20 +687,22 @@ function renderScene(timeSec) {
         2*(1-t)*(ctrlX - pPrey.x) + 2*t*(pPred.x - ctrlX)
       );
 
-      ctx.save(); ctx.shadowColor = beamCol; ctx.shadowBlur = 14;
-      ctx.strokeStyle = beamCol; ctx.lineWidth = 4.8;
+      ctx.save(); ctx.globalAlpha = isExactTick ? 1.0 : 0.72;
+      ctx.shadowColor = beamCol; ctx.shadowBlur = 14;
+      ctx.strokeStyle = beamCol; ctx.lineWidth = isExactTick ? 4.8 : 3.6;
       ctx.beginPath(); ctx.moveTo(pPrey.x, pPrey.y); ctx.quadraticCurveTo(ctrlX, ctrlY, pPred.x, pPred.y); ctx.stroke();
       ctx.restore();
 
       // 3 crisp directional chevrons (>>>) riding the high arch FROM victim INTO feeder!
+      ctx.save(); ctx.globalAlpha = isExactTick ? 1.0 : 0.78;
       for (const f of [0.24, 0.50, 0.76]) {
         const pt = qPt(f);
         drawChevron(ctx, pt.x, pt.y, qTan(f), 8.2, '#fef08a', 2.8);
       }
-      // Glowing golden energy droplet traveling FROM prey/host INTO predator/parasite
       const dPt = qPt(drainT);
       ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dPt.x, dPt.y, 6.2, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -772,7 +787,7 @@ function applyPreset(preset) {
 }
 
 function selectScene(scId) {
-  activeScene = scId; frameIdx = SCENES[scId].startFrame || 0; selectedCellId = null; lastKey = '';
+  activeScene = scId; frameIdx = 0; selectedCellId = null; lastKey = '';
   cam = { ...SCENES[scId].defaultCam, dragging: false, lx: 0, ly: 0, moved: false };
   document.querySelectorAll('#sceneTabs button').forEach(b => b.classList.toggle('active', b.dataset.sc === scId));
   applyPreset('meso');
