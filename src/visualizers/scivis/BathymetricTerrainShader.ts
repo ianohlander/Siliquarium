@@ -41,29 +41,29 @@ function drawTrenchDepthShading(
   darkScale: number
 ): void {
   const depthFactor = Math.min(MAX_Z_DEPTH, Math.abs(hex.pore.coord.z)) / MAX_Z_DEPTH;
-  const fillAlpha = (0.24 + 0.16 * depthFactor) * darkScale;
+  const fillAlpha = (0.36 + 0.22 * depthFactor) * darkScale;
 
   traceHexPath(ctx, hex.topScreenVertices);
-  ctx.fillStyle = `rgba(6, 48, 86, ${fillAlpha.toFixed(3)})`;
+  ctx.fillStyle = `rgba(8, 68, 124, ${fillAlpha.toFixed(3)})`;
   ctx.fill();
 
-  // Subtle recessed inner rim shadow along the upper-left trench lip
+  // Recessed inner rim shadow along the upper-left trench lip
   const v = hex.topScreenVertices;
   ctx.beginPath();
   ctx.moveTo(v[3].x, v[3].y);
   ctx.lineTo(v[4].x, v[4].y);
   ctx.lineTo(v[5].x, v[5].y);
-  ctx.strokeStyle = `rgba(2, 10, 22, ${(0.55 * darkScale).toFixed(3)})`;
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = `rgba(1, 6, 16, ${(0.76 * darkScale).toFixed(3)})`;
+  ctx.lineWidth = 1.9;
   ctx.stroke();
 
-  // Faint abyssal floor rim along the lower-right lip for recessed step cue
+  // Abyssal floor step highlight along the lower-right lip
   ctx.beginPath();
   ctx.moveTo(v[0].x, v[0].y);
   ctx.lineTo(v[1].x, v[1].y);
   ctx.lineTo(v[2].x, v[2].y);
-  ctx.strokeStyle = `rgba(56, 189, 248, ${(0.22 * darkScale).toFixed(3)})`;
-  ctx.lineWidth = 1.0;
+  ctx.strokeStyle = `rgba(56, 189, 248, ${(0.42 * darkScale).toFixed(3)})`;
+  ctx.lineWidth = 1.3;
   ctx.stroke();
 }
 
@@ -72,30 +72,30 @@ function drawBasaltRidgeBevel(
   hex: IBathymetricHexGeometry,
   darkScale: number
 ): void {
-  const elevBoost = hex.pore.coord.z > 0 ? 1.25 : 0.9;
+  const elevBoost = hex.pore.coord.z > 0 ? 1.3 : 1.0;
   const v = hex.topScreenVertices;
 
-  // Matte volcanic cap tint so solid ridges separate cleanly from open pores
+  // Solid matte volcanic rock cap so ridges separate unmistakably from open pores
   traceHexPath(ctx, v);
-  ctx.fillStyle = `rgba(30, 41, 59, ${(0.34 * elevBoost * darkScale).toFixed(3)})`;
+  ctx.fillStyle = `rgba(44, 60, 84, ${Math.min(0.72, 0.48 * elevBoost * darkScale).toFixed(3)})`;
   ctx.fill();
 
-  // Northwest directional specular highlight edge (raised rock top bevel)
+  // Crisp northwest specular highlight edge (raised rock top bevel)
   ctx.beginPath();
   ctx.moveTo(v[3].x, v[3].y);
   ctx.lineTo(v[4].x, v[4].y);
   ctx.lineTo(v[5].x, v[5].y);
-  ctx.strokeStyle = `rgba(148, 163, 184, ${(0.30 * elevBoost * darkScale).toFixed(3)})`;
-  ctx.lineWidth = 1.25;
+  ctx.strokeStyle = `rgba(186, 206, 232, ${Math.min(0.65, 0.46 * elevBoost * darkScale).toFixed(3)})`;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Southeast drop-shadow edge
+  // Deep southeast drop-shadow edge
   ctx.beginPath();
   ctx.moveTo(v[0].x, v[0].y);
   ctx.lineTo(v[1].x, v[1].y);
   ctx.lineTo(v[2].x, v[2].y);
-  ctx.strokeStyle = `rgba(2, 6, 14, ${(0.58 * darkScale).toFixed(3)})`;
-  ctx.lineWidth = 1.35;
+  ctx.strokeStyle = `rgba(2, 6, 14, ${(0.78 * darkScale).toFixed(3)})`;
+  ctx.lineWidth = 1.6;
   ctx.stroke();
 }
 
@@ -128,15 +128,16 @@ function drawVentFloorBounceHalo(
   darkScale: number
 ): void {
   const { x, y } = hex.centerScreen;
-  const r = isDirectVent ? 28 : 18;
-  const peak = (isDirectVent ? 0.34 : 0.16) * darkScale;
+  const r = isDirectVent ? 44 : 26;
+  const peak = (isDirectVent ? 0.58 : 0.28) * darkScale;
   const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
   grad.addColorStop(0, `rgba(251, 146, 60, ${peak.toFixed(3)})`);
-  grad.addColorStop(0.55, `rgba(234, 88, 12, ${(peak * 0.45).toFixed(3)})`);
+  grad.addColorStop(0.55, `rgba(234, 88, 12, ${(peak * 0.48).toFixed(3)})`);
   grad.addColorStop(1, 'rgba(234, 88, 12, 0.0)');
 
-  traceHexPath(ctx, hex.topScreenVertices);
   ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
 }
 

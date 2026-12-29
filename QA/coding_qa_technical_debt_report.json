@@ -1568,6 +1568,13 @@
       "overBudget": 7
     },
     {
+      "file": "src/visualizers/scivis/OrganismSilhouetteAndMotionRenderer.ts",
+      "function": "for",
+      "line": 130,
+      "complexity": 14,
+      "overBudget": 7
+    },
+    {
       "file": "src/engine/SimulationWorld.ts",
       "function": "for",
       "line": 566,
@@ -1829,7 +1836,7 @@
     {
       "file": "src/visualizers/scivis/BathymetricTerrainShader.ts",
       "function": "drawBathymetricPoreOverlay",
-      "line": 150,
+      "line": 151,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2004,7 +2011,7 @@
     {
       "file": "src/visualizers/scivis/OrganismSilhouetteAndMotionRenderer.ts",
       "function": "updateMotionTrails",
-      "line": 157,
+      "line": 187,
       "complexity": 10,
       "overBudget": 3
     },

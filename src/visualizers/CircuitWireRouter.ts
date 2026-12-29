@@ -76,9 +76,14 @@ export class CircuitWireRouter {
       outgoingGates.add(fromNodeId);
 
       const isFeedback = edge.fromGateId >= edge.toGateId;
+      const routesBackward = isFeedback || curr.x >= next.x;
       const pinYOffset = edge.inputPin === 'A' ? -0.045 : 0.045;
       const laneMidX = (curr.x + next.x) / 2 + ((edgeIdx % 3) - 1) * 0.018;
-      const feedbackRoofY = 0.10 + (edgeIdx % 3) * 0.025;
+      const wrapBusX = Math.min(0.71, curr.x + 0.095 + (edgeIdx % 2) * 0.018);
+      const wrapChannelY = isFeedback
+        ? 0.09 + (edgeIdx % 3) * 0.025
+        : (curr.y + next.y) / 2;
+      const targetInLaneX = Math.max(0.20, next.x - 0.09 - (edgeIdx % 2) * 0.015);
 
       wires.push({
         id: `wire_${fromNodeId}_${toNodeId}_${edge.inputPin}`,
@@ -87,12 +92,14 @@ export class CircuitWireRouter {
         isHigh: curr.isHigh,
         isFeedback,
         color: isFeedback ? '#fbbf24' : (curr.isHigh ? '#38bdf8' : '#334155'),
-        path: isFeedback
+        path: routesBackward
           ? [
-              { x: curr.x + 0.04, y: curr.y - 0.06 },
-              { x: curr.x + 0.04, y: feedbackRoofY },
-              { x: next.x, y: feedbackRoofY },
-              { x: next.x, y: next.y - 0.08 }
+              { x: curr.x + 0.06, y: curr.y },
+              { x: wrapBusX, y: curr.y },
+              { x: wrapBusX, y: wrapChannelY },
+              { x: targetInLaneX, y: wrapChannelY },
+              { x: targetInLaneX, y: next.y + pinYOffset },
+              { x: next.x - 0.06, y: next.y + pinYOffset }
             ]
           : [
               { x: curr.x + 0.06, y: curr.y },
@@ -178,7 +185,7 @@ export class CircuitWireRouter {
     const hasSeptumNode = ctx.hasSeptum || ctx.nodes.some(n => n.id === 'sink_septum');
 
     roots.forEach((root, idx) => {
-      const busX = 0.73 + (idx % 3) * 0.018;
+      const busX = 0.74 + (idx % 3) * 0.022;
       if (ctx.hasBattery || ctx.gates.length > 0) {
         const isHigh = root.id === finalGate?.id ? ctx.primaryActive : root.isHigh;
         wires.push({
@@ -192,7 +199,7 @@ export class CircuitWireRouter {
             { x: root.x + 0.06, y: root.y },
             { x: busX, y: root.y },
             { x: busX, y: 0.38 },
-            { x: 0.82, y: 0.38 }
+            { x: 0.88, y: 0.38 }
           ]
         });
       }
@@ -208,9 +215,9 @@ export class CircuitWireRouter {
         color: ctx.primaryActive ? '#818cf8' : '#334155',
         path: [
           { x: finalGate.x + 0.06, y: finalGate.y },
-          { x: 0.77, y: finalGate.y },
-          { x: 0.77, y: 0.68 },
-          { x: 0.82, y: 0.68 }
+          { x: 0.78, y: finalGate.y },
+          { x: 0.78, y: 0.68 },
+          { x: 0.88, y: 0.68 }
         ]
       });
     }
