@@ -131,46 +131,46 @@ const bodyCtx = bodyBuf.getContext('2d');
 
 const SCENES = {
   predation: {
-    mapKey: 'r9', burstKey: 'mature', title: '1. Predation — Lytic Trophic Strike',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 5, title: '1. Predation — Lytic Trophic Strike',
     desc: 'Crimson predator entities lock onto neighboring prey colonies and fire directional <strong>Catabolic Siphon Beams</strong>—visibly draining golden energy packets from prey into the predator across the basalt canyon.',
     legend: [['#fb7185','Predator & Siphon Ray'],['#38bdf8','Prey Colony'],['#fde047','Drained Energy Packets']],
-    defaultCam: { yaw: 0.72, pitch: 0.50, dist: 19, tx: -3.0, ty: 0.5, tz: 3.5 }
+    defaultCam: { yaw: 0.68, pitch: 0.50, dist: 16.5, tx: -4.8, ty: 0.5, tz: -2.2 }
   },
   endosymbiosis: {
-    mapKey: 'r9', burstKey: 'mature', title: '2. Endosymbiosis — 127–140 mV Organelle Powerhouse',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 4, title: '2. Endosymbiosis — 127–140 mV Organelle Powerhouse',
     desc: 'A host multicellular organism stably inherits <strong>luminous golden endosymbiotic organelles</strong> inside its translucent cuticle—breaking past the 100 mV bioenergetic ceiling to power multi-gate neural logic at 4× catalytic yield.',
-    legend: [['#c084fc','Host Multicellular Cuticle'],['#facc15','Internal Golden Organelle Powerplants'],['#7dd3fc','Powered Internal Nerve Spine']],
-    defaultCam: { yaw: 0.65, pitch: 0.48, dist: 14.5, tx: -9.5, ty: 0.3, tz: -1.5 }
+    legend: [['#c084fc','Host Multicellular Cuticle'],['#facc15','Internal Golden Organelle Powerplants (120–140 mV)'],['#7dd3fc','Powered Internal Nerve Spine']],
+    defaultCam: { yaw: 0.65, pitch: 0.48, dist: 14.2, tx: -9.5, ty: 0.3, tz: -1.5 }
   },
   parasitism: {
-    mapKey: 'r9', burstKey: 'mature', title: '3. Parasitism & Vampiric Kleptoplasty',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 3, title: '3. Parasitism & Vampiric Kleptoplasty',
     desc: 'A lean violet-magenta parasite latches onto the flank of a larger emerald-cyan host colony, extending a targeted <strong>parasitic leeching filament</strong> to siphon metabolic energy and steal catalytic organelles.',
     legend: [['#e879f9','Parasitic Kleptoplast Entity'],['#34d399','Larger Host Colony'],['#f43f5e','Parasitic Leeching Filament']],
-    defaultCam: { yaw: 0.85, pitch: 0.46, dist: 16.5, tx: -4.5, ty: 0.4, tz: 1.5 }
+    defaultCam: { yaw: 0.78, pitch: 0.46, dist: 12.8, tx: -9.5, ty: 0.4, tz: 0.8 }
   },
   grn: {
-    mapKey: 'r9', burstKey: 'mature', title: '4. Large GRN-Patterned Organism — Specialized Organs',
+    mapKey: 'r9', burstKey: 'mature', startFrame: 4, title: '4. Large GRN-Patterned Organism — Specialized Organs',
     desc: '<strong>One single macro-organism with ONE shared 1D DNA tape</strong> differentiates into specialized internal organs via local GRN operons: outer armored <strong>Somatic Shield</strong> wall, warm amber <strong>Trophocyte</strong> feeders, and luminous violet <strong>Pacemaker</strong> core. Zoom in and click different cells to compare their GRN-filtered netlists!',
     legend: [['#38bdf8','Outer Somatic Shield Wall'],['#f59e0b','Inner Trophocyte Feeders'],['#c084fc','Pacemaker / Neural Organ']],
-    defaultCam: { yaw: 0.60, pitch: 0.54, dist: 23, tx: 1.0, ty: 0.4, tz: 1.0 }
+    defaultCam: { yaw: 0.62, pitch: 0.54, dist: 19.5, tx: -2.0, ty: 0.4, tz: 0.2 }
   },
   nerves: {
-    mapKey: 'nerv', burstKey: 'nerv', title: '5. Directional Nervous System (88 Real Bioelectric Pulses)',
+    mapKey: 'nerv', burstKey: 'nerv', startFrame: 2, title: '5. Directional Nervous System (88 Real Bioelectric Pulses)',
     desc: 'Real <code>SimulationWorld</code> execution of a <code>SYNAPSE_PULSE + PORIN_SYNAPSE_RX</code> neural organism: segments rest quietly in dark slate until the sensory head detects vent flux—triggering a <strong>crisp electric-cyan bioelectric wave</strong> racing down the interior nerve spine in concert!',
     legend: [['#38bdf8','Active Electric-Cyan Nerve Wave'],['#1e3a5f','Quiet Resting Nerve Cord'],['#f8fafc','Sensory Head Receptor']],
-    defaultCam: { yaw: 0.62, pitch: 0.46, dist: 13.5, tx: 0.2, ty: 0.4, tz: 0.2 }
+    defaultCam: { yaw: 0.55, pitch: 0.48, dist: 11.8, tx: 0.1, ty: 0.5, tz: -0.2 }
   },
   movement: {
-    mapKey: 'move', burstKey: 'move', title: '6. Coordinated Flatworm Locomotion (38 Real Contractile Steps)',
+    mapKey: 'move', burstKey: 'move', startFrame: 3, title: '6. Coordinated Flatworm Locomotion (38 Real Contractile Steps)',
     desc: 'Real <code>SimulationWorld</code> execution of a bonded <code>Vermisilica</code> crawler (38 real <code>contractileEvents</code> + 42 real nerve pulses): watch ONE smooth, tapered segmented flatworm flash its cyan nerve spine, compress its <strong>amber contractile muscle bands</strong>, and physically glide across the 3D basalt canyon leaving a soft wake!',
     legend: [['#34d399','Tapered Flatworm Cuticle'],['#f97316','Amber Contractile Muscle Bands'],['#38bdf8','Coordinated Nerve Wave + Wake']],
-    defaultCam: { yaw: 0.58, pitch: 0.46, dist: 12.5, tx: -0.5, ty: 0.4, tz: 1.2 }
+    defaultCam: { yaw: 0.52, pitch: 0.44, dist: 10.5, tx: -4.4, ty: 1.2, tz: -8.6 }
   }
 };
 
 const params = new URLSearchParams(location.search);
 let activeScene = params.get('sc') && SCENES[params.get('sc')] ? params.get('sc') : 'predation';
-let playing = true, frameIdx = 0, lastStep = 0;
+let playing = params.get('freeze') !== '1', frameIdx = 0, lastStep = 0;
 let selectedCellId = null;
 let cam = { ...SCENES[activeScene].defaultCam, dragging: false, lx: 0, ly: 0, moved: false };
 let hitTargets = [];
@@ -273,10 +273,10 @@ function renderScene(timeSec) {
     ctx.lineWidth = item.isVent ? 1.8 : 0.6; ctx.stroke();
   }
 
-  // 2. Group real cells into macro-organisms (for nerves & movement, group connected cells into ONE cohesive creature!)
+  // 2. Group real cells into macro-organisms (for nerves & movement, unify adjacent segments into ONE cohesive creature!)
   const groupMap = new Map();
   for (const c of frame.cells) {
-    const gid = (activeScene === 'movement' || activeScene === 'nerves') ? ('body:' + c.clade) : (c.syn || ('solo:' + c.id));
+    const gid = (activeScene === 'movement' || activeScene === 'nerves') ? 'body:unified' : (c.syn || ('solo:' + c.id));
     if (!groupMap.has(gid)) groupMap.set(gid, []);
     groupMap.get(gid).push(c);
   }
@@ -285,7 +285,11 @@ function renderScene(timeSec) {
   })).sort((a, b) => b.members.length - a.members.length);
 
   if (!selectedCellId || !frame.cells.some(c => c.id === selectedCellId)) {
-    const pick = frame.cells.find(c => c.org > 0) || frame.cells.find(c => c.synFire) || frame.cells[0];
+    const pick = activeScene === 'grn'
+      ? (frame.cells.find(c => /Pacemaker/i.test(c.role)) || frame.cells.find(c => /Trophocyte/i.test(c.role)) || frame.cells[0])
+      : activeScene === 'endosymbiosis'
+      ? (frame.cells.find(c => c.e >= 135) || frame.cells.find(c => c.org > 0) || frame.cells[0])
+      : (frame.cells.find(c => c.synFire) || frame.cells.find(c => c.org > 0) || frame.cells[0]);
     selectedCellId = pick ? pick.id : null;
   }
 
@@ -335,8 +339,8 @@ function renderScene(timeSec) {
       for (const item of projected) {
         const r = Math.max(5, item.pr.scale * (grp.isMulti ? 0.78 : 0.56)) + pad;
         bodyCtx.beginPath(); bodyCtx.arc(item.pr.x, item.pr.y, r, 0, Math.PI * 2); bodyCtx.fill();
-        for (const [dq, dr] of [[1,0],[0,1],[-1,1],[1,-1],[-1,0],[0,-1]]) {
-          const nb = byKey.get((item.cell.q + dq) + ',' + (item.cell.r + dr) + ',' + item.cell.z);
+        for (const [dq, dr, dz] of [[1,0,0],[0,1,0],[-1,1,0],[1,-1,0],[-1,0,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+          const nb = byKey.get((item.cell.q + dq) + ',' + (item.cell.r + dr) + ',' + (item.cell.z + dz));
           if (!nb) continue;
           bodyCtx.lineWidth = Math.max(8, (item.pr.scale + nb.pr.scale) * 0.68) + pad * 2;
           bodyCtx.beginPath(); bodyCtx.moveTo(item.pr.x, item.pr.y); bodyCtx.lineTo(nb.pr.x, nb.pr.y); bodyCtx.stroke();
@@ -345,19 +349,30 @@ function renderScene(timeSec) {
     }
     ctx.save(); ctx.globalAlpha = lod.macroSkinAlpha; ctx.drawImage(bodyBuf, 0, 0, w, h); ctx.restore();
 
-    // B. Internal Organs, Nerve Spine & Contractile Muscle Bands (Clearly visible at Meso & Micro!)
+    // B. Individual Cells (Faint at Macro, Crisp & Clickable at Micro)
+    ctx.save();
+    for (const item of projected) {
+      const isSel = item.cell.id === selectedCellId;
+      ctx.globalAlpha = isSel ? 1.0 : (activeScene === 'grn' ? Math.min(0.45, lod.cellAlpha) : lod.cellAlpha);
+      const rC = Math.max(3.5, item.pr.scale * 0.42);
+      ctx.fillStyle = '#071122'; ctx.beginPath(); ctx.arc(item.pr.x, item.pr.y, rC, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isSel ? '#ffffff' : grp.color; ctx.lineWidth = isSel ? 2.4 : 1.2; ctx.stroke();
+    }
+    ctx.restore();
+
+    // C. Internal Organs, Nerve Spine & Contractile Muscle Bands (Rendered crisply ON TOP at Meso & Micro!)
     if (lod.organAlpha > 0.08 && grp.isMulti) {
       ctx.save(); ctx.globalAlpha = lod.organAlpha; ctx.lineCap = 'round';
       for (const item of projected) {
-        for (const [dq, dr] of [[1,0],[0,1],[-1,1]]) {
-          const nb = byKey.get((item.cell.q + dq) + ',' + (item.cell.r + dr) + ',' + item.cell.z);
+        for (const [dq, dr, dz] of [[1,0,0],[0,1,0],[-1,1,0],[0,0,1]]) {
+          const nb = byKey.get((item.cell.q + dq) + ',' + (item.cell.r + dr) + ',' + (item.cell.z + dz));
           if (!nb) continue;
           // Movement scene: longitudinal AMBER contractile muscle bands flanking the body!
           if (activeScene === 'movement') {
             const dx = nb.pr.x - item.pr.x, dy = nb.pr.y - item.pr.y, len = Math.max(1, Math.hypot(dx, dy));
-            const nx = -dy / len * 6, ny = dx / len * 6;
-            ctx.strokeStyle = (item.cell.move || nb.cell.move) ? '#f97316' : 'rgba(249,115,22,0.55)';
-            ctx.lineWidth = (item.cell.move || nb.cell.move) ? 4.2 : 2.5;
+            const nx = -dy / len * 7, ny = dx / len * 7;
+            ctx.strokeStyle = (item.cell.move || nb.cell.move) ? '#f97316' : 'rgba(249,115,22,0.65)';
+            ctx.lineWidth = (item.cell.move || nb.cell.move) ? 5.0 : 3.0;
             for (const sgn of [-1, 1]) {
               ctx.beginPath();
               ctx.moveTo(item.pr.x + nx * sgn, item.pr.y + ny * sgn);
@@ -367,13 +382,13 @@ function renderScene(timeSec) {
           }
           // Internal Cyan Nerve Spine (calm dark slate when idle, electric cyan pulse when synFire!)
           const pulseOn = item.cell.synFire || nb.cell.synFire;
-          ctx.strokeStyle = pulseOn ? '#38bdf8' : 'rgba(148,163,184,0.35)';
-          ctx.lineWidth = pulseOn ? Math.max(3.2, (item.pr.scale + nb.pr.scale) * 0.14) : 1.6;
+          ctx.strokeStyle = pulseOn ? '#38bdf8' : 'rgba(148,163,184,0.38)';
+          ctx.lineWidth = pulseOn ? Math.max(3.6, (item.pr.scale + nb.pr.scale) * 0.16) : 1.6;
           ctx.beginPath(); ctx.moveTo(item.pr.x, item.pr.y); ctx.lineTo(nb.pr.x, nb.pr.y); ctx.stroke();
           if (pulseOn) {
             const ptT = (timeSec * 2.4) % 1;
             const px = item.pr.x + (nb.pr.x - item.pr.x) * ptT, py = item.pr.y + (nb.pr.y - item.pr.y) * ptT;
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 4.0, 0, Math.PI * 2); ctx.fill();
           }
         }
       }
@@ -381,34 +396,27 @@ function renderScene(timeSec) {
       for (const item of projected) {
         const isFeed = /Trophocyte|Feeder/i.test(item.cell.role);
         const isPace = /Pacemaker/i.test(item.cell.role);
-        if (isFeed || isPace || item.cell.org > 0) {
-          ctx.fillStyle = isFeed ? '#f59e0b' : (isPace ? '#c084fc' : '#facc15');
-          ctx.beginPath(); ctx.arc(item.pr.x, item.pr.y, Math.max(4, item.pr.scale * 0.34), 0, Math.PI * 2); ctx.fill();
-          if (item.cell.org > 0) {
-            ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6; ctx.stroke();
-          }
+        const showOrg = activeScene === 'grn' ? (isFeed || isPace) : (activeScene === 'endosymbiosis' ? (item.cell.org > 0 || item.cell.e >= 120) : (isFeed || isPace || item.cell.org > 0));
+        if (showOrg) {
+          const rOrg = Math.max(5, item.pr.scale * (activeScene === 'grn' ? 0.44 : 0.36));
+          ctx.fillStyle = isPace ? '#c084fc' : (isFeed ? '#f59e0b' : '#facc15');
+          ctx.beginPath(); ctx.arc(item.pr.x, item.pr.y, rOrg, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isPace ? '#f3e8ff' : (isFeed ? '#fef3c7' : '#fef08a'); ctx.lineWidth = 2.0; ctx.stroke();
+        }
+        const showMv = (activeScene === 'endosymbiosis')
+          ? (item.cell.e >= 120 && item.pr.scale > 18)
+          : (lod.t > 0.58 && item.pr.scale * 0.42 > 11);
+        if (showMv) {
+          ctx.fillStyle = activeScene === 'endosymbiosis' ? '#04101f' : '#f8fafc';
+          ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+          ctx.fillText(item.cell.e + 'mV', item.pr.x, item.pr.y + 3.5); ctx.textAlign = 'left';
         }
       }
       // Sensory Head indicator
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(headItem.pr.x, headItem.pr.y, Math.max(3.5, headItem.pr.scale * 0.22), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(headItem.pr.x, headItem.pr.y, Math.max(4, headItem.pr.scale * 0.22), 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-
-    // C. Individual Cells (Faint at Macro, Crisp & Clickable at Micro)
-    ctx.save();
-    for (const item of projected) {
-      const isSel = item.cell.id === selectedCellId;
-      ctx.globalAlpha = isSel ? 1.0 : lod.cellAlpha;
-      const rC = Math.max(3.5, item.pr.scale * 0.42);
-      ctx.fillStyle = '#071122'; ctx.beginPath(); ctx.arc(item.pr.x, item.pr.y, rC, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = isSel ? '#ffffff' : grp.color; ctx.lineWidth = isSel ? 2.4 : 1.2; ctx.stroke();
-      if (lod.t > 0.58 && rC > 10) {
-        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
-        ctx.fillText(item.cell.e + 'mV', item.pr.x, item.pr.y + 3.5); ctx.textAlign = 'left';
-      }
-    }
-    ctx.restore();
   }
 
   // 4. Vivid Volumetric Hydrothermal Vent Plumes
@@ -428,13 +436,21 @@ function renderScene(timeSec) {
   // 5. Vivid Predation Siphon Beams & Parasitic Leeching Filaments (Real predationEvents!)
   const drainT = (timeSec * 1.9) % 1;
   for (const [predC, preyC] of frame.events.pred) {
-    const p1 = project3D(axialTo3D(predC[0], predC[1], predC[2] + 0.6), w, h);
-    const p2 = project3D(axialTo3D(preyC[0], preyC[1], preyC[2] + 0.6), w, h);
+    const p1 = project3D(axialTo3D(predC[0], predC[1], predC[2] + 0.65), w, h);
+    const p2 = project3D(axialTo3D(preyC[0], preyC[1], preyC[2] + 0.65), w, h);
     if (p1 && p2) {
-      ctx.strokeStyle = activeScene === 'parasitism' ? '#e879f9' : '#fb7185';
-      ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      const beamCol = activeScene === 'parasitism' ? '#e879f9' : '#fb7185';
+      // Highlight predator cell & prey target ring
+      ctx.strokeStyle = beamCol; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(p1.x, p1.y, Math.max(9, p1.scale * 0.52), 0, Math.PI * 2); ctx.stroke();
+      // Glowing siphon beam
+      ctx.save(); ctx.shadowColor = beamCol; ctx.shadowBlur = 12;
+      ctx.strokeStyle = beamCol; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.restore();
       const dx = p2.x + (p1.x - p2.x) * drainT, dy = p2.y + (p1.y - p2.y) * drainT;
-      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(dx, dy, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
     }
   }
 
@@ -507,7 +523,7 @@ function renderDrawer(frame, timeSec) {
 }
 
 function selectScene(scId) {
-  activeScene = scId; frameIdx = 0; selectedCellId = null; lastKey = ''; wormWake.length = 0;
+  activeScene = scId; frameIdx = SCENES[scId].startFrame || 0; selectedCellId = null; lastKey = ''; wormWake.length = 0;
   cam = { ...SCENES[scId].defaultCam, dragging: false, lx: 0, ly: 0, moved: false };
   document.querySelectorAll('#sceneTabs button').forEach(b => b.classList.toggle('active', b.dataset.sc === scId));
 }
