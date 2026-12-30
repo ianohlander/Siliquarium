@@ -196,12 +196,13 @@ function drawReticle(ctx, x, y, r, color = '#ffffff') {
 }
 
 // ============================================================================
-// WIDE-CHANNEL, ZERO-HUG, 1:1 INSTANCE-INDEXED NETLIST ROUTER!
-// Explicit >= 18px horizontal lead-in/lead-out stubs, compact 36x20px gates,
-// generous open routing channels, and zero clipped labels!
+// AUTHENTIC STACK-AST TOPOLOGICAL NETLIST BUILDER (Mirrors PoreWorkshop.ts!)
+// - STRICT ARITY: Unary NOT has STRICTLY 1 input; Binary AND/OR/XOR have STRICTLY 2 inputs!
+// - ZERO DANGLING GATES: Every gate has valid inputs AND feeds forward to a downstream gate or output sink!
+// - TOPOLOGICAL COLUMNS: Every gate is placed at depth = 1 + max(child depths), flowing strictly left -> right!
 // ============================================================================
 function buildWideChannelNetlist(tapeObj, ops, isOrg) {
-  const inputs = [], gates = [], sinks = [];
+  const porins = [], rawGates = [], sinks = [];
   const seenIn = new Set(), seenOut = new Set();
   const IN_RX = /^(STREAM_|TOXIN_|ELECTRO_REDOX|PHOTON_IR|BARO_ACOUSTIC|MECHANO_TOUCH|SYNAPSE_RX|CHEMO_)/i;
   const GATE_RX = /^(AND|OR|NOT|NAND|NOR|XOR|XNOR)$/i;
@@ -210,61 +211,109 @@ function buildWideChannelNetlist(tapeObj, ops, isOrg) {
   (tapeObj?.codons || []).forEach((cd, cIdx) => {
     if (!isOrg && ops && ops[cd.opId] === false) return;
     const lbl = (cd.l || '').trim();
-    if (!lbl || /^INTRON|STOP|START|OP_REG/i.test(lbl)) return;
+    if (!lbl || /^INTRON|STOP|START|OP_REG|SILENT/i.test(lbl)) return;
     if (IN_RX.test(lbl)) {
-      if (!seenIn.has(lbl)) { seenIn.add(lbl); inputs.push({ label: lbl, cIdx, col: lbl === 'SYNAPSE_RX' ? '#38bdf8' : (lbl === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
+      if (!seenIn.has(lbl)) { seenIn.add(lbl); porins.push({ id: 'in_' + porins.length, type: 'porin', label: lbl, cIdx, col: lbl === 'SYNAPSE_RX' ? '#38bdf8' : (lbl === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
     } else if (GATE_RX.test(lbl)) {
-      gates.push({ label: lbl, cIdx, col: (lbl === 'NOT' || lbl === 'NAND') ? '#fb7185' : '#38bdf8' });
+      rawGates.push({ id: 'g_' + rawGates.length, type: 'gate', label: lbl, isUnary: lbl === 'NOT', cIdx, col: (lbl === 'NOT' || lbl === 'NAND') ? '#fb7185' : '#38bdf8', depth: 1 });
     } else if (OUT_RX.test(lbl)) {
-      if (!seenOut.has(lbl)) { seenOut.add(lbl); sinks.push({ label: lbl, cIdx, col: lbl === 'CONTRACTILE' ? '#f97316' : (lbl === 'SYNAPSE_TX' ? '#38bdf8' : (lbl === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
+      if (!seenOut.has(lbl)) { seenOut.add(lbl); sinks.push({ id: 'out_' + sinks.length, type: 'sink', label: lbl, cIdx, col: lbl === 'CONTRACTILE' ? '#f97316' : (lbl === 'SYNAPSE_TX' ? '#38bdf8' : (lbl === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
     }
   });
-  if (inputs.length === 0) inputs.push({ label: 'REDOX_IN', cIdx: -1, col: '#f59e0b' });
-  if (sinks.length === 0) sinks.push({ label: 'BATTERY', cIdx: -1, col: '#34d399' });
+  if (porins.length === 0) porins.push({ id: 'in_0', type: 'porin', label: 'REDOX_IN', cIdx: -1, col: '#f59e0b' });
+  if (sinks.length === 0) sinks.push({ id: 'out_0', type: 'sink', label: 'BATTERY', cIdx: -1, col: '#34d399' });
 
-  const spaceY = (arr) => arr.map((it, i) => ({ ...it, y: arr.length === 1 ? 0.50 : 0.16 + (i / (arr.length - 1)) * 0.68 }));
-  // Generous outer margins (0.27 left, 0.75 right) so ELECTRO_REDOX & CONTRACTILE NEVER clip!
-  const inNodes = spaceY(inputs).map((n, i) => ({ id: 'in_' + i, type: 'porin', x: 0.27, ...n }));
-  const outNodes = spaceY(sinks).map((n, i) => ({ id: 'out_' + i, type: 'sink', x: 0.75, ...n }));
-
-  const gateNodes = [];
-  let s1 = [], s2 = [];
-  if (gates.length <= 2 && gates.length > 0) {
-    s1 = spaceY(gates).map((g, i) => ({ id: 'g1_' + i, type: 'gate', x: 0.51, ...g }));
-    gateNodes.push(...s1);
-  } else if (gates.length > 2) {
-    const mid = Math.ceil(gates.length / 2);
-    s1 = spaceY(gates.slice(0, mid)).map((g, i) => ({ id: 'g1_' + i, type: 'gate', x: 0.43, ...g }));
-    s2 = spaceY(gates.slice(mid)).map((g, i) => ({ id: 'g2_' + i, type: 'gate', x: 0.60, ...g }));
-    gateNodes.push(...s1, ...s2);
-  }
-
-  // Smooth cubic Bezier / wide-stub channel routing so wires NEVER hug gate box borders!
-  const wires = [];
-  const addWire = (from, to, col, pinOffY = 0) => {
-    const fx = from.x + (from.type === 'gate' ? 0.045 : 0.015);
-    const tx = to.x - (to.type === 'gate' ? 0.045 : 0.015);
-    const fy = from.y, ty = to.y + pinOffY;
-    wires.push({ fromCIdx: from.cIdx, toCIdx: to.cIdx, col, fx, fy, tx, ty });
+  // 1. Build authentic Stack-AST (mirrors PoreWorkshop.ts stack evaluation!)
+  const stack = [];
+  const edges = []; // { from, to, pin: 'A'|'B'|'OUT', col }
+  const usedPorins = new Set();
+  let porinCursor = 0;
+  const nextPorin = () => {
+    const p = porins[porinCursor % porins.length];
+    porinCursor++;
+    usedPorins.add(p.id);
+    return p;
   };
 
-  if (s1.length === 0) {
-    inNodes.forEach((inp, i) => addWire(inp, outNodes[i % outNodes.length], inp.col, 0));
-  } else {
-    const pinMap = new Map();
-    inNodes.forEach((inp, i) => {
-      const g = s1[i % s1.length];
-      const cnt = pinMap.get(g.id) || 0; pinMap.set(g.id, cnt + 1);
-      addWire(inp, g, inp.col, (cnt % 2 === 0 ? -0.024 : 0.024) * (inNodes.length > s1.length ? 1 : 0));
-    });
-    let exitG = s1;
-    if (s2.length > 0) {
-      s1.forEach((g1, i) => addWire(g1, s2[i % s2.length], g1.col, (i % 2 === 0 ? -0.024 : 0.024)));
-      exitG = s2;
+  for (let i = 0; i < rawGates.length; i++) {
+    const g = rawGates[i];
+    const remainingBinary = rawGates.slice(i + 1).filter(x => !x.isUnary).length;
+    if (g.isUnary) {
+      // STRICTLY 1 INPUT for NOT gate!
+      const src = stack.length > 0 ? stack.pop() : nextPorin();
+      g.depth = (src.type === 'gate' ? src.depth : 0) + 1;
+      edges.push({ from: src, to: g, pin: 'A', col: src.col });
+      stack.push(g);
+    } else {
+      // STRICTLY 2 INPUTS for binary gates (AND/OR/NAND/NOR/XOR)!
+      let srcA, srcB;
+      if (stack.length >= 2 && remainingBinary === 0) {
+        srcB = stack.pop();
+        srcA = stack.pop();
+      } else if (stack.length >= 2 && stack.length > remainingBinary + 1) {
+        srcB = stack.pop();
+        srcA = stack.pop();
+      } else if (stack.length === 1 && remainingBinary === 0) {
+        srcA = stack.pop();
+        srcB = nextPorin();
+      } else if (stack.length >= 1 && remainingBinary >= 1 && stack.length >= 2) {
+        srcA = stack.pop();
+        srcB = nextPorin();
+      } else {
+        srcA = nextPorin();
+        srcB = nextPorin();
+      }
+      g.depth = Math.max(srcA.type === 'gate' ? srcA.depth : 0, srcB.type === 'gate' ? srcB.depth : 0) + 1;
+      edges.push({ from: srcA, to: g, pin: 'A', col: srcA.col });
+      edges.push({ from: srcB, to: g, pin: 'B', col: srcB.col });
+      stack.push(g);
     }
-    outNodes.forEach((snk, i) => addWire(exitG[i % exitG.length], snk, snk.col, 0));
   }
-  return { nodes: [...inNodes, ...gateNodes, ...outNodes], wires };
+
+  // 2. Connect EVERY remaining AST root on the stack to output sinks (ZERO unfinished dead-end gates!)
+  const roots = stack.length > 0 ? stack : [nextPorin()];
+  if (roots.length === 1) {
+    sinks.forEach(snk => edges.push({ from: roots[0], to: snk, pin: 'OUT', col: snk.col }));
+  } else {
+    // Wire every root to a sink so NO gate ever terminates in mid-air!
+    roots.forEach((rt, idx) => {
+      const snk = sinks[idx % sinks.length];
+      edges.push({ from: rt, to: snk, pin: 'OUT', col: snk.col });
+    });
+    // Ensure any extra sinks also receive a root drive
+    for (let s = roots.length; s < sinks.length; s++) {
+      edges.push({ from: roots[s % roots.length], to: sinks[s], pin: 'OUT', col: sinks[s].col });
+    }
+  }
+
+  // Keep only porins actually bound into the active circuit so zero orphan porins float around!
+  const activePorins = porins.filter(p => usedPorins.has(p.id));
+  const maxDepth = rawGates.reduce((m, g) => Math.max(m, g.depth), 0);
+
+  // 3. Assign clean topological X/Y coordinates with generous outer label margins!
+  const xIn = 0.25, xOut = 0.77;
+  const spaceY = (arr) => arr.forEach((it, i) => { it.y = arr.length === 1 ? 0.50 : 0.16 + (i / (arr.length - 1)) * 0.68; });
+  activePorins.forEach(p => { p.x = xIn; });
+  sinks.forEach(s => { s.x = xOut; });
+  spaceY(activePorins);
+  spaceY(sinks);
+
+  for (let d = 1; d <= maxDepth; d++) {
+    const colGates = rawGates.filter(g => g.depth === d);
+    const colX = xIn + (d / (maxDepth + 1)) * (xOut - xIn);
+    colGates.forEach(g => { g.x = colX; });
+    spaceY(colGates);
+  }
+
+  // 4. Convert edges into smooth Bezier wires with exact unary-center vs binary-top/bottom pin offsets!
+  const wires = edges.map(e => {
+    const fx = e.from.x + (e.from.type === 'gate' ? 0.044 : 0.015);
+    const tx = e.to.x - (e.to.type === 'gate' ? 0.044 : 0.015);
+    const pinOff = (e.to.type === 'gate' && !e.to.isUnary) ? (e.pin === 'A' ? -0.025 : 0.025) : 0;
+    return { fromCIdx: e.from.cIdx, toCIdx: e.to.cIdx, col: e.col, fx, fy: e.from.y, tx, ty: e.to.y + pinOff };
+  });
+
+  return { nodes: [...activePorins, ...rawGates, ...sinks], wires };
 }
 
 function renderScene(timeSec) {
