@@ -58,10 +58,10 @@
   .zoom-bar { flex: 1; height: 5px; background: #16243d; border-radius: 999px; overflow: hidden; }
   .zoom-fill { height: 100%; background: linear-gradient(90deg, #34d399, #38bdf8, #c084fc); }
   .empty-banner {
-    position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: none;
+    position: absolute; right: 14px; top: 12px; display: none;
     background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(250,204,21,0.55); border-radius: 8px;
-    padding: 7px 14px; font-size: 11.5px; font-weight: 700; color: #fde68a; pointer-events: none;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    padding: 7px 13px; font-size: 11px; font-weight: 700; color: #fde68a; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55); max-width: 410px;
   }
   .cam-bar {
     position: absolute; left: 14px; bottom: 14px; display: flex; gap: 5px; flex-wrap: wrap;
@@ -339,18 +339,20 @@ function drawReticle(ctx, x, y, r, color = '#ffffff', dashed = false) {
 function buildCleanNetlistFromDNA(tapeObj, ops, isOrganelle) {
   const inputs = [], gates = [], sinks = [];
   const seenIn = new Set(), seenOut = new Set();
-  const colMap = {
-    PORIN: '#f59e0b', GATE: '#38bdf8', SINK: '#34d399', ACTUATOR: '#f97316', REGULATORY: '#c084fc'
-  };
+  const IN_RX = /^(STREAM_|TOXIN_|ELECTRO_REDOX|PHOTON_IR|BARO_ACOUSTIC|MECHANO_TOUCH|SYNAPSE_RX|CHEMO_)/i;
+  const GATE_RX = /^(AND|OR|NOT|NAND|NOR|XOR|XNOR)$/i;
+  const OUT_RX = /^(BATTERY|SEPTUM|SYNAPSE_TX|CONTRACTILE|MORPHOGEN|EPS|SPORE|LYSIS|CHELATOR|SIPHON)/i;
+
   for (const cd of (tapeObj?.codons || [])) {
     if (!isOrganelle && ops && ops[cd.opId] === false) continue;
-    if (cd.cat === 'NONCODING' || cd.cat === 'REGULATORY') continue;
-    if (cd.cat === 'PORIN') {
-      if (!seenIn.has(cd.l)) { seenIn.add(cd.l); inputs.push({ label: cd.l, col: cd.l === 'SYNAPSE_RX' ? '#38bdf8' : (cd.l === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
-    } else if (cd.cat === 'GATE') {
-      gates.push({ label: cd.l, col: cd.l === 'NOT' || cd.l === 'NAND' ? '#fb7185' : '#38bdf8' });
-    } else if (cd.cat === 'SINK' || cd.cat === 'ACTUATOR') {
-      if (!seenOut.has(cd.l)) { seenOut.add(cd.l); sinks.push({ label: cd.l, col: cd.l === 'CONTRACTILE' ? '#f97316' : (cd.l === 'SYNAPSE_TX' ? '#38bdf8' : (cd.l === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
+    const lbl = (cd.l || '').trim();
+    if (!lbl || /^INTRON|STOP|START|OP_REG/i.test(lbl)) continue;
+    if (IN_RX.test(lbl)) {
+      if (!seenIn.has(lbl)) { seenIn.add(lbl); inputs.push({ label: lbl, col: lbl === 'SYNAPSE_RX' ? '#38bdf8' : (lbl === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
+    } else if (GATE_RX.test(lbl)) {
+      gates.push({ label: lbl, col: (lbl === 'NOT' || lbl === 'NAND') ? '#fb7185' : '#38bdf8' });
+    } else if (OUT_RX.test(lbl)) {
+      if (!seenOut.has(lbl)) { seenOut.add(lbl); sinks.push({ label: lbl, col: lbl === 'CONTRACTILE' ? '#f97316' : (lbl === 'SYNAPSE_TX' ? '#38bdf8' : (lbl === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
     }
   }
   if (inputs.length === 0) inputs.push({ label: 'REDOX_IN', col: '#f59e0b' });
