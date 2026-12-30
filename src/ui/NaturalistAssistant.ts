@@ -1638,14 +1638,17 @@ export class NaturalistAssistant {
       badge.style.color = '#000';
     }
 
+    const focalPoreTele = this.currentTelemetry?.pores.find(p => p.coord.equals(exemplar.coord));
+    const liveTaxon = focalPoreTele?.speciesTaxon;
+
     const coordTag = document.getElementById('safari-copilot-coord');
     if (coordTag) coordTag.textContent = `Pore [q:${exemplar.coord.q}, r:${exemplar.coord.r}, z:${exemplar.coord.z}]`;
 
     const title = document.getElementById('safari-copilot-title');
-    if (title) title.textContent = exemplar.title;
+    if (title) title.textContent = liveTaxon ? liveTaxon.commonName : exemplar.title;
 
     const subtitle = document.getElementById('safari-copilot-subtitle');
-    if (subtitle) subtitle.textContent = exemplar.subtitle;
+    if (subtitle) subtitle.textContent = liveTaxon ? `${liveTaxon.binomialName} • ${liveTaxon.commonName}` : exemplar.subtitle;
 
     const desc = document.getElementById('safari-copilot-desc');
     if (desc) {
@@ -1664,7 +1667,6 @@ export class NaturalistAssistant {
     const dossierLink = document.getElementById('safari-btn-dossier') as HTMLAnchorElement | null;
     if (dossierLink) dossierLink.href = exemplar.dossierUrl;
 
-    const focalPoreTele = this.currentTelemetry?.pores.find(p => p.coord.equals(exemplar.coord));
     const displayBattery = focalPoreTele ? focalPoreTele.energy : exemplar.battery;
     const displayMatter = focalPoreTele ? focalPoreTele.matter : exemplar.matter;
 

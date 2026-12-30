@@ -72,7 +72,7 @@ export class ViewModeTurretController {
 
     const zGroup = document.createElement('span');
     zGroup.style.cssText = 'display:none;align-items:center;gap:3px;margin-left:4px;padding-left:6px;border-left:1px solid rgba(148,163,184,0.28);';
-    for (const z of [-1, 0, 1]) {
+    for (const z of [-1, 0, 1, 2]) {
       const zBtn = this.createZButton(z);
       zBtn.addEventListener('click', () => this.setSliceZ(z));
       zGroup.appendChild(zBtn);
@@ -100,7 +100,7 @@ export class ViewModeTurretController {
   private createZButton(z: number): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = `z=${z >= 0 ? '+' + z : z}`;
+    btn.textContent = z === 0 ? 'z=0' : `z=${z > 0 ? '+' + z : z}`;
     btn.setAttribute('data-slice-z', String(z));
     btn.style.cssText = 'padding:2px 6px;border-radius:5px;border:1px solid rgba(56,189,248,0.25);font-size:10px;font-weight:700;cursor:pointer;background:transparent;color:#94a3b8;white-space:nowrap;';
     return btn;

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-30T18:20:28.052Z",
+  "timestamp": "2026-12-30T18:31:31.752Z",
   "totalFiles": 194,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
@@ -32,8 +32,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lineCount": 2164,
-      "overBudget": 1864
+      "lineCount": 2166,
+      "overBudget": 1866
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",

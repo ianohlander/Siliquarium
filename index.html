@@ -9619,11 +9619,20 @@
       min-width: 480px !important;
       flex: 1 1 540px !important;
     }
-    /* Keep Lab drawer clear of the 56px top navigation header at 1280x720 */
+    /* Keep Lab & Studio drawers strictly below the 56px top navigation header at 1280x720 */
+    #lab-drawer,
+    #studio-drawer,
     #lab-flyout,
     .lab-flyout-drawer {
       top: 56px !important;
       height: calc(100vh - 56px) !important;
+    }
+    /* Prevent Studio bottom bar buttons from overflowing 1280px */
+    .studio-ribbon-bar,
+    .studio-bottom-bar,
+    #studio-bottom-status-bar {
+      max-width: 100% !important;
+      flex-wrap: wrap !important;
     }
 
   </style>
@@ -11277,7 +11286,7 @@
           <!-- Live Oscilloscope Waveforms -->
           <div class="autopsy-card" style="flex:1;display:flex;flex-direction:column;">
             <div class="autopsy-card-header">📈 LIVE LOGIC OSCILLOSCOPE</div>
-            <div style="flex:1;position:relative;background:#020612;border:1px solid #1e293b;border-radius:6px;min-height:175px;overflow:hidden;">
+            <div style="flex:1;position:relative;background:#020612;border:1px solid #1e293b;border-radius:6px;min-height:118px;max-height:142px;overflow:hidden;">
               <canvas id="canvas-autopsy-oscilloscope" style="width:100%;height:100%;display:block;"></canvas>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:0.65rem;font-family:monospace;color:#64748b;margin-top:4px;">

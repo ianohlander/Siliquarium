@@ -35,8 +35,8 @@
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
-      "lines": 2164,
-      "overBudget": 1864
+      "lines": 2166,
+      "overBudget": 1866
     },
     {
       "file": "src/ui/ChroniclePlaybackBar.ts",
@@ -285,18 +285,18 @@
       "overBudget": 144
     },
     {
+      "file": "src/ui/NaturalistAssistant.ts",
+      "function": "updateSafariCoPilotDOM",
+      "line": 1627,
+      "lines": 200,
+      "overBudget": 140
+    },
+    {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
       "line": 2115,
       "lines": 200,
       "overBudget": 140
-    },
-    {
-      "file": "src/ui/NaturalistAssistant.ts",
-      "function": "updateSafariCoPilotDOM",
-      "line": 1627,
-      "lines": 198,
-      "overBudget": 138
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
@@ -938,18 +938,18 @@
       "overBudget": 46
     },
     {
+      "file": "src/ui/NaturalistAssistant.ts",
+      "function": "updateSafariCoPilotDOM",
+      "line": 1627,
+      "complexity": 52,
+      "overBudget": 45
+    },
+    {
       "file": "src/main.ts",
       "function": "constructor",
       "line": 155,
       "complexity": 52,
       "overBudget": 45
-    },
-    {
-      "file": "src/ui/NaturalistAssistant.ts",
-      "function": "updateSafariCoPilotDOM",
-      "line": 1627,
-      "complexity": 50,
-      "overBudget": 43
     },
     {
       "file": "src/main.ts",
@@ -2959,7 +2959,7 @@
     {
       "file": "src/ui/NaturalistAssistant.ts",
       "function": "freezeActiveSpecimenToBioBank",
-      "line": 1826,
+      "line": 1828,
       "depth": 4,
       "overBudget": 1
     },

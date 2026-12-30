@@ -279,14 +279,14 @@ export class CircuitMicroscopeView {
       );
 
       const compactTop = 44;
-      const ribbonH = 54;
-      const schematicH = Math.max(150, h - compactTop - ribbonH - 8);
+      const ribbonH = 58;
+      const schematicH = Math.max(120, h - compactTop - ribbonH - 8);
       this.drawSchematicNetlist(
         analysis,
         { x: 10, y: compactTop, width: w - 20, height: schematicH },
         { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv }, edaTape: pore.tapeBitstring, operonStates: pore.operonStates }
       );
-      this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 4, width: w - 20, height: ribbonH });
+      this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 2, width: w - 20, height: ribbonH });
       return;
     }
 
@@ -684,9 +684,9 @@ export class CircuitMicroscopeView {
 
     instructions.forEach((inst, idx) => {
       const cx = x + 8 + idx * codonW;
-      const cy = y + 19;
+      const cy = y + 18;
       const pillW = codonW - 3;
-      const pillH = height - 25;
+      const pillH = Math.max(26, height - 22);
 
       const type = inst.definition.type;
       let label = inst.definition.label;
@@ -771,11 +771,11 @@ export class CircuitMicroscopeView {
       this.ctx.fillStyle = textCol;
       this.ctx.font = this.font(pillW < 44 ? 7.5 : 8.5, 'bold');
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(label, cx + pillW / 2, cy + 14, maxTxtW);
+      this.ctx.fillText(label, cx + pillW / 2, cy + 11, maxTxtW);
 
       this.ctx.fillStyle = isOperonExpressed ? '#94a3b8' : '#64748b';
       this.ctx.font = this.font(7.5, 'normal');
-      this.ctx.fillText(inst.definition.bitPattern, cx + pillW / 2, cy + 28, maxTxtW);
+      this.ctx.fillText(inst.definition.bitPattern, cx + pillW / 2, cy + 22, maxTxtW);
     });
   }
 

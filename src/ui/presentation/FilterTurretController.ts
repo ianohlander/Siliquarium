@@ -37,9 +37,9 @@ export const STAIN_DEFS: readonly IStainDef[] = [
   {
     id: 'bioenergetic',
     shortLabel: '3 BioE',
-    fullName: 'Bioenergetic',
+    fullName: 'Bioenergetic PMF',
     accent: '#facc15',
-    legend: 'PMF Arc: 🔵 Low (1-59 mV) → 🩵 Mid (60-114 mV) → 🟡 Peak (115-140 mV)'
+    legend: '🔵 Low (1-59 mV) → 🩵 Mid (60-114 mV) → 🟡 Peak (115-140 mV)'
   },
   {
     id: 'neuromotor',
