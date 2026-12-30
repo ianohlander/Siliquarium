@@ -359,8 +359,8 @@ function buildCleanNetlistFromDNA(tapeObj, ops, isOrganelle) {
   if (sinks.length === 0) sinks.push({ label: 'BATTERY', col: '#34d399' });
 
   const spaceY = (arr) => arr.map((item, i) => ({ ...item, y: arr.length === 1 ? 0.50 : 0.14 + (i / (arr.length - 1)) * 0.72 }));
-  const inNodes = spaceY(inputs).map((n, i) => ({ id: 'in_' + i, type: 'porin', x: 0.22, ...n }));
-  const outNodes = spaceY(sinks).map((n, i) => ({ id: 'out_' + i, type: 'sink', x: 0.78, ...n }));
+  const inNodes = spaceY(inputs).map((n, i) => ({ id: 'in_' + i, type: 'porin', x: 0.26, ...n }));
+  const outNodes = spaceY(sinks).map((n, i) => ({ id: 'out_' + i, type: 'sink', x: 0.74, ...n }));
 
   // Split gates into 1 or 2 clean horizontal stages so EVERY gate is 100% wired!
   const gateNodes = [];
@@ -372,8 +372,8 @@ function buildCleanNetlistFromDNA(tapeObj, ops, isOrganelle) {
     gateNodes.push(...stage1);
   } else {
     const mid = Math.ceil(gates.length / 2);
-    stage1 = spaceY(gates.slice(0, mid)).map((g, i) => ({ id: 'g1_' + i, type: 'gate', x: 0.43, ...g }));
-    stage2 = spaceY(gates.slice(mid)).map((g, i) => ({ id: 'g2_' + i, type: 'gate', x: 0.60, ...g }));
+    stage1 = spaceY(gates.slice(0, mid)).map((g, i) => ({ id: 'g1_' + i, type: 'gate', x: 0.44, ...g }));
+    stage2 = spaceY(gates.slice(mid)).map((g, i) => ({ id: 'g2_' + i, type: 'gate', x: 0.59, ...g }));
     gateNodes.push(...stage1, ...stage2);
   }
 
@@ -403,19 +403,19 @@ function buildCleanNetlistFromDNA(tapeObj, ops, isOrganelle) {
       inPinCounts.set(g.id, c + 1);
       return [inp, g, inp.col, (c % 2 === 0 ? -0.025 : 0.025) * (inNodes.length > stage1.length ? 1 : 0)];
     });
-    routeChannel(inPairs, 0.27, stage1[0].x - 0.08);
+    routeChannel(inPairs, 0.30, stage1[0].x - 0.075);
 
     // 2. Stage 1 -> Stage 2 (if 2 stages)
     let exitGates = stage1;
     if (stage2.length > 0) {
       const s2Pairs = stage1.map((g1, i) => [g1, stage2[i % stage2.length], g1.col, (i % 2 === 0 ? -0.022 : 0.022)]);
-      routeChannel(s2Pairs, stage1[0].x + 0.075, stage2[0].x - 0.075);
+      routeChannel(s2Pairs, stage1[0].x + 0.068, stage2[0].x - 0.068);
       exitGates = stage2;
     }
 
     // 3. Exit Gates -> Output Sinks (every output gets its own distinct laneX!)
     const outPairs = outNodes.map((snk, i) => [exitGates[i % exitGates.length], snk, snk.col, 0]);
-    routeChannel(outPairs, exitGates[0].x + 0.08, 0.73);
+    routeChannel(outPairs, exitGates[0].x + 0.075, 0.70);
   }
 
   return { nodes: [...inNodes, ...gateNodes, ...outNodes], wires };
@@ -991,9 +991,9 @@ function renderInspector(frame, timeSec, predSet, preySet) {
     } else {
       ctx.fillStyle = nd.col; ctx.strokeStyle = isHov ? '#facc15' : '#f8fafc'; ctx.lineWidth = isHov ? 2.8 : 1.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = isHov ? '#fef08a' : '#e2e8f0'; ctx.font = 'bold 9.5px Segoe UI';
+      ctx.fillStyle = isHov ? '#fef08a' : '#e2e8f0'; ctx.font = 'bold 8.5px Segoe UI';
       ctx.textAlign = nd.type === 'porin' ? 'right' : 'left';
-      ctx.fillText(nd.label, nd.type === 'porin' ? p.x - 10 : p.x + 10, p.y + 3.5);
+      ctx.fillText(nd.label, nd.type === 'porin' ? p.x - 9 : p.x + 9, p.y + 3);
       ctx.textAlign = 'left';
     }
     ctx.restore();
