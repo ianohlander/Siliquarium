@@ -13,6 +13,7 @@ import { HexCoord3D } from '../../core/spatial/HexCoord3D.js';
 import { PoreState } from '../../core/domain/Pore.js';
 import { IPoreTelemetry, ISimulationTelemetry } from '../../engine/SimulationTelemetry.js';
 import { ProjectCoordFn, TrophicAndBehaviorOverlayRenderer } from './TrophicAndBehaviorOverlayRenderer.js';
+import { CuticleAndFlatwormRenderer } from './CuticleAndFlatwormRenderer.js';
 
 export type FilterTurretStain =
   | 'morphology'
@@ -59,9 +60,13 @@ export class SemanticZoomOrganismRenderer {
     const groups = this.groupBySyncytium(living);
     groups.forEach(members => {
       if (members.length >= 2) {
-        this.drawUnifiedCuticle(sc, members);
+        CuticleAndFlatwormRenderer.drawUnifiedCuticle(sc, members);
       }
     });
+
+    if (sc.stain === 'interactome') {
+      this.drawCarcassReservoirs(sc);
+    }
 
     for (const pore of living) {
       this.drawCellAtScale(sc, pore);
@@ -73,6 +78,26 @@ export class SemanticZoomOrganismRenderer {
     }
   }
 
+  private drawCarcassReservoirs(sc: ISemanticOrganismContext): void {
+    const { ctx, telemetry, project } = sc;
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+    ctx.lineWidth = 1.6;
+    for (const p of telemetry.pores) {
+      if (p.state !== PoreState.CARCASS) continue;
+      const pt = project(p.coord);
+      if (!pt) continue;
+      const r = Math.max(5, pt.scale * 0.36);
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   private groupBySyncytium(pores: readonly IPoreTelemetry[]): Map<string, IPoreTelemetry[]> {
     const map = new Map<string, IPoreTelemetry[]>();
     for (const p of pores) {
@@ -82,92 +107,6 @@ export class SemanticZoomOrganismRenderer {
       map.set(p.syncytiumId, list);
     }
     return map;
-  }
-
-  private drawUnifiedCuticle(sc: ISemanticOrganismContext, members: readonly IPoreTelemetry[]): void {
-    const { ctx, project, stain } = sc;
-    const pts = members
-      .map(m => ({ pore: m, proj: project(m.coord) }))
-      .filter((x): x is { pore: IPoreTelemetry; proj: { x: number; y: number; scale: number } } => x.proj !== null);
-    if (pts.length < 2) return;
-
-    const isContractile = members.some(m => Boolean(m.contractileFired));
-    if (isContractile && (stain === 'morphology' || stain === 'neuromotor')) {
-      this.drawTaperedFlatwormBody(sc, pts);
-      return;
-    }
-
-    const hullColor = stain === 'neuromotor' || stain === 'interactome'
-      ? 'rgba(51, 65, 85, 0.34)'
-      : (stain === 'grn' ? 'rgba(56, 189, 248, 0.24)' : 'rgba(139, 92, 246, 0.26)');
-    const rimColor = stain === 'neuromotor' || stain === 'interactome'
-      ? 'rgba(100, 116, 139, 0.45)'
-      : (stain === 'grn' ? 'rgba(125, 211, 252, 0.65)' : 'rgba(192, 132, 252, 0.55)');
-
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i].proj;
-      const b = pts[i + 1].proj;
-      if (Math.hypot(a.x - b.x, a.y - b.y) > a.scale * 2.2) continue;
-      ctx.strokeStyle = hullColor;
-      ctx.lineWidth = Math.max(14, a.scale * 0.92);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-
-      ctx.strokeStyle = rimColor;
-      ctx.lineWidth = 2.0;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  private drawTaperedFlatwormBody(
-    sc: ISemanticOrganismContext,
-    pts: readonly { pore: IPoreTelemetry; proj: { x: number; y: number; scale: number } }[]
-  ): void {
-    const { ctx, stain, animPhase } = sc;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    // Cohesive tapered green body hull
-    ctx.strokeStyle = stain === 'neuromotor' ? 'rgba(30, 58, 72, 0.72)' : 'rgba(16, 185, 129, 0.62)';
-    ctx.lineWidth = Math.max(18, pts[0].proj.scale * 0.95);
-    ctx.beginPath();
-    pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.proj.x, p.proj.y) : ctx.lineTo(p.proj.x, p.proj.y)));
-    ctx.stroke();
-
-    // Cyan internal nerve spine
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-
-    // Amber transverse contractile muscle bands + eyespots at head
-    for (let i = 0; i < pts.length; i++) {
-      const cur = pts[i].proj;
-      const next = pts[Math.min(pts.length - 1, i + 1)].proj;
-      const ang = Math.atan2(next.y - cur.y, next.x - cur.x) + Math.PI * 0.5;
-      const bandLen = Math.max(6, cur.scale * 0.34);
-      const pulse = 0.75 + 0.25 * Math.sin(animPhase * 2.2 - i * 0.8);
-      ctx.strokeStyle = `rgba(251, 146, 60, ${pulse.toFixed(2)})`;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(cur.x - Math.cos(ang) * bandLen, cur.y - Math.sin(ang) * bandLen);
-      ctx.lineTo(cur.x + Math.cos(ang) * bandLen, cur.y + Math.sin(ang) * bandLen);
-      ctx.stroke();
-    }
-
-    const head = pts[0].proj;
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(head.x - 4, head.y - 3, 2.4, 0, Math.PI * 2);
-    ctx.arc(head.x + 4, head.y - 3, 2.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
   }
 
   private drawCellAtScale(sc: ISemanticOrganismContext, pore: IPoreTelemetry): void {
@@ -186,10 +125,19 @@ export class SemanticZoomOrganismRenderer {
       return;
     }
 
-    const isMuted = stain === 'neuromotor' || stain === 'interactome';
+    if (stain === 'neuromotor') {
+      this.drawNeuromotorCell(ctx, { x: proj.x, y: proj.y, r, pore });
+      return;
+    }
+
+    if (stain === 'interactome') {
+      this.drawInteractomeCell(ctx, { x: proj.x, y: proj.y, r, pore });
+      return;
+    }
+
     ctx.save();
-    ctx.fillStyle = isMuted ? 'rgba(30, 41, 59, 0.55)' : (pore.hasOrganelle ? 'rgba(46, 16, 101, 0.72)' : 'rgba(12, 39, 68, 0.76)');
-    ctx.strokeStyle = isMuted ? 'rgba(100, 116, 139, 0.48)' : (pore.isSyncytium ? '#c084fc' : '#34d399');
+    ctx.fillStyle = pore.hasOrganelle ? 'rgba(46, 16, 101, 0.74)' : 'rgba(12, 39, 68, 0.78)';
+    ctx.strokeStyle = pore.isSyncytium ? '#c084fc' : '#34d399';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
@@ -197,12 +145,60 @@ export class SemanticZoomOrganismRenderer {
     ctx.stroke();
 
     // Micro zoom + Morphology stain: glowing golden mitochondrion organelle pod (clickable in 3D)
-    if (stain === 'morphology' && pore.hasOrganelle && zoomLevel >= 0.45) {
+    if (pore.hasOrganelle && zoomLevel >= 0.45) {
       const ox = proj.x + Math.cos(animPhase * 0.9) * r * 0.16;
       const oy = proj.y + Math.sin(animPhase * 0.9) * r * 0.12;
       const podR = Math.max(4.5, r * 0.42);
       TrophicAndBehaviorOverlayRenderer.drawGoldenOrganellePod(ctx, ox, oy, r);
       this.lastOrganelleTargets.push({ coord: pore.coord, x: ox, y: oy, r: podR });
+    }
+    ctx.restore();
+  }
+
+  private drawNeuromotorCell(
+    ctx: CanvasRenderingContext2D,
+    args: { readonly x: number; readonly y: number; readonly r: number; readonly pore: IPoreTelemetry }
+  ): void {
+    const { x, y, r, pore } = args;
+    const isExcitable = pore.gateCount >= 2 || Boolean(pore.synapsePulseFired || pore.synapsePulseReceived);
+    const isMotor = Boolean(pore.contractileFired || pore.isSyncytium);
+    ctx.save();
+    ctx.fillStyle = isExcitable ? 'rgba(8, 51, 68, 0.85)' : 'rgba(30, 41, 59, 0.65)';
+    ctx.strokeStyle = isExcitable ? '#38bdf8' : '#64748b';
+    ctx.lineWidth = isExcitable ? 2.1 : 1.3;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (isMotor) {
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.55, y);
+      ctx.lineTo(x + r * 0.55, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private drawInteractomeCell(
+    ctx: CanvasRenderingContext2D,
+    args: { readonly x: number; readonly y: number; readonly r: number; readonly pore: IPoreTelemetry }
+  ): void {
+    const { x, y, r, pore } = args;
+    const isPredator = pore.gateCount >= 4;
+    const col = isPredator ? '#fb7185' : (pore.hasOrganelle ? '#facc15' : '#34d399');
+    ctx.save();
+    ctx.fillStyle = isPredator ? 'rgba(136, 19, 55, 0.52)' : (pore.hasOrganelle ? 'rgba(113, 63, 18, 0.45)' : 'rgba(6, 78, 59, 0.52)');
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (pore.hasOrganelle) {
+      TrophicAndBehaviorOverlayRenderer.drawGoldenOrganellePod(ctx, x, y, r * 0.85);
     }
     ctx.restore();
   }
@@ -245,16 +241,19 @@ export class SemanticZoomOrganismRenderer {
     args: { readonly x: number; readonly y: number; readonly r: number; readonly energy: number }
   ): void {
     const { x, y, r, energy } = args;
-    const pct = Math.max(0.06, Math.min(1, energy / 140));
-    const col = energy >= 115 ? '#facc15' : (energy >= 60 ? '#38bdf8' : '#64748b');
+    const pct = Math.max(0.10, Math.min(1, energy / 140));
+    const col = energy >= 115 ? '#facc15' : (energy >= 60 ? '#22d3ee' : '#60a5fa');
     ctx.save();
-    ctx.fillStyle = 'rgba(10, 18, 34, 0.72)';
+    ctx.fillStyle = 'rgba(20, 42, 74, 0.88)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     ctx.strokeStyle = col;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(x, y, r * 0.78, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pct);
     ctx.stroke();

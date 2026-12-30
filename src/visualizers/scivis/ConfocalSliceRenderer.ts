@@ -10,6 +10,7 @@ import { HexCoord3D } from '../../core/spatial/HexCoord3D.js';
 import { PoreState } from '../../core/domain/Pore.js';
 import { ISimulationTelemetry, IPoreTelemetry } from '../../engine/SimulationTelemetry.js';
 import { LensViewMode } from '../../engine/kinematics/ColonyKinematicsRecorder.js';
+import { FilterTurretStain } from './SemanticZoomOrganismRenderer.js';
 
 export type SpatialViewMode = '3d-rov' | 'z-slice';
 
@@ -21,6 +22,7 @@ export interface IConfocalSliceRenderContext {
   readonly sliceZ: number;
   readonly selectedCoord: HexCoord3D | null;
   readonly lensMode: LensViewMode;
+  readonly activeStain?: FilterTurretStain;
   readonly animPhase: number;
 }
 
@@ -61,8 +63,8 @@ export class ConfocalSliceRenderer {
 
     this.drawSlicePlane({ rc, slicePores, cx, cy, hexSize });
     this.drawCrossSection({ rc, leftX: splitX + 12, panelW: width - splitX - 24, radius });
-    this.drawOrthographicScaleBar(ctx, splitX - 18, height - 96, hexSize);
-    this.drawSliceHeader(ctx, sliceZ, slicePores.length, rc.lensMode);
+    this.drawOrthographicScaleBar(ctx, splitX - 16, height - 88, hexSize);
+    this.drawSliceHeader(ctx, sliceZ, slicePores.length, rc.activeStain ?? 'morphology');
   }
 
   private drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, splitX: number): void {
@@ -93,7 +95,7 @@ export class ConfocalSliceRenderer {
     hexSize: number;
   }): void {
     const { rc, slicePores, cx, cy, hexSize } = args;
-    const { ctx, selectedCoord, lensMode } = rc;
+    const { ctx, selectedCoord } = rc;
 
     for (const p of slicePores) {
       const px = cx + hexSize * (SQRT3 * p.coord.q + SQRT3 * 0.5 * p.coord.r);
@@ -102,7 +104,7 @@ export class ConfocalSliceRenderer {
       this.lastTargets.push({ coord: p.coord, x: px, y: py, r: hexSize * 0.85 });
 
       if (p.state === PoreState.OCCUPIED) {
-        this.drawLivingSliceCell(ctx, { x: px, y: py, r: hexSize * 0.72, pore: p, lensMode });
+        this.drawLivingSliceCell(ctx, { x: px, y: py, r: hexSize * 0.72, pore: p, stain: rc.activeStain ?? 'morphology' });
       } else if (p.state === PoreState.CARCASS) {
         this.drawCarcassSliceCell(ctx, px, py, hexSize * 0.55);
       }
@@ -136,27 +138,25 @@ export class ConfocalSliceRenderer {
 
   private drawLivingSliceCell(
     ctx: CanvasRenderingContext2D,
-    args: { x: number; y: number; r: number; pore: IPoreTelemetry; lensMode: LensViewMode }
+    args: { x: number; y: number; r: number; pore: IPoreTelemetry; stain: FilterTurretStain }
   ): void {
-    const { x, y, r, pore, lensMode } = args;
-    ctx.fillStyle = pore.hasOrganelle ? '#2e1065' : '#0c2744';
+    const { x, y, r, pore, stain } = args;
+    ctx.fillStyle = stain === 'bioenergetic' ? 'rgba(20,42,74,0.92)' : (pore.hasOrganelle ? '#2e1065' : '#0c2744');
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
 
-    const strokeCol = lensMode === 'potential'
-      ? (pore.energy >= 115 ? '#facc15' : (pore.energy >= 60 ? '#38bdf8' : '#64748b'))
-      : (pore.isSyncytium ? '#38bdf8' : '#34d399');
+    const strokeCol = this.stainStrokeColor(pore, stain);
     ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
     ctx.stroke();
 
-    if (lensMode === 'potential') {
-      const pct = Math.max(0.08, Math.min(1, pore.energy / 140));
+    if (stain === 'bioenergetic') {
+      const pct = Math.max(0.10, Math.min(1, pore.energy / 140));
       ctx.strokeStyle = strokeCol;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(x, y, r * 0.72, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+      ctx.arc(x, y, r * 0.74, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
       ctx.stroke();
       return;
     }
@@ -167,6 +167,14 @@ export class ConfocalSliceRenderer {
       ctx.ellipse(x + r * 0.14, y, Math.max(2.5, r * 0.36), Math.max(1.6, r * 0.21), -0.4, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  private stainStrokeColor(pore: IPoreTelemetry, stain: FilterTurretStain): string {
+    if (stain === 'bioenergetic') return pore.energy >= 115 ? '#facc15' : (pore.energy >= 60 ? '#22d3ee' : '#60a5fa');
+    if (stain === 'grn') return (pore.eps ?? 0) > 0.25 ? '#7dd3fc' : (pore.gateCount >= 4 ? '#c084fc' : '#f59e0b');
+    if (stain === 'neuromotor') return pore.gateCount >= 2 ? '#38bdf8' : '#64748b';
+    if (stain === 'interactome') return pore.gateCount >= 4 ? '#fb7185' : (pore.hasOrganelle ? '#facc15' : '#34d399');
+    return pore.isSyncytium ? '#c084fc' : '#34d399';
   }
 
   private drawCarcassSliceCell(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -231,31 +239,32 @@ export class ConfocalSliceRenderer {
   }
 
   private drawOrthographicScaleBar(ctx: CanvasRenderingContext2D, rightX: number, y: number, hexSize: number): void {
-    const barPx = Math.max(24, Math.round(hexSize * SQRT3));
+    const barPx = Math.max(28, Math.round(hexSize * SQRT3));
+    const boxW = Math.max(barPx + 24, 198);
     ctx.save();
-    ctx.fillStyle = 'rgba(7, 13, 25, 0.88)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.30)';
+    ctx.fillStyle = 'rgba(7, 13, 25, 0.92)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
     ctx.beginPath();
-    ctx.roundRect(rightX - barPx - 20, y - 28, barPx + 20, 30, 6);
+    ctx.roundRect(rightX - boxW, y - 30, boxW, 32, 7);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#e2e8f0';
     ctx.font = 'bold 9.5px monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('10 µm (1 Hex • Planimetric)', rightX - 10, y - 14);
+    ctx.fillText('50 µm (1 Hex • Planimetric)', rightX - 10, y - 15);
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(rightX - barPx - 10, y - 7, barPx, 3);
     ctx.restore();
   }
 
-  private drawSliceHeader(ctx: CanvasRenderingContext2D, sliceZ: number, count: number, lens: LensViewMode): void {
+  private drawSliceHeader(ctx: CanvasRenderingContext2D, sliceZ: number, count: number, stain: FilterTurretStain): void {
     ctx.save();
     ctx.fillStyle = '#f5b942';
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'left';
     const label = sliceZ < 0 ? 'SUBTERRANEAN TRENCH' : (sliceZ === 0 ? 'BENTHIC SEAFLOOR' : 'PELAGIC COLUMN');
-    ctx.fillText(`CONFOCAL OPTICAL SLICE • z = ${sliceZ} (${label}) • ${count} Pores • Stain: ${lens.toUpperCase()}`, 18, 66);
+    ctx.fillText(`CONFOCAL OPTICAL SLICE • z = ${sliceZ} (${label}) • ${count} Pores • Stain: ${stain.toUpperCase()}`, 18, 134);
     ctx.restore();
   }
 

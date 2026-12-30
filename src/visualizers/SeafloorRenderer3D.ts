@@ -265,6 +265,7 @@ export class SeafloorRenderer3D {
         sliceZ: this.activeSliceZ,
         selectedCoord: this.selectedCoord,
         lensMode: this.activeLensMode,
+        activeStain: this.activeFilterStain,
         animPhase: this.plumeTime
       });
       return;

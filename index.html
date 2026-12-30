@@ -9570,6 +9570,62 @@
       }
     }
 
+    /* =========================================================================
+     * Co-Design 1280x720 Safe-Zone Contract (UX + Microscopist Signed Off)
+     * ========================================================================= */
+    body.optics-dock-active #hud-lens-selector {
+      display: none !important;
+    }
+    .brand-section,
+    .workspace-mode-selector,
+    #workspace-mode-selector {
+      flex-shrink: 0 !important;
+    }
+    body:not(.portal-arena) .workspace-mode-selector,
+    body:not(.portal-arena) #workspace-mode-selector {
+      display: inline-flex !important;
+    }
+    body.mode-studio #microscope-optics-dock,
+    body.mode-studio #active-stain-legend-chip {
+      display: none !important;
+    }
+    body.view-mode-zslice #floating-layers-pill,
+    body.view-mode-zslice #floating-env-pill {
+      display: none !important;
+    }
+    body.mode-chronicle #floating-layers-pill,
+    body.mode-chronicle #floating-env-pill,
+    body.mode-chronicle #active-stain-legend-chip {
+      display: none !important;
+    }
+    body.mode-safari #floating-layers-pill,
+    body.mode-safari #active-stain-legend-chip {
+      display: none !important;
+    }
+    /* Keep bottom telemetry pill clear of bottom-left 50um scale bar at 1280x720 */
+    #floating-env-pill {
+      bottom: 54px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+    }
+    /* Ensure Logic Autopsy Truth Table never clips Row 5 */
+    #autopsy-truth-table {
+      display: block;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+    #autopsy-canvas-container {
+      overflow: auto !important;
+      min-width: 480px !important;
+      flex: 1 1 540px !important;
+    }
+    /* Keep Lab drawer clear of the 56px top navigation header at 1280x720 */
+    #lab-flyout,
+    .lab-flyout-drawer {
+      top: 56px !important;
+      height: calc(100vh - 56px) !important;
+    }
+
   </style>
 </head>
 <body class="mode-observatory">

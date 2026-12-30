@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-12-30T17:24:57.665Z",
-  "totalFiles": 193,
+  "timestamp": "2026-12-30T18:20:28.052Z",
+  "totalFiles": 194,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
   "fileLengthViolations": [
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "lineCount": 3213,
-      "overBudget": 2913
+      "lineCount": 3214,
+      "overBudget": 2914
     },
     {
       "file": "src/engine/SimulationWorld.ts",
@@ -62,8 +62,8 @@
     },
     {
       "file": "src/visualizers/CircuitMicroscopeView.ts",
-      "lineCount": 792,
-      "overBudget": 492
+      "lineCount": 798,
+      "overBudget": 498
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",

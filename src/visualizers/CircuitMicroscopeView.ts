@@ -320,8 +320,9 @@ export class CircuitMicroscopeView {
     // 5. Schematic Netlist Canvas (Dual vs Single Cassette)
     if (pore.hasOrganelle && pore.organelleTape) {
       const organelleAnalysis = CircuitTopology.analyze(pore.organelleTape, vent, true);
-      const availH = h - curY - 84;
-      const boxH = Math.max(105, Math.floor((availH - 8) / 2));
+      const ribbonReserve = 86;
+      const availH = Math.max(136, h - curY - ribbonReserve - 10);
+      const boxH = Math.floor((availH - 8) / 2);
 
       const hostTitle = analysis.isDifferentiallyExpressed
         ? `🧬 HOST OPERON (${analysis.gateCount}/${analysis.totalGenomeGates} Gates Built • Repressed Operons Silenced)`
@@ -341,15 +342,16 @@ export class CircuitMicroscopeView {
       );
 
       // Dual Genome Tape & Gene Expression Ribbons
-      this.drawDualGeneExpressionViewer(pore, analysis, organelleAnalysis, { x: 16, y: h - 92, width: w - 32, height: 84 });
+      this.drawDualGeneExpressionViewer(pore, analysis, organelleAnalysis, { x: 16, y: h - ribbonReserve, width: w - 32, height: ribbonReserve - 6 });
     } else {
-      const schematicH = Math.max(130, h - curY - 84);
+      const ribbonReserve = 72;
+      const schematicH = Math.max(116, h - curY - ribbonReserve - 8);
       let netlistTitle = `🧬 ACTIVE PHENOTYPIC NETLIST (${analysis.gateCount} Gates Built)`;
       if (analysis.isDifferentiallyExpressed) {
         netlistTitle = `🧬 ACTIVE PHENOTYPIC NETLIST (${analysis.gateCount}/${analysis.totalGenomeGates} Gates Built • ${analysis.totalGenomeGates - analysis.gateCount} Unbuilt/Silenced)`;
       }
       this.drawSchematicNetlist(analysis, { x: 16, y: curY, width: w - 32, height: schematicH }, { title: netlistTitle, titleColor: '#38bdf8', edaTape: pore.tapeBitstring, operonStates: pore.operonStates });
-      this.drawGeneExpressionViewer(pore, analysis, vent, { x: 16, y: h - 74, width: w - 32, height: 68 });
+      this.drawGeneExpressionViewer(pore, analysis, vent, { x: 16, y: h - ribbonReserve, width: w - 32, height: ribbonReserve - 6 });
     }
   }
 
@@ -430,7 +432,10 @@ export class CircuitMicroscopeView {
     } else if (pore.hasSeptum) {
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.font = this.font(11.5);
-      this.drawTextFitted('⚪ CLEAVAGE SINK PRESENT (Awaiting ≥2 Gates)', x + 10, y + 45, width - 20);
+      const septumMsg = analysis.gateCount >= 2
+        ? `⚪ CLEAVAGE SINK PRESENT (${analysis.gateCount} Gates • Awaiting Spore Trigger)`
+        : '⚪ CLEAVAGE SINK PRESENT (Awaiting ≥2 Gates)';
+      this.drawTextFitted(septumMsg, x + 10, y + 45, width - 20);
     } else {
       this.ctx.fillStyle = '#64748b';
       this.ctx.font = this.font(11.5);
@@ -762,14 +767,15 @@ export class CircuitMicroscopeView {
       this.ctx.lineWidth = 1;
       this.ctx.strokeRect(cx, cy, pillW, pillH);
 
+      const maxTxtW = Math.max(14, pillW - 4);
       this.ctx.fillStyle = textCol;
       this.ctx.font = this.font(pillW < 44 ? 7.5 : 8.5, 'bold');
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(label, cx + pillW / 2, cy + 14);
+      this.ctx.fillText(label, cx + pillW / 2, cy + 14, maxTxtW);
 
       this.ctx.fillStyle = isOperonExpressed ? '#94a3b8' : '#64748b';
       this.ctx.font = this.font(7.5, 'normal');
-      this.ctx.fillText(inst.definition.bitPattern, cx + pillW / 2, cy + 28);
+      this.ctx.fillText(inst.definition.bitPattern, cx + pillW / 2, cy + 28, maxTxtW);
     });
   }
 
