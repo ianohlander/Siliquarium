@@ -289,9 +289,10 @@ function buildWideChannelNetlist(tapeObj, ops, isOrg) {
   // Keep only porins actually bound into the active circuit so zero orphan porins float around!
   const activePorins = porins.filter(p => usedPorins.has(p.id));
   const maxDepth = rawGates.reduce((m, g) => Math.max(m, g.depth), 0);
+  const gateHalfW = maxDepth >= 4 ? 0.032 : 0.044;
 
   // 3. Assign clean topological X/Y coordinates with generous outer label margins!
-  const xIn = 0.25, xOut = 0.77;
+  const xIn = 0.25, xOut = 0.79;
   const spaceY = (arr) => arr.forEach((it, i) => { it.y = arr.length === 1 ? 0.50 : 0.16 + (i / (arr.length - 1)) * 0.68; });
   activePorins.forEach(p => { p.x = xIn; });
   sinks.forEach(s => { s.x = xOut; });
@@ -307,13 +308,13 @@ function buildWideChannelNetlist(tapeObj, ops, isOrg) {
 
   // 4. Convert edges into smooth Bezier wires with exact unary-center vs binary-top/bottom pin offsets!
   const wires = edges.map(e => {
-    const fx = e.from.x + (e.from.type === 'gate' ? 0.044 : 0.015);
-    const tx = e.to.x - (e.to.type === 'gate' ? 0.044 : 0.015);
+    const fx = e.from.x + (e.from.type === 'gate' ? gateHalfW : 0.015);
+    const tx = e.to.x - (e.to.type === 'gate' ? gateHalfW : 0.015);
     const pinOff = (e.to.type === 'gate' && !e.to.isUnary) ? (e.pin === 'A' ? -0.025 : 0.025) : 0;
     return { fromCIdx: e.from.cIdx, toCIdx: e.to.cIdx, col: e.col, fx, fy: e.from.y, tx, ty: e.to.y + pinOff };
   });
 
-  return { nodes: [...activePorins, ...rawGates, ...sinks], wires };
+  return { nodes: [...activePorins, ...rawGates, ...sinks], wires, maxDepth };
 }
 
 function renderScene(timeSec) {
@@ -723,9 +724,10 @@ function renderInspector(frame, timeSec) {
     ctx.save();
     if (isH) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14; }
     if (nd.type === 'gate') {
+      const gw = cachedLayout.maxDepth >= 4 ? 28 : 38;
       ctx.fillStyle = '#0f172a'; ctx.strokeStyle = isH ? '#facc15' : nd.col; ctx.lineWidth = isH ? 3 : 2;
-      ctx.beginPath(); ctx.roundRect(px - 19, py - 10, 38, 20, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = isH ? '#fef08a' : '#f8fafc'; ctx.font = 'bold 9.5px Segoe UI'; ctx.textAlign = 'center';
+      ctx.beginPath(); ctx.roundRect(px - gw*0.5, py - 10, gw, 20, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isH ? '#fef08a' : '#f8fafc'; ctx.font = cachedLayout.maxDepth >= 4 ? 'bold 8.5px Segoe UI' : 'bold 9.5px Segoe UI'; ctx.textAlign = 'center';
       ctx.fillText(nd.label, px, py + 3.5); ctx.textAlign = 'left';
     } else {
       ctx.fillStyle = nd.col; ctx.strokeStyle = isH ? '#facc15' : '#f8fafc'; ctx.lineWidth = isH ? 2.5 : 1.4;
