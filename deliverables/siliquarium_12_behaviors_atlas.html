@@ -472,12 +472,14 @@ function renderScene(timeSec) {
           drawOrganellePod(ctx, it.pr.x + rC*0.12, it.pr.y + rC*0.06, rC, it.cell.id === selectedCellId && activeComp >= 0);
         }
 
-        // GRN Organs (Stationary Pacemakers pulsing in place!)
-        if (activeId === 'grn_organs' && grp === groups[0]) {
-          if (/Trophocyte/i.test(it.cell.role)) {
+        // GRN Organs (Stationary Pacemakers pulsing in place — never moving around!)
+        if (activeId === 'grn_organs' && grp.isMulti) {
+          const isFeed = /Trophocyte/i.test(it.cell.role) || (Math.hypot(it.cell.q - frame.vent.q, it.cell.r - frame.vent.r) <= 3 && it.cell.act);
+          const isPace = /Pacemaker/i.test(it.cell.role);
+          if (isFeed && !isPace) {
             ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(it.pr.x, it.pr.y, rC*1.05, 0, Math.PI*2); ctx.fill();
             ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.8; ctx.stroke();
-          } else if (/Pacemaker/i.test(it.cell.role)) {
+          } else if (isPace) {
             const pR = rC * 1.12;
             const ringScale = 1.0 + 0.35 * Math.sin(timeSec * 4.0 + it.cell.q);
             ctx.strokeStyle = 'rgba(192,132,252,0.55)'; ctx.lineWidth = 1.8;
@@ -617,7 +619,8 @@ function renderInspector(frame, timeSec) {
     document.getElementById('scTitle').textContent = sc.label;
     document.getElementById('scDesc').innerHTML = sc.desc;
     document.getElementById('cellTag').textContent = `Pore [${cell.q},${cell.r},${cell.z}]`;
-    document.getElementById('cellInfo').innerHTML = `<strong>${cell.sp}</strong> • <strong style="color:var(--cyan)">${cell.role}</strong> • <strong>${cell.e} mV</strong> • Gen ${cell.g}`;
+    const spName = typeof cell.sp === 'string' ? cell.sp : (cell.sp?.commonName || cell.sp?.scientificName || cell.sp?.name || 'Silicoid');
+    document.getElementById('cellInfo').innerHTML = `<strong>${spName}</strong> • <strong style="color:var(--cyan)">${cell.role}</strong> • <strong>${cell.e} mV</strong> • Gen ${cell.g}`;
 
     const ct = document.getElementById('compTabs');
     if (hasOrg) {
