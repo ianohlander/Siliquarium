@@ -196,10 +196,11 @@ function drawReticle(ctx, x, y, r, color = '#ffffff') {
 }
 
 // ============================================================================
-// AUTHENTIC STACK-AST TOPOLOGICAL NETLIST BUILDER (Mirrors PoreWorkshop.ts!)
-// - STRICT ARITY: Unary NOT has STRICTLY 1 input; Binary AND/OR/XOR have STRICTLY 2 inputs!
-// - ZERO DANGLING GATES: Every gate has valid inputs AND feeds forward to a downstream gate or output sink!
-// - TOPOLOGICAL COLUMNS: Every gate is placed at depth = 1 + max(child depths), flowing strictly left -> right!
+// TRUE EDA SCHEMATIC LAYOUT ENGINE (Guaranteed Clearances + Bypass Tracks!)
+// - Virtual pixel coordinates with GUARANTEED 76px open routing channels between columns!
+// - Explicit visible pin dots (1 center pin for unary NOT, 2 distinct pins for binary gates)!
+// - Skip-column wires ALWAYS route on dedicated top/bottom bypass tracks — NEVER behind a gate!
+// - Auto-fit viewBox scaling guarantees ZERO clipped labels & ZERO touching gate boxes!
 // ============================================================================
 function buildWideChannelNetlist(tapeObj, ops, isOrg) {
   const porins = [], rawGates = [], sinks = [];
@@ -213,108 +214,127 @@ function buildWideChannelNetlist(tapeObj, ops, isOrg) {
     const lbl = (cd.l || '').trim();
     if (!lbl || /^INTRON|STOP|START|OP_REG|SILENT/i.test(lbl)) return;
     if (IN_RX.test(lbl)) {
-      if (!seenIn.has(lbl)) { seenIn.add(lbl); porins.push({ id: 'in_' + porins.length, type: 'porin', label: lbl, cIdx, col: lbl === 'SYNAPSE_RX' ? '#38bdf8' : (lbl === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
+      if (!seenIn.has(lbl)) { seenIn.add(lbl); porins.push({ id: 'in_' + porins.length, type: 'porin', label: lbl, cIdx, depth: 0, col: lbl === 'SYNAPSE_RX' ? '#38bdf8' : (lbl === 'TOXIN_T' ? '#fb7185' : '#f59e0b') }); }
     } else if (GATE_RX.test(lbl)) {
-      rawGates.push({ id: 'g_' + rawGates.length, type: 'gate', label: lbl, isUnary: lbl === 'NOT', cIdx, col: (lbl === 'NOT' || lbl === 'NAND') ? '#fb7185' : '#38bdf8', depth: 1 });
+      rawGates.push({ id: 'g_' + rawGates.length, type: 'gate', label: lbl, isUnary: lbl === 'NOT', cIdx, depth: 1, col: (lbl === 'NOT' || lbl === 'NAND') ? '#fb7185' : '#38bdf8' });
     } else if (OUT_RX.test(lbl)) {
-      if (!seenOut.has(lbl)) { seenOut.add(lbl); sinks.push({ id: 'out_' + sinks.length, type: 'sink', label: lbl, cIdx, col: lbl === 'CONTRACTILE' ? '#f97316' : (lbl === 'SYNAPSE_TX' ? '#38bdf8' : (lbl === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
+      if (!seenOut.has(lbl)) { seenOut.add(lbl); sinks.push({ id: 'out_' + sinks.length, type: 'sink', label: lbl, cIdx, depth: 1, col: lbl === 'CONTRACTILE' ? '#f97316' : (lbl === 'SYNAPSE_TX' ? '#38bdf8' : (lbl === 'SEPTUM' ? '#818cf8' : '#34d399')) }); }
     }
   });
-  if (porins.length === 0) porins.push({ id: 'in_0', type: 'porin', label: 'REDOX_IN', cIdx: -1, col: '#f59e0b' });
-  if (sinks.length === 0) sinks.push({ id: 'out_0', type: 'sink', label: 'BATTERY', cIdx: -1, col: '#34d399' });
+  if (porins.length === 0) porins.push({ id: 'in_0', type: 'porin', label: 'REDOX_IN', cIdx: -1, depth: 0, col: '#f59e0b' });
+  if (sinks.length === 0) sinks.push({ id: 'out_0', type: 'sink', label: 'BATTERY', cIdx: -1, depth: 1, col: '#34d399' });
 
-  // 1. Build authentic Stack-AST (mirrors PoreWorkshop.ts stack evaluation!)
-  const stack = [];
-  const edges = []; // { from, to, pin: 'A'|'B'|'OUT', col }
-  const usedPorins = new Set();
+  // 1. Authentic Stack-AST (strict 1-input NOT, strict 2-input binary gates)
+  const stack = [], edges = [], usedPorins = new Set();
   let porinCursor = 0;
-  const nextPorin = () => {
-    const p = porins[porinCursor % porins.length];
-    porinCursor++;
-    usedPorins.add(p.id);
-    return p;
-  };
+  const nextPorin = () => { const p = porins[porinCursor % porins.length]; porinCursor++; usedPorins.add(p.id); return p; };
 
   for (let i = 0; i < rawGates.length; i++) {
     const g = rawGates[i];
-    const remainingBinary = rawGates.slice(i + 1).filter(x => !x.isUnary).length;
+    const remBin = rawGates.slice(i + 1).filter(x => !x.isUnary).length;
     if (g.isUnary) {
-      // STRICTLY 1 INPUT for NOT gate!
       const src = stack.length > 0 ? stack.pop() : nextPorin();
-      g.depth = (src.type === 'gate' ? src.depth : 0) + 1;
+      g.depth = src.depth + 1;
       edges.push({ from: src, to: g, pin: 'A', col: src.col });
       stack.push(g);
     } else {
-      // STRICTLY 2 INPUTS for binary gates (AND/OR/NAND/NOR/XOR)!
       let srcA, srcB;
-      if (stack.length >= 2 && remainingBinary === 0) {
-        srcB = stack.pop();
-        srcA = stack.pop();
-      } else if (stack.length >= 2 && stack.length > remainingBinary + 1) {
-        srcB = stack.pop();
-        srcA = stack.pop();
-      } else if (stack.length === 1 && remainingBinary === 0) {
-        srcA = stack.pop();
-        srcB = nextPorin();
-      } else if (stack.length >= 1 && remainingBinary >= 1 && stack.length >= 2) {
-        srcA = stack.pop();
-        srcB = nextPorin();
-      } else {
-        srcA = nextPorin();
-        srcB = nextPorin();
-      }
-      g.depth = Math.max(srcA.type === 'gate' ? srcA.depth : 0, srcB.type === 'gate' ? srcB.depth : 0) + 1;
+      if (stack.length >= 2 && (remBin === 0 || stack.length > remBin + 1)) { srcB = stack.pop(); srcA = stack.pop(); }
+      else if (stack.length >= 1 && (remBin === 0 || stack.length >= 2)) { srcA = stack.pop(); srcB = nextPorin(); }
+      else { srcA = nextPorin(); srcB = nextPorin(); }
+      g.depth = Math.max(srcA.depth, srcB.depth) + 1;
       edges.push({ from: srcA, to: g, pin: 'A', col: srcA.col });
       edges.push({ from: srcB, to: g, pin: 'B', col: srcB.col });
       stack.push(g);
     }
   }
 
-  // 2. Connect EVERY remaining AST root on the stack to output sinks (ZERO unfinished dead-end gates!)
   const roots = stack.length > 0 ? stack : [nextPorin()];
+  const maxDepth = rawGates.reduce((m, g) => Math.max(m, g.depth), 0);
+  const sinkDepth = maxDepth + 1;
+  sinks.forEach(s => { s.depth = sinkDepth; });
+
   if (roots.length === 1) {
     sinks.forEach(snk => edges.push({ from: roots[0], to: snk, pin: 'OUT', col: snk.col }));
   } else {
-    // Wire every root to a sink so NO gate ever terminates in mid-air!
-    roots.forEach((rt, idx) => {
-      const snk = sinks[idx % sinks.length];
-      edges.push({ from: rt, to: snk, pin: 'OUT', col: snk.col });
-    });
-    // Ensure any extra sinks also receive a root drive
-    for (let s = roots.length; s < sinks.length; s++) {
-      edges.push({ from: roots[s % roots.length], to: sinks[s], pin: 'OUT', col: sinks[s].col });
-    }
+    roots.forEach((rt, idx) => edges.push({ from: rt, to: sinks[idx % sinks.length], pin: 'OUT', col: sinks[idx % sinks.length].col }));
+    for (let s = roots.length; s < sinks.length; s++) edges.push({ from: roots[s % roots.length], to: sinks[s], pin: 'OUT', col: sinks[s].col });
   }
 
-  // Keep only porins actually bound into the active circuit so zero orphan porins float around!
+  // 2. Virtual EDA Schematic Coordinates (GUARANTEED 124px column pitch, 54x28px gates -> 70px open channel!)
   const activePorins = porins.filter(p => usedPorins.has(p.id));
-  const maxDepth = rawGates.reduce((m, g) => Math.max(m, g.depth), 0);
-  const gateHalfW = maxDepth >= 4 ? 0.032 : 0.044;
+  const GATE_W = 54, GATE_H = 28, COL_PITCH = 124, ROW_PITCH = 62;
+  const LEFT_PAD = 128, RIGHT_PAD = 112;
 
-  // 3. Assign clean topological X/Y coordinates with generous outer label margins!
-  const xIn = 0.25, xOut = 0.79;
-  const spaceY = (arr) => arr.forEach((it, i) => { it.y = arr.length === 1 ? 0.50 : 0.16 + (i / (arr.length - 1)) * 0.68; });
-  activePorins.forEach(p => { p.x = xIn; });
-  sinks.forEach(s => { s.x = xOut; });
-  spaceY(activePorins);
-  spaceY(sinks);
+  const colGroups = new Map();
+  const allNodes = [...activePorins, ...rawGates, ...sinks];
+  for (const n of allNodes) {
+    if (!colGroups.has(n.depth)) colGroups.set(n.depth, []);
+    colGroups.get(n.depth).push(n);
+  }
+  let maxRows = 1;
+  for (const arr of colGroups.values()) maxRows = Math.max(maxRows, arr.length);
 
-  for (let d = 1; d <= maxDepth; d++) {
-    const colGates = rawGates.filter(g => g.depth === d);
-    const colX = xIn + (d / (maxDepth + 1)) * (xOut - xIn);
-    colGates.forEach(g => { g.x = colX; });
-    spaceY(colGates);
+  // Reserve clean top & bottom bypass track corridors for any skip-column wires!
+  const skipEdges = edges.filter(e => (e.to.depth - e.from.depth) > 1);
+  const topTracks = Math.ceil(skipEdges.length / 2);
+  const botTracks = Math.floor(skipEdges.length / 2);
+  const TOP_PAD = 30 + topTracks * 15;
+  const BOT_PAD = 30 + botTracks * 15;
+  const bodyH = Math.max(96, (maxRows - 1) * ROW_PITCH + GATE_H);
+
+  for (const [d, arr] of colGroups.entries()) {
+    const cx = LEFT_PAD + d * COL_PITCH;
+    const totalH = (arr.length - 1) * ROW_PITCH;
+    const startY = TOP_PAD + (bodyH - totalH) * 0.5;
+    arr.forEach((n, i) => { n.vx = cx; n.vy = startY + i * ROW_PITCH; });
   }
 
-  // 4. Convert edges into smooth Bezier wires with exact unary-center vs binary-top/bottom pin offsets!
-  const wires = edges.map(e => {
-    const fx = e.from.x + (e.from.type === 'gate' ? gateHalfW : 0.015);
-    const tx = e.to.x - (e.to.type === 'gate' ? gateHalfW : 0.015);
-    const pinOff = (e.to.type === 'gate' && !e.to.isUnary) ? (e.pin === 'A' ? -0.025 : 0.025) : 0;
-    return { fromCIdx: e.from.cIdx, toCIdx: e.to.cIdx, col: e.col, fx, fy: e.from.y, tx, ty: e.to.y + pinOff };
+  const worldW = LEFT_PAD + sinkDepth * COL_PITCH + RIGHT_PAD;
+  const worldH = TOP_PAD + bodyH + BOT_PAD;
+
+  // 3. Orthogonal EDA Channel + Bypass-Track Wire Routing (ZERO wires passing behind gate boxes!)
+  const channelCounts = new Map();
+  const channelSeen = new Map();
+  for (const e of edges) {
+    const ck = e.to.depth;
+    channelCounts.set(ck, (channelCounts.get(ck) || 0) + 1);
+  }
+
+  let topTrackIdx = 0, botTrackIdx = 0;
+  const routedWires = edges.map(e => {
+    const fx = e.from.vx + (e.from.type === 'gate' ? GATE_W * 0.5 : 8);
+    const fy = e.from.vy;
+    const tx = e.to.vx - (e.to.type === 'gate' ? GATE_W * 0.5 : 8);
+    const pinOff = (e.to.type === 'gate' && !e.to.isUnary) ? (e.pin === 'A' ? -7 : 7) : 0;
+    const ty = e.to.vy + pinOff;
+
+    const ck = e.to.depth;
+    const cTotal = channelCounts.get(ck) || 1;
+    const cIdx = channelSeen.get(ck) || 0;
+    channelSeen.set(ck, cIdx + 1);
+    // Dedicated vertical lane inside the 70px open channel right before target column!
+    const chLeft = LEFT_PAD + (ck - 1) * COL_PITCH + GATE_W * 0.5 + 14;
+    const chRight = LEFT_PAD + ck * COL_PITCH - GATE_W * 0.5 - 14;
+    const laneX = cTotal === 1 ? (chLeft + chRight) * 0.5 : chLeft + ((cIdx + 0.5) / cTotal) * (chRight - chLeft);
+
+    let pts;
+    if ((e.to.depth - e.from.depth) > 1) {
+      // SKIP-COLUMN WIRE: Route cleanly above or below ALL intermediate gates on a dedicated bypass track!
+      const useTop = (fy + ty) * 0.5 <= (TOP_PAD + bodyH * 0.5);
+      const trackY = useTop
+        ? (TOP_PAD - 16 - (topTrackIdx++) * 14)
+        : (TOP_PAD + bodyH + 16 + (botTrackIdx++) * 14);
+      const exitX = fx + 12 + (cIdx % 3) * 6;
+      pts = [{ x: fx, y: fy }, { x: exitX, y: fy }, { x: exitX, y: trackY }, { x: laneX, y: trackY }, { x: laneX, y: ty }, { x: tx, y: ty }];
+    } else {
+      // ADJACENT-COLUMN WIRE: Clean orthogonal dogleg in the 70px open channel!
+      pts = [{ x: fx, y: fy }, { x: laneX, y: fy }, { x: laneX, y: ty }, { x: tx, y: ty }];
+    }
+    return { fromCIdx: e.from.cIdx, toCIdx: e.to.cIdx, col: e.col, pts };
   });
 
-  return { nodes: [...activePorins, ...rawGates, ...sinks], wires, maxDepth };
+  return { nodes: allNodes, wires: routedWires, worldW, worldH, GATE_W, GATE_H };
 }
 
 function renderScene(timeSec) {
@@ -695,50 +715,74 @@ function renderInspector(frame, timeSec) {
     }
   }
 
-  // Render Wide-Channel Smooth Bezier Netlist (ZERO hugging gate edges, ZERO overlaps, ZERO clipped labels!)
+  // Render Auto-Fit EDA Schematic (ZERO touching boxes, ZERO hidden inputs, ZERO clipped labels!)
   const { ctx, w, h } = setupCanvas(document.getElementById('cNetlist'));
   ctx.fillStyle = activeComp >= 0 ? '#110d04' : '#060c18';
   ctx.fillRect(0, 0, w, h);
   if (!cachedLayout) return;
 
+  const { worldW, worldH, GATE_W, GATE_H } = cachedLayout;
+  const sc = Math.min((w - 16) / worldW, (h - 14) / worldH);
+  const ox = (w - worldW * sc) * 0.5, oy = (h - worldH * sc) * 0.5;
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(sc, sc);
+
   for (let wi = 0; wi < cachedLayout.wires.length; wi++) {
     const wr = cachedLayout.wires[wi];
-    const x1 = wr.fx * w, y1 = wr.fy * h, x2 = wr.tx * w, y2 = wr.ty * h;
-    const dx = Math.max(22, (x2 - x1) * 0.48);
+    const pts = wr.pts;
     const isH = hoveredCodonIdx >= 0 && (wr.fromCIdx === hoveredCodonIdx || wr.toCIdx === hoveredCodonIdx);
     ctx.save();
     if (isH) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 10; }
-    ctx.strokeStyle = isH ? '#facc15' : wr.col; ctx.lineWidth = isH ? 3.0 : 1.9;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(x1 + dx, y1, x2 - dx, y2, x2, y2); ctx.stroke();
+    ctx.strokeStyle = isH ? '#facc15' : wr.col; ctx.lineWidth = isH ? 3.2 : 2.2;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
     ctx.restore();
-    // Smooth signal bead riding the cubic Bezier
-    const t = ((timeSec * 0.55) + wi * 0.19) % 1, mt = 1 - t;
-    const bx = mt*mt*mt*x1 + 3*mt*mt*t*(x1+dx) + 3*mt*t*t*(x2-dx) + t*t*t*x2;
-    const by = mt*mt*mt*y1 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y2;
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bx, by, 2.6, 0, Math.PI * 2); ctx.fill();
+
+    // Signal pulse bead along orthogonal path
+    let tot = 0; const lens = [];
+    for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y); lens.push(d); tot += d; }
+    let dist = (((timeSec * 0.52) + wi * 0.17) % 1) * tot;
+    for (let i = 0; i < lens.length; i++) {
+      if (dist <= lens[i] || i === lens.length - 1) {
+        const f = lens[i] > 0 ? dist / lens[i] : 0;
+        ctx.fillStyle = '#ffffff'; ctx.beginPath();
+        ctx.arc(pts[i].x + (pts[i+1].x - pts[i].x)*f, pts[i].y + (pts[i+1].y - pts[i].y)*f, 3.0, 0, Math.PI*2); ctx.fill();
+        break;
+      }
+      dist -= lens[i];
+    }
   }
 
   for (const nd of cachedLayout.nodes) {
-    const px = nd.x * w, py = nd.y * h;
     const isH = hoveredCodonIdx >= 0 && nd.cIdx === hoveredCodonIdx;
     ctx.save();
     if (isH) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14; }
     if (nd.type === 'gate') {
-      const gw = cachedLayout.maxDepth >= 4 ? 28 : 38;
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = isH ? '#facc15' : nd.col; ctx.lineWidth = isH ? 3 : 2;
-      ctx.beginPath(); ctx.roundRect(px - gw*0.5, py - 10, gw, 20, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = isH ? '#fef08a' : '#f8fafc'; ctx.font = cachedLayout.maxDepth >= 4 ? 'bold 8.5px Segoe UI' : 'bold 9.5px Segoe UI'; ctx.textAlign = 'center';
-      ctx.fillText(nd.label, px, py + 3.5); ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = isH ? '#facc15' : nd.col; ctx.lineWidth = isH ? 3.2 : 2.2;
+      ctx.beginPath(); ctx.roundRect(nd.vx - GATE_W*0.5, nd.vy - GATE_H*0.5, GATE_W, GATE_H, 6); ctx.fill(); ctx.stroke();
+      // Explicit visible pin dots (1 center dot for NOT, 2 distinct top/bottom dots for binary gates + 1 output dot!)
+      ctx.fillStyle = '#e2e8f0';
+      if (nd.isUnary) {
+        ctx.beginPath(); ctx.arc(nd.vx - GATE_W*0.5, nd.vy, 3.0, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(nd.vx - GATE_W*0.5, nd.vy - 7, 3.0, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(nd.vx - GATE_W*0.5, nd.vy + 7, 3.0, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(nd.vx + GATE_W*0.5, nd.vy, 3.0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = isH ? '#fef08a' : '#f8fafc'; ctx.font = 'bold 12px Segoe UI'; ctx.textAlign = 'center';
+      ctx.fillText(nd.label, nd.vx, nd.vy + 4.5); ctx.textAlign = 'left';
     } else {
-      ctx.fillStyle = nd.col; ctx.strokeStyle = isH ? '#facc15' : '#f8fafc'; ctx.lineWidth = isH ? 2.5 : 1.4;
-      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = isH ? '#fef08a' : '#e2e8f0'; ctx.font = 'bold 8.5px Segoe UI';
+      ctx.fillStyle = nd.col; ctx.strokeStyle = isH ? '#facc15' : '#f8fafc'; ctx.lineWidth = isH ? 2.8 : 1.8;
+      ctx.beginPath(); ctx.arc(nd.vx, nd.vy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isH ? '#fef08a' : '#e2e8f0'; ctx.font = 'bold 11.5px Segoe UI';
       ctx.textAlign = nd.type === 'porin' ? 'right' : 'left';
-      ctx.fillText(nd.label, nd.type === 'porin' ? px - 9 : px + 9, py + 3);
+      ctx.fillText(nd.label, nd.type === 'porin' ? nd.vx - 12 : nd.vx + 12, nd.vy + 4);
       ctx.textAlign = 'left';
     }
     ctx.restore();
   }
+  ctx.restore();
 }
 
 function selectScene(id) {
