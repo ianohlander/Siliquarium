@@ -11,6 +11,7 @@ import { SeafloorRenderer3D } from './visualizers/SeafloorRenderer3D.js';
 import { CircuitMicroscopeView } from './visualizers/CircuitMicroscopeView.js';
 import { HUDController } from './ui/HUDController.js';
 import { ViewModeTurretController } from './ui/presentation/ViewModeTurretController.js';
+import { FilterTurretController } from './ui/presentation/FilterTurretController.js';
 import { LabFlyout } from './ui/LabFlyout.js';
 import { InteractiveControls } from './ui/InteractiveControls.js';
 import { MilestoneModal } from './ui/MilestoneModal.js';
@@ -186,6 +187,9 @@ class SiliquariumApp {
     new ViewModeTurretController({
       onModeChange: (mode) => this.seafloorRenderer.setSpatialViewMode(mode),
       onSliceZChange: (z) => this.seafloorRenderer.setSliceZ(z)
+    });
+    new FilterTurretController({
+      onStainChanged: (stain) => this.seafloorRenderer.setFilterStain(stain)
     });
 
     this.flyout = new LabFlyout(

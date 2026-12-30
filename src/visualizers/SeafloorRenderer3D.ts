@@ -57,6 +57,8 @@ import { ITourSpotlightSpec, isWithinTourFocalZone } from './scivis/TourEventSpo
 import { OrganismSilhouetteAndMotionRenderer } from './scivis/OrganismSilhouetteAndMotionRenderer.js';
 import { ConfocalSliceRenderer, SpatialViewMode } from './scivis/ConfocalSliceRenderer.js';
 import { TrophicAndBehaviorOverlayRenderer } from './scivis/TrophicAndBehaviorOverlayRenderer.js';
+import { FilterTurretStain } from './scivis/SemanticZoomOrganismRenderer.js';
+import { PrototypePresentationPipeline } from './scivis/PrototypePresentationPipeline.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -88,6 +90,16 @@ export class SeafloorRenderer3D {
   private readonly organismSilhouetteRenderer: OrganismSilhouetteAndMotionRenderer = new OrganismSilhouetteAndMotionRenderer();
   private readonly confocalSliceRenderer: ConfocalSliceRenderer = new ConfocalSliceRenderer();
   private spatialViewMode: SpatialViewMode = '3d-rov';
+  private activeFilterStain: FilterTurretStain = 'morphology';
+  private usePrototypePresentation: boolean = true;
+  private readonly presentationPipeline: PrototypePresentationPipeline = new PrototypePresentationPipeline();
+
+  public setFilterStain(stain: FilterTurretStain): void { this.activeFilterStain = stain; }
+  public getFilterStain(): FilterTurretStain { return this.activeFilterStain; }
+  public setUsePrototypePresentation(enabled: boolean): void { this.usePrototypePresentation = enabled; }
+  public pickOrganelleAt(screenX: number, screenY: number): HexCoord3D | null {
+    return this.presentationPipeline.pickOrganelleAt(screenX, screenY);
+  }
   private activeSliceZ: number = 0;
 
   // Viewport layer visibility flags
@@ -464,16 +476,31 @@ export class SeafloorRenderer3D {
       }
     }
 
-    // DIRECTIONAL BEHAVIOR OVERLAY PASS: Lytic predation death bursts, kleptoplasty organelle theft, syntrophy & chelation
-    if (this.filterShowTrophicRays) {
-      const projMap = new Map<string, { x: number; y: number; scale: number }>();
-      for (const item of projectedHexes) {
-        projMap.set(item.pore.coord.toKey(), {
-          x: item.centerScreen.x,
-          y: item.centerScreen.y,
-          scale: Math.max(12, 320 / Math.max(4, item.depth))
-        });
-      }
+    // DIRECTIONAL BEHAVIOR OVERLAY PASS & UNIFIED 5-STAIN PROTOTYPE PRESENTATION LAYER
+    const projMap = new Map<string, { x: number; y: number; scale: number }>();
+    for (const item of projectedHexes) {
+      projMap.set(item.pore.coord.toKey(), {
+        x: item.centerScreen.x,
+        y: item.centerScreen.y,
+        scale: Math.max(12, 320 / Math.max(4, item.depth))
+      });
+    }
+    if (this.usePrototypePresentation && !this.isChronicleMode) {
+      const zoomLevel = Math.max(0, Math.min(1, (26 - this.camera.distance) / 18));
+      this.drawAbyssalBackground(w, h);
+      this.presentationPipeline.render({
+        ctx: this.ctx,
+        width: w,
+        height: h,
+        telemetry,
+        project: (c) => projMap.get(c.toKey()) ?? null,
+        stain: this.activeFilterStain,
+        zoomLevel,
+        animPhase: this.plumeTime,
+        selectedCoord: this.selectedCoord,
+        showTrophicRays: this.filterShowTrophicRays
+      });
+    } else if (this.filterShowTrophicRays) {
       TrophicAndBehaviorOverlayRenderer.render({
         ctx: this.ctx,
         telemetry,

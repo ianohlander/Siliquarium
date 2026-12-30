@@ -1,17 +1,17 @@
 {
-  "totalFiles": 186,
+  "totalFiles": 192,
   "filesBySubsystem": {
     "core": 62,
     "engine": 46,
     "server": 3,
-    "ui": 47,
-    "visualizers": 27
+    "ui": 48,
+    "visualizers": 32
   },
   "fileLengthViolations": [
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "lines": 3186,
-      "overBudget": 2886
+      "lines": 3213,
+      "overBudget": 2913
     },
     {
       "file": "src/engine/SimulationWorld.ts",
@@ -20,8 +20,8 @@
     },
     {
       "file": "src/main.ts",
-      "lines": 2845,
-      "overBudget": 2545
+      "lines": 2849,
+      "overBudget": 2549
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
@@ -119,11 +119,6 @@
       "overBudget": 176
     },
     {
-      "file": "src/visualizers/presentation/EdaSchematicLayout.ts",
-      "lines": 319,
-      "overBudget": 19
-    },
-    {
       "file": "src/visualizers/CircuitTopology.ts",
       "lines": 304,
       "overBudget": 4
@@ -152,9 +147,9 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 154,
-      "lines": 567,
-      "overBudget": 507
+      "line": 155,
+      "lines": 570,
+      "overBudget": 510
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
@@ -173,28 +168,28 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawSilicoidOrganism",
-      "line": 2253,
+      "line": 2280,
       "lines": 339,
       "overBudget": 279
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawEcologicalDramaBeams",
-      "line": 1940,
+      "line": 1967,
       "lines": 312,
       "overBudget": 252
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawTargetLockOverlay",
-      "line": 1440,
+      "line": 1467,
       "lines": 305,
       "overBudget": 245
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "for",
-      "line": 2798,
+      "line": 2825,
       "lines": 303,
       "overBudget": 243
     },
@@ -220,6 +215,13 @@
       "overBudget": 233
     },
     {
+      "file": "src/visualizers/SeafloorRenderer3D.ts",
+      "function": "render",
+      "line": 254,
+      "lines": 277,
+      "overBudget": 217
+    },
+    {
       "file": "src/ui/CircuitAutopsyModal.ts",
       "function": "drawOscilloscope",
       "line": 623,
@@ -234,13 +236,6 @@
       "overBudget": 204
     },
     {
-      "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "function": "render",
-      "line": 242,
-      "lines": 262,
-      "overBudget": 202
-    },
-    {
       "file": "src/ui/HistologicalInspectorModalHtmlTemplate.ts",
       "function": "buildHistologicalModalMarkup",
       "line": 14,
@@ -250,7 +245,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2355,
+      "line": 2359,
       "lines": 241,
       "overBudget": 181
     },
@@ -264,7 +259,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawHexPrism",
-      "line": 1089,
+      "line": 1116,
       "lines": 221,
       "overBudget": 161
     },
@@ -292,7 +287,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2111,
+      "line": 2115,
       "lines": 200,
       "overBudget": 140
     },
@@ -306,7 +301,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawDynamicActionBorders",
-      "line": 1760,
+      "line": 1787,
       "lines": 179,
       "overBudget": 119
     },
@@ -355,7 +350,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawLithosphericCrustMantle",
-      "line": 719,
+      "line": 746,
       "lines": 153,
       "overBudget": 93
     },
@@ -369,7 +364,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1925,
+      "line": 1929,
       "lines": 146,
       "overBudget": 86
     },
@@ -383,7 +378,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "getProximityAlpha",
-      "line": 945,
+      "line": 972,
       "lines": 143,
       "overBudget": 83
     },
@@ -404,7 +399,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1490,
+      "line": 1494,
       "lines": 137,
       "overBudget": 77
     },
@@ -418,7 +413,7 @@
     {
       "file": "src/main.ts",
       "function": "showObservatorySpecimenCard",
-      "line": 907,
+      "line": 911,
       "lines": 128,
       "overBudget": 68
     },
@@ -439,7 +434,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawStudioBrushReticle",
-      "line": 505,
+      "line": 532,
       "lines": 119,
       "overBudget": 59
     },
@@ -453,7 +448,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2633,
+      "line": 2637,
       "lines": 113,
       "overBudget": 53
     },
@@ -558,14 +553,14 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "findPoreAtScreenCoord",
-      "line": 2683,
+      "line": 2710,
       "lines": 89,
       "overBudget": 29
     },
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1104,
+      "line": 1108,
       "lines": 88,
       "overBudget": 28
     },
@@ -579,7 +574,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "rebuildMantleFacets",
-      "line": 631,
+      "line": 658,
       "lines": 87,
       "overBudget": 27
     },
@@ -628,7 +623,7 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1202,
+      "line": 1206,
       "lines": 79,
       "overBudget": 19
     },
@@ -642,7 +637,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1697,
+      "line": 1701,
       "lines": 74,
       "overBudget": 14
     },
@@ -705,14 +700,14 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2768,
+      "line": 2772,
       "lines": 67,
       "overBudget": 7
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1282,
+      "line": 1286,
       "lines": 66,
       "overBudget": 6
     },
@@ -817,7 +812,7 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 817,
+      "line": 821,
       "lines": 61,
       "overBudget": 1
     }
@@ -847,37 +842,37 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawHexPrism",
-      "line": 1089,
+      "line": 1116,
       "complexity": 100,
       "overBudget": 93
     },
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1925,
+      "line": 1929,
       "complexity": 96,
       "overBudget": 89
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawEcologicalDramaBeams",
-      "line": 1940,
+      "line": 1967,
       "complexity": 90,
       "overBudget": 83
     },
     {
-      "file": "src/main.ts",
-      "function": "showObservatorySpecimenCard",
-      "line": 907,
-      "complexity": 81,
-      "overBudget": 74
-    },
-    {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "render",
-      "line": 242,
-      "complexity": 79,
-      "overBudget": 72
+      "line": 254,
+      "complexity": 83,
+      "overBudget": 76
+    },
+    {
+      "file": "src/main.ts",
+      "function": "showObservatorySpecimenCard",
+      "line": 911,
+      "complexity": 81,
+      "overBudget": 74
     },
     {
       "file": "src/core/domain/PoreWorkshop.ts",
@@ -903,28 +898,28 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "getProximityAlpha",
-      "line": 945,
+      "line": 972,
       "complexity": 59,
       "overBudget": 52
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawTargetLockOverlay",
-      "line": 1440,
+      "line": 1467,
       "complexity": 59,
       "overBudget": 52
     },
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2355,
+      "line": 2359,
       "complexity": 55,
       "overBudget": 48
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawDynamicActionBorders",
-      "line": 1760,
+      "line": 1787,
       "complexity": 53,
       "overBudget": 46
     },
@@ -945,7 +940,7 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 154,
+      "line": 155,
       "complexity": 52,
       "overBudget": 45
     },
@@ -959,7 +954,7 @@
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1104,
+      "line": 1108,
       "complexity": 50,
       "overBudget": 43
     },
@@ -973,7 +968,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "for",
-      "line": 2798,
+      "line": 2825,
       "complexity": 47,
       "overBudget": 40
     },
@@ -987,14 +982,14 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2633,
+      "line": 2637,
       "complexity": 47,
       "overBudget": 40
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawSilicoidOrganism",
-      "line": 2253,
+      "line": 2280,
       "complexity": 46,
       "overBudget": 39
     },
@@ -1008,7 +1003,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1490,
+      "line": 1494,
       "complexity": 46,
       "overBudget": 39
     },
@@ -1064,14 +1059,14 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawLithosphericCrustMantle",
-      "line": 719,
+      "line": 746,
       "complexity": 37,
       "overBudget": 30
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "findPoreAtScreenCoord",
-      "line": 2683,
+      "line": 2710,
       "complexity": 36,
       "overBudget": 29
     },
@@ -1120,7 +1115,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "projectPores",
-      "line": 873,
+      "line": 900,
       "complexity": 30,
       "overBudget": 23
     },
@@ -1232,7 +1227,7 @@
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2768,
+      "line": 2772,
       "complexity": 24,
       "overBudget": 17
     },
@@ -1246,7 +1241,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2111,
+      "line": 2115,
       "complexity": 23,
       "overBudget": 16
     },
@@ -1344,7 +1339,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1697,
+      "line": 1701,
       "complexity": 18,
       "overBudget": 11
     },
@@ -1386,7 +1381,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawStudioBrushReticle",
-      "line": 505,
+      "line": 532,
       "complexity": 17,
       "overBudget": 10
     },
@@ -1449,21 +1444,21 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1202,
+      "line": 1206,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "updateMicroscopeFooter",
-      "line": 1408,
+      "line": 1412,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "handleResize",
-      "line": 1649,
+      "line": 1653,
       "complexity": 16,
       "overBudget": 9
     },
@@ -1533,7 +1528,7 @@
     {
       "file": "src/main.ts",
       "function": "bindSafariNetlistControls",
-      "line": 1349,
+      "line": 1353,
       "complexity": 15,
       "overBudget": 8
     },
@@ -1617,14 +1612,14 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 817,
+      "line": 821,
       "complexity": 14,
       "overBudget": 7
     },
     {
       "file": "src/main.ts",
       "function": "renderSync",
-      "line": 1674,
+      "line": 1678,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1673,7 +1668,7 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1772,
+      "line": 1776,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1709,6 +1704,13 @@
       "file": "src/visualizers/CircuitTopology.ts",
       "function": "if",
       "line": 64,
+      "complexity": 12,
+      "overBudget": 5
+    },
+    {
+      "file": "src/visualizers/scivis/NerveAndBiofilmOverlayRenderer.ts",
+      "function": "drawNerveCometWaves",
+      "line": 54,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1750,7 +1752,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1282,
+      "line": 1286,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1842,6 +1844,13 @@
       "file": "src/visualizers/scivis/BathymetricTerrainShader.ts",
       "function": "drawBathymetricPoreOverlay",
       "line": 151,
+      "complexity": 11,
+      "overBudget": 4
+    },
+    {
+      "file": "src/visualizers/scivis/SemanticZoomOrganismRenderer.ts",
+      "function": "drawUnifiedCuticle",
+      "line": 87,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2002,14 +2011,14 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "rebuildMantleFacets",
-      "line": 631,
+      "line": 658,
       "complexity": 10,
       "overBudget": 3
     },
     {
       "file": "src/visualizers/presentation/EdaSchematicLayout.ts",
       "function": "colorForLabel",
-      "line": 148,
+      "line": 171,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2024,6 +2033,13 @@
       "file": "src/visualizers/scivis/OrganismSilhouetteAndMotionRenderer.ts",
       "function": "updateMotionTrails",
       "line": 187,
+      "complexity": 10,
+      "overBudget": 3
+    },
+    {
+      "file": "src/visualizers/scivis/SemanticZoomOrganismRenderer.ts",
+      "function": "drawCellAtScale",
+      "line": 173,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2072,7 +2088,7 @@
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2316,
+      "line": 2320,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2366,7 +2382,7 @@
     {
       "file": "src/main.ts",
       "function": "focusOnSelected",
-      "line": 2747,
+      "line": 2751,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2390,7 +2406,7 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawEcologicalDramaBeams",
-      "line": 1940,
+      "line": 1967,
       "depth": 8,
       "overBudget": 5
     },
@@ -2425,7 +2441,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2355,
+      "line": 2359,
       "depth": 7,
       "overBudget": 4
     },
@@ -2460,28 +2476,28 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "render",
-      "line": 242,
+      "line": 254,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawLithosphericCrustMantle",
-      "line": 719,
+      "line": 746,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawTargetLockOverlay",
-      "line": 1440,
+      "line": 1467,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "for",
-      "line": 2798,
+      "line": 2825,
       "depth": 6,
       "overBudget": 3
     },
@@ -2530,14 +2546,14 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2111,
+      "line": 2115,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2633,
+      "line": 2637,
       "depth": 6,
       "overBudget": 3
     },
@@ -2649,21 +2665,21 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "rebuildMantleFacets",
-      "line": 631,
+      "line": 658,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "getProximityAlpha",
-      "line": 945,
+      "line": 972,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "findPoreAtScreenCoord",
-      "line": 2683,
+      "line": 2710,
       "depth": 5,
       "overBudget": 2
     },
@@ -2775,21 +2791,21 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1772,
+      "line": 1776,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1925,
+      "line": 1929,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2316,
+      "line": 2320,
       "depth": 5,
       "overBudget": 2
     },
@@ -3034,28 +3050,28 @@
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "projectPores",
-      "line": 873,
+      "line": 900,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawHexPrism",
-      "line": 1089,
+      "line": 1116,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawDynamicActionBorders",
-      "line": 1760,
+      "line": 1787,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
       "function": "drawSilicoidOrganism",
-      "line": 2253,
+      "line": 2280,
       "depth": 4,
       "overBudget": 1
     },
@@ -3272,56 +3288,56 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 154,
+      "line": 155,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 817,
+      "line": 821,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1104,
+      "line": 1108,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1202,
+      "line": 1206,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1282,
+      "line": 1286,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1697,
+      "line": 1701,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initCourseController",
-      "line": 1846,
+      "line": 1850,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2768,
+      "line": 2772,
       "depth": 4,
       "overBudget": 1
     }

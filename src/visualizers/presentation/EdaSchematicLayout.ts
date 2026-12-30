@@ -1,11 +1,12 @@
 /**
  * Siliquarium Presentation Subsystem
  * EdaSchematicLayout: Pure geometry engine for Electronic Design Automation (EDA)
- * Stack-AST logic netlists with strict gate arity, guaranteed open routing channels,
- * and dedicated top/bottom bypass tracks for skip-column wires.
+ * Stack-AST logic netlists with strict gate arity and delegation to EdaWireRouter
+ * for guaranteed zero-overlap orthogonal channel & bypass routing.
  */
 
 import { CodonTable } from '../../core/codons/CodonTable.js';
+import { EdaWireRouter, IRawEdaEdge } from './EdaWireRouter.js';
 
 export type EdaNodeKind = 'porin' | 'gate' | 'sink';
 
@@ -36,38 +37,22 @@ export interface IEdaWire {
 export interface IEdaSchematic {
   readonly nodes: readonly IEdaNode[];
   readonly wires: readonly IEdaWire[];
+  readonly junctions: readonly IEdaPoint[];
   readonly worldW: number;
   readonly worldH: number;
   readonly gateW: number;
   readonly gateH: number;
 }
 
-interface IRawEdge {
-  readonly from: IEdaNode;
-  readonly to: IEdaNode;
-  readonly pin: 'A' | 'B' | 'OUT';
-  readonly color: string;
-}
-
-interface IRoutingMetrics {
-  readonly gateW: number;
-  readonly gateH: number;
-  readonly colPitch: number;
-  readonly leftPad: number;
-  readonly topPad: number;
-  readonly bodyH: number;
-}
-
 const INPUT_RX = /^(STREAM_|TOXIN_|ELECTRO_REDOX|PHOTON_IR|BARO_ACOUSTIC|MECHANO_TOUCH|SYNAPSE_RX|CHEMO_)/i;
 const GATE_RX = /^(AND|OR|NOT|NAND|NOR|XOR|XNOR)$/i;
 const SINK_RX = /^(BATTERY|SEPTUM|SYNAPSE_TX|CONTRACTILE|MORPHOGEN|EPS|SPORE|LYSIS|CHELAT|SIPHON)/i;
 
-const GATE_W = 54;
-const GATE_H = 28;
-const COL_PITCH = 124;
-const ROW_PITCH = 60;
-const LEFT_PAD = 128;
-const RIGHT_PAD = 114;
+const GATE_W = 60;
+const GATE_H = 30;
+const ROW_PITCH = 68;
+const LEFT_PAD = 144;
+const RIGHT_PAD = 128;
 
 export class EdaSchematicLayout {
   public static build(
@@ -82,12 +67,50 @@ export class EdaSchematicLayout {
     parsed.sinks.forEach(s => { s.depth = sinkDepth; });
 
     const allNodes: IEdaNode[] = [...activePorins, ...parsed.gates, ...parsed.sinks];
-    const skipCount = edges.filter(e => (e.to.depth - e.from.depth) > 1).length;
-    const { worldW, worldH, topPad, bodyH } = EdaSchematicLayout.assignCoordinates(allNodes, sinkDepth, skipCount);
+    const maxDemand = EdaWireRouter.maxChannelDemand(edges);
+    const colPitch = Math.max(136, GATE_W + 44 + maxDemand * 14);
 
-    const metrics: IRoutingMetrics = { gateW: GATE_W, gateH: GATE_H, colPitch: COL_PITCH, leftPad: LEFT_PAD, topPad, bodyH };
-    const wires = EdaSchematicLayout.routeEdges(edges, metrics);
-    return { nodes: allNodes, wires, worldW, worldH, gateW: GATE_W, gateH: GATE_H };
+    // Pass 1: tentative Y assignment to determine exact top/bottom bypass track counts
+    EdaSchematicLayout.assignCoordinates(allNodes, { sinkDepth, colPitch, topTracks: 0, botTracks: 0 });
+    const prelimMidY = EdaSchematicLayout.computeMidY(allNodes);
+    const trackCounts = EdaWireRouter.countSkipTracks(edges, prelimMidY);
+
+    // Pass 2: final Y assignment with exact guaranteed non-clipping bypass margins
+    const dims = EdaSchematicLayout.assignCoordinates(allNodes, {
+      sinkDepth,
+      colPitch,
+      topTracks: trackCounts.top,
+      botTracks: trackCounts.bot
+    });
+
+    const routed = EdaWireRouter.route(edges, {
+      gateW: GATE_W,
+      gateH: GATE_H,
+      colPitch,
+      leftPad: LEFT_PAD,
+      topPad: dims.topPad,
+      bodyH: dims.bodyH
+    });
+
+    return {
+      nodes: allNodes,
+      wires: routed.wires,
+      junctions: routed.junctions,
+      worldW: dims.worldW,
+      worldH: dims.worldH,
+      gateW: GATE_W,
+      gateH: GATE_H
+    };
+  }
+
+  private static computeMidY(nodes: readonly IEdaNode[]): number {
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const n of nodes) {
+      if (n.vy < minY) minY = n.vy;
+      if (n.vy > maxY) maxY = n.vy;
+    }
+    return Number.isFinite(minY) ? (minY + maxY) * 0.5 : 80;
   }
 
   private static parseCodons(
@@ -162,9 +185,9 @@ export class EdaSchematicLayout {
     porins: IEdaNode[];
     gates: IEdaNode[];
     sinks: IEdaNode[];
-  }): { edges: IRawEdge[]; usedPorins: Set<string>; maxDepth: number } {
+  }): { edges: IRawEdaEdge[]; usedPorins: Set<string>; maxDepth: number } {
     const stack: IEdaNode[] = [];
-    const edges: IRawEdge[] = [];
+    const edges: IRawEdaEdge[] = [];
     const usedPorins = new Set<string>();
     let cursor = 0;
 
@@ -190,7 +213,7 @@ export class EdaSchematicLayout {
   private static wireGate(ctx: {
     gate: IEdaNode;
     stack: IEdaNode[];
-    edges: IRawEdge[];
+    edges: IRawEdaEdge[];
     remBin: number;
     nextPorin: () => IEdaNode;
   }): void {
@@ -226,7 +249,7 @@ export class EdaSchematicLayout {
     return { srcA: nextPorin(), srcB: nextPorin() };
   }
 
-  private static wireRootsToSinks(roots: IEdaNode[], sinks: IEdaNode[], edges: IRawEdge[]): void {
+  private static wireRootsToSinks(roots: IEdaNode[], sinks: IEdaNode[], edges: IRawEdaEdge[]): void {
     if (roots.length === 1) {
       sinks.forEach(s => edges.push({ from: roots[0], to: s, pin: 'OUT', color: s.color }));
       return;
@@ -242,8 +265,7 @@ export class EdaSchematicLayout {
 
   private static assignCoordinates(
     nodes: IEdaNode[],
-    sinkDepth: number,
-    skipCount: number
+    opts: { readonly sinkDepth: number; readonly colPitch: number; readonly topTracks: number; readonly botTracks: number }
   ): { worldW: number; worldH: number; topPad: number; bodyH: number } {
     const colGroups = new Map<number, IEdaNode[]>();
     nodes.forEach(n => {
@@ -255,64 +277,21 @@ export class EdaSchematicLayout {
     let maxRows = 1;
     colGroups.forEach(arr => { maxRows = Math.max(maxRows, arr.length); });
 
-    const topPad = 28 + Math.ceil(skipCount / 2) * 14;
-    const botPad = 28 + Math.floor(skipCount / 2) * 14;
-    const bodyH = Math.max(92, (maxRows - 1) * ROW_PITCH + GATE_H);
+    const topPad = 36 + opts.topTracks * 18;
+    const botPad = 36 + opts.botTracks * 18;
+    const bodyH = Math.max(104, (maxRows - 1) * ROW_PITCH + GATE_H);
 
     colGroups.forEach((arr, depth) => {
-      const cx = LEFT_PAD + depth * COL_PITCH;
+      const cx = LEFT_PAD + depth * opts.colPitch;
       const startY = topPad + (bodyH - (arr.length - 1) * ROW_PITCH) * 0.5;
       arr.forEach((n, i) => { n.vx = cx; n.vy = startY + i * ROW_PITCH; });
     });
 
-    return { worldW: LEFT_PAD + sinkDepth * COL_PITCH + RIGHT_PAD, worldH: topPad + bodyH + botPad, topPad, bodyH };
-  }
-
-  private static routeEdges(edges: readonly IRawEdge[], m: IRoutingMetrics): IEdaWire[] {
-    const counts = new Map<number, number>();
-    const seen = new Map<number, number>();
-    edges.forEach(e => counts.set(e.to.depth, (counts.get(e.to.depth) ?? 0) + 1));
-
-    const tracks = { top: 0, bot: 0 };
-    return edges.map(e => {
-      const cIdx = seen.get(e.to.depth) ?? 0;
-      seen.set(e.to.depth, cIdx + 1);
-      const cTotal = counts.get(e.to.depth) ?? 1;
-      const points = EdaSchematicLayout.computeWirePoints({ edge: e, cIdx, cTotal, m, tracks });
-      return { fromCodonIndex: e.from.codonIndex, toCodonIndex: e.to.codonIndex, color: e.color, points };
-    });
-  }
-
-  private static computeWirePoints(ctx: {
-    edge: IRawEdge;
-    cIdx: number;
-    cTotal: number;
-    m: IRoutingMetrics;
-    tracks: { top: number; bot: number };
-  }): IEdaPoint[] {
-    const { edge, cIdx, cTotal, m, tracks } = ctx;
-    const fx = edge.from.vx + (edge.from.kind === 'gate' ? m.gateW * 0.5 : 8);
-    const fy = edge.from.vy;
-    const tx = edge.to.vx - (edge.to.kind === 'gate' ? m.gateW * 0.5 : 8);
-    const pinOff = (edge.to.kind === 'gate' && !edge.to.isUnary) ? (edge.pin === 'A' ? -7 : 7) : 0;
-    const ty = edge.to.vy + pinOff;
-
-    const chLeft = m.leftPad + (edge.to.depth - 1) * m.colPitch + m.gateW * 0.5 + 14;
-    const chRight = m.leftPad + edge.to.depth * m.colPitch - m.gateW * 0.5 - 14;
-    const laneX = cTotal === 1 ? (chLeft + chRight) * 0.5 : chLeft + ((cIdx + 0.5) / cTotal) * (chRight - chLeft);
-
-    if (edge.to.depth - edge.from.depth <= 1) {
-      return [{ x: fx, y: fy }, { x: laneX, y: fy }, { x: laneX, y: ty }, { x: tx, y: ty }];
-    }
-
-    const useTop = (fy + ty) * 0.5 <= (m.topPad + m.bodyH * 0.5);
-    const trackY = useTop
-      ? (m.topPad - 15 - (tracks.top++) * 14)
-      : (m.topPad + m.bodyH + 15 + (tracks.bot++) * 14);
-    const exitX = fx + 12 + (cIdx % 3) * 6;
-    return [
-      { x: fx, y: fy }, { x: exitX, y: fy }, { x: exitX, y: trackY },
-      { x: laneX, y: trackY }, { x: laneX, y: ty }, { x: tx, y: ty }
-    ];
+    return {
+      worldW: LEFT_PAD + opts.sinkDepth * opts.colPitch + RIGHT_PAD,
+      worldH: topPad + bodyH + botPad,
+      topPad,
+      bodyH
+    };
   }
 }

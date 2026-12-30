@@ -47,6 +47,7 @@ export class EdaSchematicRenderer {
 
     const hlIdx = opts.highlightedCodonIndex ?? -1;
     schematic.wires.forEach((w, idx) => EdaSchematicRenderer.drawWire(ctx, { wire: w, wireIdx: idx, animPhase: opts.animPhase, hlIdx }));
+    EdaSchematicRenderer.drawJunctions(ctx, schematic.junctions);
     schematic.nodes.forEach(n => EdaSchematicRenderer.drawNode(ctx, { nd: n, gateW: schematic.gateW, gateH: schematic.gateH, hlIdx }));
     ctx.restore();
   }
@@ -82,20 +83,45 @@ export class EdaSchematicRenderer {
 
     const isHighlighted = hlIdx >= 0 && (wire.fromCodonIndex === hlIdx || wire.toCodonIndex === hlIdx);
     ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Dark casing halo ensures orthogonal wire crossings read cleanly without visual fusion
+    ctx.strokeStyle = '#060c18';
+    ctx.lineWidth = isHighlighted ? 6.4 : 5.4;
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.stroke();
+
     if (isHighlighted) {
       ctx.shadowColor = '#facc15';
       ctx.shadowBlur = 10;
     }
     ctx.strokeStyle = isHighlighted ? '#facc15' : wire.color;
-    ctx.lineWidth = isHighlighted ? 3.2 : 2.2;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
+    ctx.lineWidth = isHighlighted ? 3.2 : 2.3;
     ctx.beginPath();
     pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.stroke();
     ctx.restore();
 
     EdaSchematicRenderer.drawSignalBead(ctx, pts, (animPhase * 0.08 + wireIdx * 0.17) % 1);
+  }
+
+  private static drawJunctions(
+    ctx: CanvasRenderingContext2D,
+    junctions: readonly { readonly x: number; readonly y: number }[]
+  ): void {
+    if (!junctions || junctions.length === 0) return;
+    ctx.save();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#060c18';
+    ctx.lineWidth = 1.5;
+    for (const j of junctions) {
+      ctx.beginPath();
+      ctx.arc(j.x, j.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   private static drawSignalBead(
@@ -167,8 +193,8 @@ export class EdaSchematicRenderer {
     if (nd.isUnary) {
       EdaSchematicRenderer.drawPinDot(ctx, nd.vx - halfW, nd.vy);
     } else {
-      EdaSchematicRenderer.drawPinDot(ctx, nd.vx - halfW, nd.vy - 7);
-      EdaSchematicRenderer.drawPinDot(ctx, nd.vx - halfW, nd.vy + 7);
+      EdaSchematicRenderer.drawPinDot(ctx, nd.vx - halfW, nd.vy - 8);
+      EdaSchematicRenderer.drawPinDot(ctx, nd.vx - halfW, nd.vy + 8);
     }
     EdaSchematicRenderer.drawPinDot(ctx, nd.vx + halfW, nd.vy);
 
