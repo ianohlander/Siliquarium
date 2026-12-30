@@ -722,11 +722,11 @@ function renderInspector(frame, timeSec) {
   if (!cachedLayout) return;
 
   const { worldW, worldH, GATE_W, GATE_H } = cachedLayout;
-  const sc = Math.min((w - 16) / worldW, (h - 14) / worldH);
-  const ox = (w - worldW * sc) * 0.5, oy = (h - worldH * sc) * 0.5;
+  const fitScale = Math.min((w - 16) / worldW, (h - 14) / worldH);
+  const ox = (w - worldW * fitScale) * 0.5, oy = (h - worldH * fitScale) * 0.5;
   ctx.save();
   ctx.translate(ox, oy);
-  ctx.scale(sc, sc);
+  ctx.scale(fitScale, fitScale);
 
   for (let wi = 0; wi < cachedLayout.wires.length; wi++) {
     const wr = cachedLayout.wires[wi];
