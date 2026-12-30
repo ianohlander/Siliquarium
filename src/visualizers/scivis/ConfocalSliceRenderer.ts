@@ -61,7 +61,7 @@ export class ConfocalSliceRenderer {
 
     this.drawSlicePlane({ rc, slicePores, cx, cy, hexSize });
     this.drawCrossSection({ rc, leftX: splitX + 12, panelW: width - splitX - 24, radius });
-    this.drawOrthographicScaleBar(ctx, splitX - 18, height - 22, hexSize);
+    this.drawOrthographicScaleBar(ctx, splitX - 18, height - 96, hexSize);
     this.drawSliceHeader(ctx, sliceZ, slicePores.length, rc.lensMode);
   }
 
@@ -190,8 +190,8 @@ export class ConfocalSliceRenderer {
     const { ctx, height, telemetry, sliceZ } = rc;
     if (panelW < 120) return;
 
-    const topY = 74;
-    const plotH = Math.max(140, height - 130);
+    const topY = 118;
+    const plotH = Math.max(140, height - 220);
     ctx.fillStyle = 'rgba(10, 18, 34, 0.85)';
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
     ctx.beginPath();
@@ -255,7 +255,7 @@ export class ConfocalSliceRenderer {
     ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'left';
     const label = sliceZ < 0 ? 'SUBTERRANEAN TRENCH' : (sliceZ === 0 ? 'BENTHIC SEAFLOOR' : 'PELAGIC COLUMN');
-    ctx.fillText(`CONFOCAL OPTICAL SLICE • z = ${sliceZ} (${label}) • ${count} Pores • Stain: ${lens.toUpperCase()}`, 18, 28);
+    ctx.fillText(`CONFOCAL OPTICAL SLICE • z = ${sliceZ} (${label}) • ${count} Pores • Stain: ${lens.toUpperCase()}`, 18, 66);
     ctx.restore();
   }
 
