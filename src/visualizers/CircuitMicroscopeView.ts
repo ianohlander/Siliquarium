@@ -16,6 +16,8 @@ import {
   drawDualOperonRibbon
 } from './presentation/CircuitMicroscopePolish.js';
 import { createCompactNetlistProjector, drawCompactSensorRailAndWiring } from './presentation/CompactNetlistWiring.js';
+import { EdaSchematicLayout } from './presentation/EdaSchematicLayout.js';
+import { EdaSchematicRenderer } from './presentation/EdaSchematicRenderer.js';
 
 export class CircuitMicroscopeView {
   private readonly canvas: HTMLCanvasElement;
@@ -282,7 +284,7 @@ export class CircuitMicroscopeView {
       this.drawSchematicNetlist(
         analysis,
         { x: 10, y: compactTop, width: w - 20, height: schematicH },
-        { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv } }
+        { title: `ACTIVE LOGIC NETLIST (${analysis.gateCount} Gates)`, titleColor: '#38bdf8', compactSensor: { vent, pmfMv }, edaTape: pore.tapeBitstring, operonStates: pore.operonStates }
       );
       this.drawGeneExpressionViewer(pore, analysis, vent, { x: 10, y: h - ribbonH - 4, width: w - 20, height: ribbonH });
       return;
@@ -328,14 +330,14 @@ export class CircuitMicroscopeView {
       this.drawSchematicNetlist(
         analysis,
         { x: 16, y: curY, width: w - 32, height: boxH },
-        { title: hostTitle, titleColor: '#38bdf8' }
+        { title: hostTitle, titleColor: '#38bdf8', edaTape: pore.tapeBitstring, operonStates: pore.operonStates }
       );
       curY += boxH + 8;
 
       this.drawSchematicNetlist(
         organelleAnalysis,
         { x: 16, y: curY, width: w - 32, height: boxH },
-        { title: `✨ ORGANELLE CASSETTE (Endosymbiont Auxiliary Engine — Margulis Homage — ${organelleAnalysis.gateCount} Gates)`, titleColor: '#a855f7' }
+        { title: `✨ ORGANELLE CASSETTE (Endosymbiont Auxiliary Engine — Margulis Homage — ${organelleAnalysis.gateCount} Gates)`, titleColor: '#facc15', edaTape: pore.organelleTape, isOrganelle: true }
       );
 
       // Dual Genome Tape & Gene Expression Ribbons
@@ -346,7 +348,7 @@ export class CircuitMicroscopeView {
       if (analysis.isDifferentiallyExpressed) {
         netlistTitle = `🧬 ACTIVE PHENOTYPIC NETLIST (${analysis.gateCount}/${analysis.totalGenomeGates} Gates Built • ${analysis.totalGenomeGates - analysis.gateCount} Unbuilt/Silenced)`;
       }
-      this.drawSchematicNetlist(analysis, { x: 16, y: curY, width: w - 32, height: schematicH }, { title: netlistTitle, titleColor: '#38bdf8' });
+      this.drawSchematicNetlist(analysis, { x: 16, y: curY, width: w - 32, height: schematicH }, { title: netlistTitle, titleColor: '#38bdf8', edaTape: pore.tapeBitstring, operonStates: pore.operonStates });
       this.drawGeneExpressionViewer(pore, analysis, vent, { x: 16, y: h - 74, width: w - 32, height: 68 });
     }
   }
@@ -447,8 +449,21 @@ export class CircuitMicroscopeView {
       readonly title?: string;
       readonly titleColor?: string;
       readonly compactSensor?: { readonly vent: IVentTelemetry; readonly pmfMv: number };
+      readonly edaTape?: string;
+      readonly operonStates?: readonly boolean[];
+      readonly isOrganelle?: boolean;
     } = {}
   ): void {
+    if (opts.edaTape && opts.edaTape.length >= 6) {
+      const eda = EdaSchematicLayout.build(opts.edaTape, opts.operonStates, !!opts.isOrganelle);
+      EdaSchematicRenderer.render(this.ctx, eda, bounds, {
+        title: opts.title ?? 'ACTIVE LOGIC NETLIST',
+        titleColor: opts.titleColor ?? '#38bdf8',
+        animPhase: this.animPhase,
+        isOrganelle: opts.isOrganelle
+      });
+      return;
+    }
     const { x, y, width, height } = bounds;
     const { title, titleColor = '#38bdf8', compactSensor } = opts;
     // Bounding box for schematic

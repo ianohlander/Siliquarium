@@ -1352,10 +1352,11 @@ export class SimulationWorld {
               roleName = 'Trophocyte (Vent Feeder)';
             } else if (hasNot) {
               roleName = 'Somatic Shield (Toxin Inverter)';
+            } else if (ws.hasAllostericRegulationCapability()) {
+              // Stationary anatomical identity: Pacemaker Oscillators remain pacemakers across ON/OFF clock cycles
+              roleName = 'Pacemaker Oscillator';
             } else if (primaryActive) {
               roleName = 'Metabolic Co-Catalyst';
-            } else if (ws.hasAllostericRegulationCapability()) {
-              roleName = 'Pacemaker Oscillator';
             }
 
             roles.push({

@@ -55,6 +55,8 @@ import {
 } from './scivis/SafariFocusPolicy.js';
 import { ITourSpotlightSpec, isWithinTourFocalZone } from './scivis/TourEventSpotlightRenderer.js';
 import { OrganismSilhouetteAndMotionRenderer } from './scivis/OrganismSilhouetteAndMotionRenderer.js';
+import { ConfocalSliceRenderer, SpatialViewMode } from './scivis/ConfocalSliceRenderer.js';
+import { TrophicAndBehaviorOverlayRenderer } from './scivis/TrophicAndBehaviorOverlayRenderer.js';
 
 interface IProjectedHex {
   readonly pore: IPoreTelemetry;
@@ -84,6 +86,9 @@ export class SeafloorRenderer3D {
   private readonly selectedColonyMemberKeys: Set<string> = new Set();
   private readonly colonyByCoordKey: Map<string, ISyncytialColonyTelemetry> = new Map();
   private readonly organismSilhouetteRenderer: OrganismSilhouetteAndMotionRenderer = new OrganismSilhouetteAndMotionRenderer();
+  private readonly confocalSliceRenderer: ConfocalSliceRenderer = new ConfocalSliceRenderer();
+  private spatialViewMode: SpatialViewMode = '3d-rov';
+  private activeSliceZ: number = 0;
 
   // Viewport layer visibility flags
   public showSpores: boolean = true;
@@ -124,6 +129,18 @@ export class SeafloorRenderer3D {
     if (this.kinematicsRecorder) {
       this.kinematicsRecorder.setLensMode(mode);
     }
+  }
+
+  public setSpatialViewMode(mode: SpatialViewMode): void {
+    this.spatialViewMode = mode;
+  }
+
+  public getSpatialViewMode(): SpatialViewMode {
+    return this.spatialViewMode;
+  }
+
+  public setSliceZ(z: number): void {
+    this.activeSliceZ = Math.max(-1, Math.min(2, z));
   }
 
   public checkBillboardClick(screenX: number, screenY: number): boolean {
@@ -225,6 +242,21 @@ export class SeafloorRenderer3D {
   public render(telemetry: ISimulationTelemetry): void {
     const w = this.canvas.width, h = this.canvas.height;
     if (w <= 0 || h <= 0) return;
+
+    if (this.spatialViewMode === 'z-slice') {
+      this.plumeTime += 0.05;
+      this.confocalSliceRenderer.render({
+        ctx: this.ctx,
+        width: w,
+        height: h,
+        telemetry,
+        sliceZ: this.activeSliceZ,
+        selectedCoord: this.selectedCoord,
+        lensMode: this.activeLensMode,
+        animPhase: this.plumeTime
+      });
+      return;
+    }
 
     this.currentVent = telemetry.vent;
     this.camera.updateMatrices(w / h);
@@ -430,6 +462,25 @@ export class SeafloorRenderer3D {
           }
         );
       }
+    }
+
+    // DIRECTIONAL BEHAVIOR OVERLAY PASS: Lytic predation death bursts, kleptoplasty organelle theft, syntrophy & chelation
+    if (this.filterShowTrophicRays) {
+      const projMap = new Map<string, { x: number; y: number; scale: number }>();
+      for (const item of projectedHexes) {
+        projMap.set(item.pore.coord.toKey(), {
+          x: item.centerScreen.x,
+          y: item.centerScreen.y,
+          scale: Math.max(12, 320 / Math.max(4, item.depth))
+        });
+      }
+      TrophicAndBehaviorOverlayRenderer.render({
+        ctx: this.ctx,
+        telemetry,
+        project: (c) => projMap.get(c.toKey()) ?? null,
+        animPhase: this.plumeTime,
+        showTrophicRays: this.filterShowTrophicRays
+      });
     }
 
     // TOP OVERLAY PASS: Render prominent Target Lock Reticle, Multi-Pore Colony Envelope & 3D Callout Pin
@@ -2630,6 +2681,9 @@ export class SeafloorRenderer3D {
   }
 
   public findPoreAtScreenCoord(screenX: number, screenY: number, telemetry: ISimulationTelemetry): HexCoord3D | null {
+    if (this.spatialViewMode === 'z-slice') {
+      return this.confocalSliceRenderer.pickAt(screenX, screenY);
+    }
     const w = this.canvas.width, h = this.canvas.height;
     const projected = (this.lastProjectedHexes && this.lastProjectedHexes.length > 0)
       ? this.lastProjectedHexes

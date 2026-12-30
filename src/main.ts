@@ -10,6 +10,7 @@ import { OrbitCamera } from './visualizers/OrbitCamera.js';
 import { SeafloorRenderer3D } from './visualizers/SeafloorRenderer3D.js';
 import { CircuitMicroscopeView } from './visualizers/CircuitMicroscopeView.js';
 import { HUDController } from './ui/HUDController.js';
+import { ViewModeTurretController } from './ui/presentation/ViewModeTurretController.js';
 import { LabFlyout } from './ui/LabFlyout.js';
 import { InteractiveControls } from './ui/InteractiveControls.js';
 import { MilestoneModal } from './ui/MilestoneModal.js';
@@ -182,6 +183,10 @@ class SiliquariumApp {
     }
     this.hud = new HUDController();
     this.hud.setOnLensChange((lens) => this.setLensMode(lens));
+    new ViewModeTurretController({
+      onModeChange: (mode) => this.seafloorRenderer.setSpatialViewMode(mode),
+      onSliceZChange: (z) => this.seafloorRenderer.setSliceZ(z)
+    });
 
     this.flyout = new LabFlyout(
       this.world,

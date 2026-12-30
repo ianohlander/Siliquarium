@@ -1,24 +1,24 @@
 {
-  "timestamp": "2026-12-29T00:36:05.079Z",
-  "totalFiles": 182,
+  "timestamp": "2026-12-30T06:32:24.737Z",
+  "totalFiles": 187,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
   "fileLengthViolations": [
     {
       "file": "src/visualizers/SeafloorRenderer3D.ts",
-      "lineCount": 3132,
-      "overBudget": 2832
+      "lineCount": 3186,
+      "overBudget": 2886
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 3054,
-      "overBudget": 2754
+      "lineCount": 3055,
+      "overBudget": 2755
     },
     {
       "file": "src/main.ts",
-      "lineCount": 2840,
-      "overBudget": 2540
+      "lineCount": 2845,
+      "overBudget": 2545
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
@@ -62,8 +62,8 @@
     },
     {
       "file": "src/visualizers/CircuitMicroscopeView.ts",
-      "lineCount": 777,
-      "overBudget": 477
+      "lineCount": 792,
+      "overBudget": 492
     },
     {
       "file": "src/engine/kinematics/ColonyKinematicsRecorder.ts",
@@ -114,6 +114,11 @@
       "file": "src/ui/PedagogicalCourseRegistry.ts",
       "lineCount": 476,
       "overBudget": 176
+    },
+    {
+      "file": "src/visualizers/presentation/EdaSchematicLayout.ts",
+      "lineCount": 319,
+      "overBudget": 19
     },
     {
       "file": "src/visualizers/CircuitTopology.ts",
