@@ -511,8 +511,8 @@ export class SeafloorRenderer3D {
       });
     }
 
-    // TOP OVERLAY PASS: Render prominent Target Lock Reticle, Multi-Pore Colony Envelope & 3D Callout Pin
-    if (selectedProjectedHex && !this.isChronicleMode) {
+    // TOP OVERLAY PASS: Legacy per-member reticles & billboard (skipped in PrototypePresentationPipeline which renders unified cuticles + single focal reticle)
+    if (selectedProjectedHex && !this.isChronicleMode && !this.usePrototypePresentation) {
       this.drawTargetLockOverlay(selectedProjectedHex, colonyProjectedHexes, w, h);
     }
 
