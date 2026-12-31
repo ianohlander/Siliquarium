@@ -1,0 +1,655 @@
+1
+00:00:03,000 --> 00:00:08,300
+Close your eyes for a moment and imagine a world where the sun has never shone.
+
+2
+00:00:08,300 --> 00:00:18,766
+Two and a half kilometers beneath the surface of an alien ocean, the water is black as ink, and the pressure would crush a steel submarine like a paper cup.
+
+3
+00:00:18,766 --> 00:00:23,195
+Down here, there are no meadows, no forests, no gentle tide pools.
+
+4
+00:00:23,195 --> 00:00:25,945
+And yet, the seafloor is alive with fire.
+
+5
+00:00:25,945 --> 00:00:38,961
+Through jagged fractures in the volcanic crust, superheated water blasts upward into the freezing dark, building towering mineral chimneys that breathe warm, chemical-rich plumes into the abyss.
+
+6
+00:00:38,961 --> 00:00:45,670
+Into this pitch-black crucible, we placed sixteen tiny, blind digital recipes on bare volcanic rock.
+
+7
+00:00:45,670 --> 00:00:48,958
+We gave them no instructions on how to cooperate.
+
+8
+00:00:48,958 --> 00:00:54,795
+We drew no blueprint for a body, no schematic for a clock, no map for a nervous system.
+
+9
+00:00:54,795 --> 00:01:03,248
+We simply turned on the laws of physics, walked away from the controls, and kept the cameras rolling for eight unbroken hours.
+
+10
+00:01:03,248 --> 00:01:08,280
+What grew back in the dark will change the way you think about life itself.
+
+11
+00:01:12,380 --> 00:01:17,471
+Before our story gathers speed, let us learn how to read this alien landscape.
+
+12
+00:01:17,471 --> 00:01:29,871
+On the left is a naturalist's cutaway of Twin Smokers Caldera; on the right is our actual live simulation, captured at minute zero, just one hundred and forty-nine heartbeats after ignition.
+
+13
+00:01:29,871 --> 00:01:33,265
+Notice how every single landmark matches one to one.
+
+14
+00:01:33,265 --> 00:01:42,793
+First, look to the West Chimney — a towering amber hydrothermal plume rising steadily into the cold abyss, pumping rhythmic waves of mineral fuel.
+
+15
+00:01:42,793 --> 00:01:56,107
+Second, right down the center runs the Speciation Ridge: a solid wall of black volcanic basalt that splits the caldera in two, leaving only a single narrow canyon pass between the West Basin and the East.
+
+16
+00:01:56,107 --> 00:02:06,158
+Third, tucked against the eastern warmth sits a fragile violet cluster of sixteen pioneer cells, clinging to life inside their first mineral neighborhood.
+
+17
+00:02:06,158 --> 00:02:19,080
+And fourth, all across the floor lie stepped hexagonal basalt pockets — two hundred and seventeen microscopic stone rooms, each just fifty micrometers wide, about half the thickness of a human hair.
+
+18
+00:02:22,680 --> 00:02:29,387
+Orbit the crater from overhead, at a three-quarter angle, and down low beside the dividing wall.
+
+19
+00:02:29,387 --> 00:02:41,055
+Everything that is about to happen over the next eight hours — every triumph, every extinction, every astonishing invention — obeys just three quiet, unbreakable laws.
+
+20
+00:02:41,055 --> 00:02:42,942
+First: Free Stone Shelters.
+
+21
+00:02:42,942 --> 00:02:53,073
+Before life can invent tough skins of its own, these hexagonal basalt pockets keep fragile proto-cells from being swept away into the open ocean.
+
+22
+00:02:53,073 --> 00:02:55,029
+Second: A Chemical Drumbeat.
+
+23
+00:02:55,029 --> 00:02:58,383
+Food is never sprinkled around like fish flakes.
+
+24
+00:02:58,383 --> 00:03:08,164
+The volcanic chimneys pulse alternating waves of fuel and oxidizer; a cell eats only if its internal switches catch the rhythm of the plume.
+
+25
+00:03:08,164 --> 00:03:10,819
+And third: An Unbreakable Energy Bill.
+
+26
+00:03:10,819 --> 00:03:19,763
+Every single decision, every electric whisper, every cell division, and every crawling step burns real, countable energy tokens.
+
+27
+00:03:19,763 --> 00:03:22,418
+Nothing is ever created from thin air.
+
+28
+00:03:22,418 --> 00:03:25,352
+Nothing is ever fudged behind the curtain.
+
+29
+00:03:25,352 --> 00:03:31,780
+If a creature wants to build a body or a brain, it has to pay for it in pure thermodynamics.
+
+30
+00:03:35,380 --> 00:03:40,192
+To witness evolution truly at work, an explorer needs more than one lens.
+
+31
+00:03:40,192 --> 00:03:51,858
+Two hours into our voyage — nearly six hundred generations after those first sixteen pioneers — let us dive gently downward through powers of ten, without ever losing our place.
+
+32
+00:03:51,858 --> 00:04:01,547
+At the wide Macro scale, the once-empty dark basalt has vanished beneath a sprawling dual-basin super-colony, wrapped in a luminous turquoise mist.
+
+33
+00:04:01,547 --> 00:04:13,674
+That glowing turquoise haze is no accident: it is a secreted slime biofilm shield, a viscoelastic armor built by the colony to cushion itself against volcanic heat and chemical stress.
+
+34
+00:04:13,674 --> 00:04:21,715
+Glide closer to the Meso scale, and individual tissue zones and bright white spore-release points emerge through the mist.
+
+35
+00:04:21,715 --> 00:04:24,418
+Now dive all the way into Micro close-up.
+
+36
+00:04:24,418 --> 00:04:39,050
+Here the crowd resolves into translucent violet cell capsules — and floating peacefully inside nearly every single cell is a tiny glowing golden bead: a captive organelle power-pack, orbiting its host like a miniature sun.
+
+37
+00:04:42,650 --> 00:04:50,048
+Watch eight full hours of unscripted evolution unfold before your eyes, compressed into a single breathless sweep.
+
+38
+00:04:50,048 --> 00:04:56,668
+At Hour Zero, sixteen lonely violet cells huddle on the eastern floor beneath two warm amber chimneys.
+
+39
+00:04:56,668 --> 00:05:04,650
+By Hour One, life explodes through the canyon pass, filling both volcanic basins across twenty-seven rival family branches.
+
+40
+00:05:04,650 --> 00:05:16,397
+By Hour Two, a massive turquoise slime biofilm blooms across the colony like a glowing underwater cloud, shielding five hundred and fifty-nine living cells from the shifting plumes.
+
+41
+00:05:16,397 --> 00:05:22,043
+Through freezing quenches and boiling surges, the colony adapts, compacts, and deepens.
+
+42
+00:05:22,043 --> 00:05:39,890
+And by Hour Eight — after two thousand one hundred and ninety-nine generations — look closely at the floor: the entire volcanic valley is crowned by a five-hundred-and-fifteen-pore differentiated body, glittering from edge to edge with hundreds of golden internal organelles.
+
+43
+00:05:43,690 --> 00:05:46,243
+But paradise never lasts in deep time.
+
+44
+00:05:46,243 --> 00:05:51,821
+Trace the eight-hour heartbeat of the caldera as it draws itself across the screen.
+
+45
+00:05:51,821 --> 00:06:03,580
+The orange line tracks volcanic vent temperature; the golden bars count drifting lifeboat spores; and the dashed blue curve follows the rise and fall of rival family branches.
+
+46
+00:06:03,580 --> 00:06:12,449
+Just forty-five minutes in, the volcanic furnace abruptly shuts down, plunging the seafloor to a bone-chilling zero degrees Celsius.
+
+47
+00:06:12,449 --> 00:06:14,129
+Cells starve in the dark.
+
+48
+00:06:14,129 --> 00:06:26,022
+At Hour Three, colonies answer the shifting plumes with a golden snowstorm — launching one hundred and seventy-four dormant pelagic lifeboat spores upward into the water column.
+
+49
+00:06:26,022 --> 00:06:29,651
+At Hour Four, the plumes collapse again to one degree.
+
+50
+00:06:29,651 --> 00:06:31,129
+Then comes the climax.
+
+51
+00:06:31,129 --> 00:06:38,588
+At Hour Seven and a quarter, biodiversity climbs to an all-time record of thirty-six competing family branches.
+
+52
+00:06:38,588 --> 00:06:50,750
+Moments later, a catastrophic three-hundred-and-eighty-four-degree volcanic heat wave slams the seafloor, slashing the family tree by more than two-thirds in a single brutal stroke.
+
+53
+00:06:54,350 --> 00:07:04,146
+A single three-dimensional camera can only show you the roof of a forest; it hides what lives buried beneath the soil and what drifts high in the canopy.
+
+54
+00:07:04,146 --> 00:07:13,813
+So we switch our microscope to optical slicing — cutting Twin Smokers Caldera horizontally like a medical MRI scan across four stacked altitude layers.
+
+55
+00:07:13,813 --> 00:07:18,423
+Begin in the dark basement, at depth minus one: the subterranean trench.
+
+56
+00:07:18,423 --> 00:07:29,820
+Here, sheltered from the worst surface storms, dual-genome symbionts packed every single one of the two hundred and seventeen underground pockets into an unbroken thermal bunker.
+
+57
+00:07:29,820 --> 00:07:37,759
+Rise one floor to depth zero — the basalt seafloor itself — where rival tissues flank both sides of the solid volcanic wall.
+
+58
+00:07:37,759 --> 00:07:48,771
+Ascend into the open water at depth plus one, and something breathtaking appears: a dense ribbon of high-voltage golden cells stretching straight across the dividing ridge.
+
+59
+00:07:48,771 --> 00:07:57,350
+And finally, at depth plus two — the upper pelagic canopy — the highest crest of that living arch floats free in the abyssal currents.
+
+60
+00:08:00,950 --> 00:08:11,312
+Now watch two of those MRI slices side by side across all eight hours: the basalt seafloor on the left, and the mid-water column directly above it on the right.
+
+61
+00:08:11,312 --> 00:08:18,630
+Look closely at the diagonal gray line cutting across the right panel — that is the solid volcanic dividing wall.
+
+62
+00:08:18,630 --> 00:08:26,466
+At Hour Zero, sixteen pioneer cells sit trapped on the eastern side, with just five tiny blue sparks hovering above them.
+
+63
+00:08:26,466 --> 00:08:32,553
+By Hour Two, pioneers spill around the canyon pass and begin packing both basins on the floor.
+
+64
+00:08:32,553 --> 00:08:51,075
+Then, by Hour Four, witness one of the great architectural triumphs of the run: in the open water at depth plus one, a glowing yellow-and-cyan living bridge — charged to a full one hundred and forty millivolts — arches cleanly over the volcanic wall, uniting East and West in mid-water.
+
+65
+00:08:51,075 --> 00:08:57,810
+Through the eight-degree chill of Hour Six and all the way to Hour Eight, that living bridge holds fast.
+
+66
+00:09:01,610 --> 00:09:08,735
+Step back from the rock for a moment and look at the grand family tree that grew over these eight hours.
+
+67
+00:09:08,735 --> 00:09:12,366
+Two thousand one hundred and ninety-nine generations.
+
+68
+00:09:12,366 --> 00:09:14,559
+Thirty-six peak family branches.
+
+69
+00:09:14,559 --> 00:09:25,520
+Nearly one point four million individual cell divisions, and twenty-four distinct ecological jobs — every single one born from blind copying with zero guidance.
+
+70
+00:09:25,520 --> 00:09:30,727
+Follow the branches sprouting from that single common ancestor at Hour Zero.
+
+71
+00:09:30,727 --> 00:09:33,879
+One lineage mastered secondary volcanic fuels.
+
+72
+00:09:33,879 --> 00:09:39,839
+Another learned to secrete chemical address signals to sculpt five-hundred-cell bodies.
+
+73
+00:09:39,839 --> 00:09:43,882
+A third captured living organelles inside one stone pocket.
+
+74
+00:09:43,882 --> 00:09:48,814
+A fourth wired up electric nerve nets firing across five cells per beat.
+
+75
+00:09:48,814 --> 00:09:53,473
+And a fifth connected those nerves straight into mechanical muscles.
+
+76
+00:09:53,473 --> 00:09:57,789
+Yet the deepest wonder sits on the right: convergent evolution.
+
+77
+00:09:57,789 --> 00:10:10,875
+Completely separate family branches independently re-invented the exact same survival breakthroughs — toggle-switch memory latches, fused multi-cell bodies, and long-range bioelectric nerves.
+
+78
+00:10:10,875 --> 00:10:16,630
+When physics sets the puzzle, life finds the same brilliant answers again and again.
+
+79
+00:10:20,230 --> 00:10:33,973
+In a real biology laboratory, you could never illuminate cell walls, gene expression, battery voltage, nerve wiring, and predator battles all at the same instant — it would blur into unreadable neon soup.
+
+80
+00:10:33,973 --> 00:10:41,315
+Instead, a microscopist locks the stage on one living specimen and slowly rotates a five-stain filter turret.
+
+81
+00:10:41,315 --> 00:10:48,658
+Not a single pixel of our camera will move as we rotate all five filters across this Hour-Eight super-colony.
+
+82
+00:10:48,658 --> 00:10:56,203
+Filter One: Morphology — revealing soft translucent violet cell capsules cradling glowing golden organelle pods.
+
+83
+00:10:56,203 --> 00:11:04,691
+Filter Two: Tissue Roles — suddenly the uniform crowd separates into amber fuel feeders and glowing violet pacemaker diamonds.
+
+84
+00:11:04,691 --> 00:11:14,324
+Filter Three: Battery Voltage — mapping stored electrical potential, with golden rings brimming at full one-hundred-and-forty-millivolt charge.
+
+85
+00:11:14,324 --> 00:11:24,497
+Filter Four: Nerves and Muscles — stripping everything else away to expose cyan nerve-ready rims, orange muscle fibers, and a dense purple signal mesh.
+
+86
+00:11:24,497 --> 00:11:32,850
+And Filter Five: the Food Web — lighting up golden symbiont hosts, emerald partners, and crimson hunters prowling the flank.
+
+87
+00:11:36,450 --> 00:11:46,572
+Now comes the James Burke moment — the leap from the sweeping ecosystem right down into the microscopic machinery that makes every behavior possible.
+
+88
+00:11:46,572 --> 00:11:55,471
+Before we open the hood of a living cell, take just thirty seconds to meet the four everyday building blocks its DNA uses to think.
+
+89
+00:11:55,471 --> 00:11:57,984
+You need zero engineering background.
+
+90
+00:11:57,984 --> 00:12:04,709
+First, the AND switch: picture a bank vault that requires two keys turned at the exact same moment.
+
+91
+00:12:04,709 --> 00:12:11,163
+It fires only when both input signals arrive together — for example, a nerve command plus fuel.
+
+92
+00:12:11,163 --> 00:12:20,945
+Second, the OR switch: just like a hallway light controlled by two switches — either input turns it on, making it ideal for backup fuel sources.
+
+93
+00:12:20,945 --> 00:12:23,866
+Third, the NOT switch: the opposite switch.
+
+94
+00:12:23,866 --> 00:12:34,803
+It flips ON to OFF and OFF to ON — perfect as an emergency poison shutoff, or wired in an odd loop of three switches to tick back and forth forever like a clock.
+
+95
+00:12:34,803 --> 00:12:41,800
+And fourth, T — countable energy tokens, the strict battery currency that every living action must pay.
+
+96
+00:12:45,400 --> 00:12:52,762
+Armed with those four simple switches, watch the caldera's food web assemble itself from Hour Zero to Hour Eight.
+
+97
+00:12:52,762 --> 00:12:57,584
+At the beginning, simple pioneers graze peacefully on raw volcanic plumes.
+
+98
+00:12:57,584 --> 00:13:02,079
+By Hour Four, golden dual-genome symbionts dominate the valley floor.
+
+99
+00:13:02,079 --> 00:13:08,855
+Then, at Hour Seven, watch the right flank ignite: a wave of crimson predators surges across the colony.
+
+100
+00:13:08,855 --> 00:13:16,543
+Freeze the frame at Hour Eight and let our spotlight decode four distinct lives sharing the same crowded neighborhood.
+
+101
+00:13:16,543 --> 00:13:21,886
+Here sits a Golden Symbiont Host, housing an auxiliary engine inside its membrane.
+
+102
+00:13:21,886 --> 00:13:40,715
+Over here prowls a Crimson Predator, equipped with directional siphons to drain unarmored neighbors — or even rip a dying victim's golden organelle intact and install it inside itself, a real-world trick called kleptoplasty, practiced by ocean sea slugs that steal solar panels from algae.
+
+103
+00:13:40,715 --> 00:13:45,732
+Here glows an Emerald Mutualist, trading charge across a cooperative network.
+
+104
+00:13:45,732 --> 00:13:53,420
+And right at the center of this host cell orbits a bright Golden Organelle Pod — a captive engine humming in the dark.
+
+105
+00:13:57,020 --> 00:14:09,795
+Whenever one cell swallows another and keeps it alive as a permanent partner, a fascinating question arises: does the host now straddle two rock pockets, or does it splice the captive's DNA into its own?
+
+106
+00:14:09,795 --> 00:14:12,627
+Look at this cutaway — the answer is neither.
+
+107
+00:14:12,627 --> 00:14:27,226
+Just like the ancient merger over a billion years ago that gave every plant and animal cell on Earth its mitochondria, the captive moves completely inside the host's single hexagonal stone pocket as a separate, unmerged mini-genome.
+
+108
+00:14:27,226 --> 00:14:35,407
+Now behold the living proof, captured directly from one single rock pore inside our Hour-Eight five-hundred-and-fifteen-cell body.
+
+109
+00:14:35,407 --> 00:14:39,309
+Follow the glowing signal along the top box — the Host Operon.
+
+110
+00:14:39,309 --> 00:14:54,538
+Volcanic fuel flows through an AND switch, bypasses cleanly along a dedicated golden track into an OR switch and a NOT switch, fanning out to power the cell's battery, its rock-mining mineral harvester, and its developmental body-plan signal.
+
+111
+00:14:54,538 --> 00:15:00,579
+Now drop your eyes to the golden box directly underneath it — inside the exact same rock pocket.
+
+112
+00:15:00,579 --> 00:15:13,480
+That is the captive Organelle Cassette: a completely independent genome sensing fuel and physical touch, running in parallel to keep the host's battery topped up even when the volcanic plumes freeze solid.
+
+113
+00:15:17,280 --> 00:15:22,174
+Here is one of the most elegant cause-and-effect chains in all of biology.
+
+114
+00:15:22,174 --> 00:15:29,317
+Twin Smokers Caldera is not random chaos — it is a giant clockwork orchestra beating to four nested rhythms.
+
+115
+00:15:29,317 --> 00:15:35,203
+Watch the sweep bar travel across the repeating two-hundred-and-fifty-tick chemical year.
+
+116
+00:15:35,203 --> 00:15:40,032
+First comes the Balanced Feast, when fuel and oxidizer pour in abundance.
+
+117
+00:15:40,032 --> 00:15:49,555
+Next comes Shifted Fuel, then Lean Drift, when the plumes thin out — and finally, like clockwork, a stinging Toxin Acid Surge sweeps the valley.
+
+118
+00:15:49,555 --> 00:15:58,286
+Beneath that chemical year rolls a slow wave-like hydrothermal tide, warming and cooling the chimneys like an abyssal day and night.
+
+119
+00:15:58,286 --> 00:15:59,741
+Now think like nature.
+
+120
+00:15:59,741 --> 00:16:10,191
+A naive cell that keeps its switches firing nonstop wastes precious battery heat during Lean Drift and gets corroded every single time the Acid Surge arrives.
+
+121
+00:16:10,191 --> 00:16:19,450
+Over hundreds of generations, blind mutation discovers a stunning answer: wiring an odd loop of NOT switches into a self-ticking ring clock.
+
+122
+00:16:19,450 --> 00:16:29,040
+Locked onto the chimney's tempo, that Violet Pacemaker Hub ramps up harvesting during the Feast and slams the doors shut before the Acid arrives.
+
+123
+00:16:32,640 --> 00:16:41,204
+Rotate our microscope to Tissue View at Hour Eight, and the hidden architecture of a five-hundred-cell body comes sharply into focus.
+
+124
+00:16:41,204 --> 00:16:45,389
+Follow our spotlight across four vital organs working in concert.
+
+125
+00:16:45,389 --> 00:16:54,597
+First, anchored like a lighthouse in the lower right, glows a stationary Violet Pacemaker Diamond — a living metronome pacing the neighborhood.
+
+126
+00:16:54,597 --> 00:17:00,199
+Second, beside it sits an Amber Feeder Core, dedicated to harvesting raw volcanic fuel.
+
+127
+00:17:00,199 --> 00:17:08,763
+Third, running vertically through the colony are translucent Teal Energy Conduits, pipelines sharing electrical charge across depths.
+
+128
+00:17:08,763 --> 00:17:20,546
+And fourth, etched across the dark basalt underneath the living cells is the faint Purple Signal Mesh — the physical highway carrying intercellular messages from neighbor to neighbor.
+
+129
+00:17:20,546 --> 00:17:24,281
+Now watch eight full hours of Tissue View unfold overhead.
+
+130
+00:17:24,281 --> 00:17:40,700
+From sixteen uniform pioneers at Hour Zero, violet diamond pacemaker hubs spark into existence by Hour One, weather the turquoise biofilm bloom of Hour Two, and by Hour Seven synchronize the entire western basin like the pacemaker node of a beating heart.
+
+131
+00:17:44,500 --> 00:17:51,106
+Once life has bodies, symbionts, clocks, and nerves, one exhilarating frontier remains: movement.
+
+132
+00:17:51,106 --> 00:17:58,121
+How does a creature built strictly out of logic switches inside hexagonal rock pockets actually travel?
+
+133
+00:17:58,121 --> 00:18:04,183
+With zero animation tricks, digital life discovered three completely honest ways to move.
+
+134
+00:18:04,183 --> 00:18:13,309
+First, Slime-Mold Treadmilling: growing forward into a warm pocket while pumping energy out of its tail and dissolving the empty rear.
+
+135
+00:18:13,309 --> 00:18:25,908
+Second, Contractile Muscle Crawling: firing a mechanical motor that shifts the head forward and pulls up to twelve bonded segments behind it, burning two real energy tokens per segment.
+
+136
+00:18:25,908 --> 00:18:34,217
+And third, Pelagic Lifeboat Spores: floating dormant capsules high into the currents to sail straight over volcanic walls.
+
+137
+00:18:34,217 --> 00:18:43,956
+Now look inside one of the most thrilling specimens of the entire eight-hour run — a real five-hundred-and-four-cell body captured at Hour Six.
+
+138
+00:18:43,956 --> 00:18:46,953
+Trace the glowing sparks from left to right.
+
+139
+00:18:46,953 --> 00:18:50,699
+An incoming electric nerve pulse arrives at SYNAPSE_RX.
+
+140
+00:18:50,699 --> 00:18:54,104
+Simultaneously, chemical fuel arrives at STREAM_D.
+
+141
+00:18:54,104 --> 00:18:57,714
+Both pulses meet inside a single AND decision switch.
+
+142
+00:18:57,714 --> 00:19:12,220
+Only when the nerve command AND the fuel both agree does the gate fire a bright pulse straight into CONTRACTILE — a true digital muscle — while the captive organelle engine underneath pays the crawl's energy bill.
+
+143
+00:19:16,020 --> 00:19:23,290
+Watch that invisible wiring take over the entire caldera across eight hours through the Neuromotor filter.
+
+144
+00:19:23,290 --> 00:19:29,394
+At Hour Zero, the rock is quiet and dark — no nerve rims, no muscle bars, no signal mesh.
+
+145
+00:19:29,394 --> 00:19:35,910
+By Hour One, the first electric-cyan nerve-ready rims and tiny orange muscle fibers flicker on.
+
+146
+00:19:35,910 --> 00:19:43,249
+By Hour Four, a dense geometric web of purple signal pathways spreads across the basalt beneath the colony.
+
+147
+00:19:43,249 --> 00:19:49,353
+And by Hour Eight, the entire valley hums as a single interconnected neuromotor tapestry.
+
+148
+00:19:49,353 --> 00:20:01,081
+Step back and take stock of the census we uncovered at Hour Eight: twenty-four distinct evolved professions dividing the caldera's labor into four great ecological guilds.
+
+149
+00:20:01,081 --> 00:20:07,048
+Five Body and Tissue Architects, building five-hundred-cell rosettes and slime shields.
+
+150
+00:20:07,048 --> 00:20:13,564
+Seven Pacemaker Clocks and Proto-Nervous Circuits, timing seasons and relaying electric pulses.
+
+151
+00:20:13,564 --> 00:20:20,217
+Five Active Movers, Hunters, and Organelle Thieves, crawling, hunting, and riding ocean currents.
+
+152
+00:20:20,217 --> 00:20:29,750
+And seven Symbionts, Miners, and Extremophiles, surviving everything from zero-degree freezes to three-hundred-and-eighty-four-degree fire.
+
+153
+00:20:33,750 --> 00:20:37,814
+Look back one final time across the whole eight-hour arc.
+
+154
+00:20:37,814 --> 00:20:44,444
+At Hour Zero: sixteen fragile pioneers clinging to bare dark basalt beneath two amber plumes.
+
+155
+00:20:44,444 --> 00:20:49,863
+At Hour Two: a turquoise-armored super-colony spanning both volcanic basins.
+
+156
+00:20:49,863 --> 00:21:05,049
+At Hour Eight: a five-hundred-and-fifteen-cell differentiated body glittering with captive golden organelles, synchronized by living pacemaker clocks, wired with electric nerves, and powered by mechanical muscles.
+
+157
+00:21:05,049 --> 00:21:06,974
+No programmer drew a clock.
+
+158
+00:21:06,974 --> 00:21:13,320
+No one scripted a predator, a mitochondrion, a slime shield, or a nerve-to-muscle reflex.
+
+159
+00:21:13,320 --> 00:21:26,723
+Every single image, every chart, every wiring diagram, and every time-lapse you have just witnessed emerged from one continuous, unedited eight-hour run with zero cheating and zero errors.
+
+160
+00:21:26,723 --> 00:21:36,420
+Given nothing more than stone pockets, rhythmic volcanic plumes, and an unbreakable energy bill, blind physics did not settle for chaos.
+
+161
+00:21:36,420 --> 00:21:37,560
+It built clocks.
+
+162
+00:21:37,560 --> 00:21:38,844
+It built partners.
+
+163
+00:21:38,844 --> 00:21:39,984
+It built bodies.
+
+164
+00:21:39,984 --> 00:21:44,690
+And in the pitch-black quiet of an alien sea, it began to wake up.

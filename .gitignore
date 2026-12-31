@@ -27,3 +27,6 @@ tempmediaStorage/
 lab_operon_verified.png
 found_ascii_diagrams.json
 broken_links_report.txt
+
+# Large 20-minute 1080p feature film master (>100 MB GitHub file limit; kept locally in deliverables/)
+deliverables/*_20m_1080p.mp4
