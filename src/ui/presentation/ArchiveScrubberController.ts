@@ -12,8 +12,9 @@ export interface IArchiveScrubberCallbacks {
   readonly onCaptureNow: () => IRunArchiveKeyframe;
   readonly onToggleAutoCapture: (enabled: boolean, intervalTicks: number) => void;
   readonly onScrubToIndex: (index: number) => IRunArchiveKeyframe | null;
-  readonly onLoadRawArchive: (rawJson: string) => number;
-  readonly onExportJson: () => { readonly filename: string; readonly json: string };
+  readonly onContinueRun: (intervalTicks: number) => IRunArchiveKeyframe | null;
+  readonly onLoadArchiveBytes: (bytes: Uint8Array) => Promise<number>;
+  readonly onExportBytes: () => Promise<{ readonly filename: string; readonly bytes: Uint8Array }>;
 }
 
 export class ArchiveScrubberController {
@@ -144,24 +145,28 @@ export class ArchiveScrubberController {
     const nextBtn = this.makeBtn('▶', 'archive-btn-next', 'rgba(148,163,184,0.16)');
     nextBtn.addEventListener('click', () => this.stepBy(1));
 
+    const continueBtn = this.makeBtn('⏭ Continue', 'archive-btn-continue', 'rgba(245,158,11,0.24)');
+    continueBtn.title = 'Jump to latest keyframe, enable Auto-Save, and resume simulation';
+    continueBtn.addEventListener('click', () => this.handleContinue());
+
     const status = document.createElement('span');
     status.id = 'archive-scrubber-status';
     status.style.cssText = 'color:#7dd3fc;min-width:210px;white-space:nowrap;';
 
     const saveBtn = this.makeBtn('💾 Save .silisave', 'archive-btn-save', 'rgba(16,185,129,0.22)');
-    saveBtn.addEventListener('click', () => this.handleExport());
+    saveBtn.addEventListener('click', () => { void this.handleExport(); });
 
     const fileInput = document.createElement('input');
     fileInput.id = 'archive-file-input';
     fileInput.type = 'file';
-    fileInput.accept = '.silisave,.json';
+    fileInput.accept = '.silisave,.json,.gz';
     fileInput.style.display = 'none';
-    fileInput.addEventListener('change', () => this.handleFileLoad(fileInput));
+    fileInput.addEventListener('change', () => { void this.handleFileLoad(fileInput); });
 
     const loadBtn = this.makeBtn('📂 Load .silisave', 'archive-btn-load', 'rgba(192,132,252,0.22)');
     loadBtn.addEventListener('click', () => fileInput.click());
 
-    bar.append(recBtn, sel, snapBtn, prevBtn, slider, nextBtn, status, saveBtn, loadBtn, fileInput);
+    bar.append(recBtn, sel, snapBtn, prevBtn, slider, nextBtn, continueBtn, status, saveBtn, loadBtn, fileInput);
     document.body.appendChild(bar);
 
     this.barEl = bar;
@@ -195,9 +200,17 @@ export class ArchiveScrubberController {
     this.syncUI();
   }
 
-  private handleExport(): void {
-    const { filename, json } = this.callbacks.onExportJson();
-    const blob = new Blob([json], { type: 'application/json' });
+  private handleContinue(): void {
+    const interval = Number(this.intervalSel?.value ?? '2000');
+    this.callbacks.onContinueRun(interval);
+    this.syncUI();
+  }
+
+  private async handleExport(): Promise<void> {
+    const { filename, bytes } = await this.callbacks.onExportBytes();
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    const blob = new Blob([copy], { type: 'application/gzip' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -206,23 +219,25 @@ export class ArchiveScrubberController {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    if (this.statusEl) {
+      const kb = (bytes.byteLength / 1024).toFixed(1);
+      this.statusEl.textContent = `Saved ${kb} KB gzip .silisave (${this.recorder.getKeyframeCount()} KFs)`;
+    }
   }
 
-  private handleFileLoad(input: HTMLInputElement): void {
+  private async handleFileLoad(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        this.callbacks.onLoadRawArchive(String(reader.result ?? ''));
-        this.syncUI();
-      } catch (err) {
-        if (this.statusEl) {
-          this.statusEl.textContent = `Load error: ${err instanceof Error ? err.message : String(err)}`;
-        }
+    try {
+      const buf = await file.arrayBuffer();
+      await this.callbacks.onLoadArchiveBytes(new Uint8Array(buf));
+      this.syncUI();
+    } catch (err) {
+      if (this.statusEl) {
+        this.statusEl.textContent = `Load error: ${err instanceof Error ? err.message : String(err)}`;
       }
+    } finally {
       input.value = '';
-    };
-    reader.readAsText(file);
+    }
   }
 }

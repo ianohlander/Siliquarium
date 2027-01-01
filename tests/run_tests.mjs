@@ -585,9 +585,9 @@ runStage(29, 'Testing Cambrian Physics Suite (Bonded Chains, Ocelli, 2-Axis Orga
   runStage29();
 });
 
-// Stage 30: .silisave Run Archive Recorder & Bit-Deterministic Timeline Scrubber
-runStage(30, 'Testing .silisave Run Archive Auto-Capture, JSON Round-Trip & Timeline Scrubbing', () => {
-  runStage30RunArchiveScrubberTests();
+// Stage 30: .silisave Run Archive Recorder, Gzip Codec, Continuation & Timeline Scrubber
+await runAsyncStage(30, 'Testing .silisave Run Archive Auto-Capture, Gzip Codec, Session Continuation & Timeline Scrubbing', async () => {
+  await runStage30RunArchiveScrubberTests();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

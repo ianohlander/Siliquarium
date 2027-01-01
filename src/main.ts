@@ -14,6 +14,7 @@ import { ViewModeTurretController } from './ui/presentation/ViewModeTurretContro
 import { FilterTurretController } from './ui/presentation/FilterTurretController.js';
 import { ArchiveScrubberController } from './ui/presentation/ArchiveScrubberController.js';
 import { RunArchiveRecorder } from './engine/storage/RunArchiveRecorder.js';
+import { SilisaveCodec } from './engine/storage/SilisaveCodec.js';
 import { LabFlyout } from './ui/LabFlyout.js';
 import { InteractiveControls } from './ui/InteractiveControls.js';
 import { MilestoneModal } from './ui/MilestoneModal.js';
@@ -212,8 +213,15 @@ class SiliquariumApp {
         if (kf) this.renderSync();
         return kf;
       },
-      onLoadRawArchive: (raw) => {
-        const bundle = RunArchiveRecorder.parseArchiveJson(raw);
+      onContinueRun: (interval) => {
+        const latest = this.archiveRecorder.continueFromLatest(this.world, interval);
+        if (latest) this.renderSync();
+        this.loop.start();
+        this.controls.setPlaying(true);
+        return latest;
+      },
+      onLoadArchiveBytes: async (bytes) => {
+        const bundle = await SilisaveCodec.decodeBytes(bytes);
         this.archiveRecorder.loadBundle(bundle);
         this.loop.pause();
         this.controls.setPlaying(false);
@@ -221,14 +229,15 @@ class SiliquariumApp {
         this.renderSync();
         return bundle.keyframes.length;
       },
-      onExportJson: () => {
+      onExportBytes: async () => {
         if (this.archiveRecorder.getKeyframeCount() === 0) {
           this.archiveRecorder.captureNow(this.world);
         }
         const bundle = this.archiveRecorder.exportBundle();
+        const bytes = await SilisaveCodec.encode(bundle);
         return {
           filename: `siliquarium_archive_${bundle.keyframes.length}kf_t${this.world.getTickCount()}.silisave`,
-          json: JSON.stringify(bundle)
+          bytes
         };
       }
     });

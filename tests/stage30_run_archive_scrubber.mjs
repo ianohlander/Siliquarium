@@ -1,13 +1,15 @@
 /**
- * Stage 30: .silisave Run Archive Recorder & Bit-Deterministic Timeline Scrubber
+ * Stage 30: .silisave Run Archive Recorder, Gzip Codec, Session Continuation
+ * & Bit-Deterministic Timeline Scrubber
  */
 
 import { SimulationWorld } from '../dist/engine/SimulationWorld.js';
 import { RunArchiveRecorder } from '../dist/engine/storage/RunArchiveRecorder.js';
+import { SilisaveCodec } from '../dist/engine/storage/SilisaveCodec.js';
 
-export function runStage30RunArchiveScrubberTests() {
+export async function runStage30RunArchiveScrubberTests() {
   const world = new SimulationWorld(1337, 3);
-  const recorder = new RunArchiveRecorder(20);
+  const recorder = new RunArchiveRecorder(0); // 0 = uncapped keyframes
 
   // 1. Auto-capture periodic .silisave keyframes across a run
   recorder.startAutoCapture(15, 'Stage30_Documentary_Test');
@@ -26,16 +28,30 @@ export function runStage30RunArchiveScrubberTests() {
     throw new Error(`Expected strictly increasing keyframe ticks (${kf0.tick} -> ${kfLast.tick})`);
   }
 
-  // 2. Export bundle -> serialize JSON -> parse -> load into fresh recorder
+  // 2. Gzip encode -> verify magic bytes & compression ratio -> decode round-trip
   const bundle = recorder.exportBundle();
   const rawArchiveJson = JSON.stringify(bundle);
-  const parsedBundle = RunArchiveRecorder.parseArchiveJson(rawArchiveJson);
-  if (parsedBundle.format !== 'silisave-archive' || parsedBundle.keyframes.length !== bundle.keyframes.length) {
-    throw new Error('Archive JSON round-trip mismatch.');
+  const rawBytes = new TextEncoder().encode(rawArchiveJson);
+  const gzipBytes = await SilisaveCodec.encode(bundle);
+
+  if (!SilisaveCodec.isGzip(gzipBytes)) {
+    throw new Error('Expected SilisaveCodec.encode to produce gzip bytes (0x1f 0x8b).');
+  }
+  if (gzipBytes.byteLength >= rawBytes.byteLength * 0.5) {
+    throw new Error(`Expected >50% gzip compression, got ${gzipBytes.byteLength} vs ${rawBytes.byteLength} bytes.`);
   }
 
-  const reader = new RunArchiveRecorder(20);
-  reader.loadBundle(parsedBundle);
+  const parsedFromGzip = await SilisaveCodec.decodeBytes(gzipBytes);
+  const parsedFromRaw = await SilisaveCodec.decodeBytes(rawBytes);
+  if (parsedFromGzip.format !== 'silisave-archive' || parsedFromGzip.keyframes.length !== bundle.keyframes.length) {
+    throw new Error('Gzip archive round-trip mismatch.');
+  }
+  if (parsedFromRaw.keyframes.length !== bundle.keyframes.length) {
+    throw new Error('Legacy uncompressed JSON archive decode mismatch.');
+  }
+
+  const reader = new RunArchiveRecorder(0);
+  reader.loadBundle(parsedFromGzip);
 
   // 3. Scrub backward to Keyframe 0 and verify exact tick & First-Law conservation (ΔE = 0.000, ΔM = 0.000)
   const restored0 = reader.scrubToIndex(world, 0);
@@ -58,12 +74,37 @@ export function runStage30RunArchiveScrubberTests() {
     throw new Error(`Conservation violated after scrub to last KF: dE=${teleLast.ledger.energyBalanceDelta}, dM=${teleLast.ledger.matterBalanceDelta}`);
   }
 
-  // 5. Verify backward compatibility with single-frame .silisave snapshot files
+  // 5. Session continuation: resume from saved gzip archive into a fresh SimulationWorld and extend the run
+  const resumedWorld = new SimulationWorld(9999, 2);
+  const resumedRecorder = new RunArchiveRecorder(0);
+  resumedRecorder.loadBundle(await SilisaveCodec.decodeBytes(gzipBytes));
+  const priorCount = resumedRecorder.getKeyframeCount();
+  const frontier = resumedRecorder.continueFromLatest(resumedWorld, 15);
+  if (!frontier || resumedWorld.getTickCount() !== kfLast.tick) {
+    throw new Error('continueFromLatest failed to restore frontier tick.');
+  }
+  for (let i = 0; i < 35; i++) {
+    resumedWorld.step();
+    resumedRecorder.onTick(resumedWorld);
+  }
+  if (resumedWorld.getTickCount() !== kfLast.tick + 35) {
+    throw new Error(`Expected resumed tick ${kfLast.tick + 35}, got ${resumedWorld.getTickCount()}`);
+  }
+  if (resumedRecorder.getKeyframeCount() <= priorCount) {
+    throw new Error(`Expected resumed recorder to append keyframes (${resumedRecorder.getKeyframeCount()} <= ${priorCount})`);
+  }
+  const resumedTele = resumedWorld.exportTelemetry();
+  if (!resumedTele.ledger.isEnergyConserved || !resumedTele.ledger.isMatterConserved) {
+    throw new Error(`Conservation violated after resumed session: dE=${resumedTele.ledger.energyBalanceDelta}, dM=${resumedTele.ledger.matterBalanceDelta}`);
+  }
+
+  // 6. Verify backward compatibility with single-frame .silisave snapshot files
   const singleSnap = world.captureStateSnapshot('Single_Snap_Test');
   const wrapped = RunArchiveRecorder.parseArchiveJson(JSON.stringify(singleSnap));
   if (wrapped.keyframes.length !== 1 || wrapped.keyframes[0].tick !== singleSnap.tick) {
     throw new Error('Single .silisave snapshot wrapping failed.');
   }
 
-  console.log(`    ✓ Verified auto-capture (${bundle.keyframes.length} KFs), JSON round-trip, backward/forward scrubbing (ΔE=0, ΔM=0), and single .silisave import.`);
+  const ratioPct = ((1 - gzipBytes.byteLength / rawBytes.byteLength) * 100).toFixed(1);
+  console.log(`    ✓ Verified auto-capture (${bundle.keyframes.length} KFs), gzip codec (${ratioPct}% reduction), backward/forward scrubbing, session continuation (+35 ticks, ΔE=0, ΔM=0), and single .silisave import.`);
 }

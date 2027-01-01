@@ -42,7 +42,7 @@ export class RunArchiveRecorder {
   private keyframes: IRunArchiveKeyframe[] = [];
 
   constructor(maxKeyframes: number = 120) {
-    this.maxKeyframes = Math.max(2, maxKeyframes);
+    this.maxKeyframes = maxKeyframes <= 0 ? Number.POSITIVE_INFINITY : Math.max(2, maxKeyframes);
   }
 
   public isAutoCapturing(): boolean {
@@ -131,6 +131,19 @@ export class RunArchiveRecorder {
     world.restoreSimulationSnapshot(target.snapshot);
     this.activeIndex = index;
     return target;
+  }
+
+  public scrubToLatest(world: SimulationWorld): IRunArchiveKeyframe | null {
+    if (this.keyframes.length === 0) return null;
+    return this.scrubToIndex(world, this.keyframes.length - 1);
+  }
+
+  public continueFromLatest(world: SimulationWorld, intervalTicks?: number): IRunArchiveKeyframe | null {
+    const latest = this.scrubToLatest(world);
+    if (!latest) return null;
+    this.lastCapturedTick = latest.tick;
+    this.startAutoCapture(intervalTicks ?? this.intervalTicks, this.runName);
+    return latest;
   }
 
   public exportBundle(): IRunArchiveBundle {

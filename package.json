@@ -14,7 +14,8 @@
     "lint": "eslint src/ --ext .ts",
     "dev": "node scripts/serve.mjs",
     "serve": "node scripts/serve.mjs",
-    "preview": "node scripts/serve.mjs"
+    "preview": "node scripts/serve.mjs",
+    "archive:run": "node scripts/run_headless_archive.mjs"
   },
   "keywords": [
     "artificial-life",
