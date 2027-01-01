@@ -1,10 +1,10 @@
 {
-  "totalFiles": 193,
+  "totalFiles": 195,
   "filesBySubsystem": {
     "core": 62,
-    "engine": 46,
+    "engine": 47,
     "server": 3,
-    "ui": 48,
+    "ui": 49,
     "visualizers": 33
   },
   "fileLengthViolations": [
@@ -20,8 +20,8 @@
     },
     {
       "file": "src/main.ts",
-      "lines": 2849,
-      "overBudget": 2549
+      "lines": 2893,
+      "overBudget": 2593
     },
     {
       "file": "src/ui/ChronicleTourGuide.ts",
@@ -147,9 +147,9 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 155,
-      "lines": 570,
-      "overBudget": 510
+      "line": 159,
+      "lines": 607,
+      "overBudget": 547
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
@@ -245,7 +245,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2359,
+      "line": 2400,
       "lines": 241,
       "overBudget": 181
     },
@@ -294,7 +294,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2115,
+      "line": 2156,
       "lines": 200,
       "overBudget": 140
     },
@@ -364,7 +364,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1929,
+      "line": 1970,
       "lines": 146,
       "overBudget": 86
     },
@@ -399,7 +399,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1494,
+      "line": 1535,
       "lines": 137,
       "overBudget": 77
     },
@@ -413,7 +413,7 @@
     {
       "file": "src/main.ts",
       "function": "showObservatorySpecimenCard",
-      "line": 911,
+      "line": 952,
       "lines": 128,
       "overBudget": 68
     },
@@ -448,7 +448,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2637,
+      "line": 2678,
       "lines": 113,
       "overBudget": 53
     },
@@ -560,7 +560,7 @@
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1108,
+      "line": 1149,
       "lines": 88,
       "overBudget": 28
     },
@@ -623,7 +623,7 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1206,
+      "line": 1247,
       "lines": 79,
       "overBudget": 19
     },
@@ -635,9 +635,16 @@
       "overBudget": 17
     },
     {
+      "file": "src/ui/presentation/ArchiveScrubberController.ts",
+      "function": "mountBar",
+      "line": 97,
+      "lines": 76,
+      "overBudget": 16
+    },
+    {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1701,
+      "line": 1742,
       "lines": 74,
       "overBudget": 14
     },
@@ -684,6 +691,13 @@
       "overBudget": 10
     },
     {
+      "file": "src/main.ts",
+      "function": "startRenderLoop",
+      "line": 2813,
+      "lines": 70,
+      "overBudget": 10
+    },
+    {
       "file": "src/ui/AudioSynthesizer.ts",
       "function": "startAmbientHydrophone",
       "line": 71,
@@ -699,15 +713,8 @@
     },
     {
       "file": "src/main.ts",
-      "function": "startRenderLoop",
-      "line": 2772,
-      "lines": 67,
-      "overBudget": 7
-    },
-    {
-      "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1286,
+      "line": 1327,
       "lines": 66,
       "overBudget": 6
     },
@@ -812,7 +819,7 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 821,
+      "line": 862,
       "lines": 61,
       "overBudget": 1
     }
@@ -849,7 +856,7 @@
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1929,
+      "line": 1970,
       "complexity": 96,
       "overBudget": 89
     },
@@ -870,7 +877,7 @@
     {
       "file": "src/main.ts",
       "function": "showObservatorySpecimenCard",
-      "line": 911,
+      "line": 952,
       "complexity": 81,
       "overBudget": 74
     },
@@ -911,8 +918,15 @@
     },
     {
       "file": "src/main.ts",
+      "function": "constructor",
+      "line": 159,
+      "complexity": 55,
+      "overBudget": 48
+    },
+    {
+      "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2359,
+      "line": 2400,
       "complexity": 55,
       "overBudget": 48
     },
@@ -946,15 +960,8 @@
     },
     {
       "file": "src/main.ts",
-      "function": "constructor",
-      "line": 155,
-      "complexity": 52,
-      "overBudget": 45
-    },
-    {
-      "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1108,
+      "line": 1149,
       "complexity": 50,
       "overBudget": 43
     },
@@ -982,7 +989,7 @@
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2637,
+      "line": 2678,
       "complexity": 47,
       "overBudget": 40
     },
@@ -1003,7 +1010,7 @@
     {
       "file": "src/main.ts",
       "function": "handleQaUrlParams",
-      "line": 1494,
+      "line": 1535,
       "complexity": 46,
       "overBudget": 39
     },
@@ -1218,6 +1225,13 @@
       "overBudget": 18
     },
     {
+      "file": "src/main.ts",
+      "function": "startRenderLoop",
+      "line": 2813,
+      "complexity": 25,
+      "overBudget": 18
+    },
+    {
       "file": "src/core/paleontology/MotifScanner.ts",
       "function": "scanWorkshop",
       "line": 29,
@@ -1225,9 +1239,9 @@
       "overBudget": 17
     },
     {
-      "file": "src/main.ts",
-      "function": "startRenderLoop",
-      "line": 2772,
+      "file": "src/engine/storage/RunArchiveRecorder.ts",
+      "function": "validateArchiveBundle",
+      "line": 172,
       "complexity": 24,
       "overBudget": 17
     },
@@ -1241,7 +1255,7 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2115,
+      "line": 2156,
       "complexity": 23,
       "overBudget": 16
     },
@@ -1339,7 +1353,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1701,
+      "line": 1742,
       "complexity": 18,
       "overBudget": 11
     },
@@ -1444,21 +1458,21 @@
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1206,
+      "line": 1247,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "updateMicroscopeFooter",
-      "line": 1412,
+      "line": 1453,
       "complexity": 16,
       "overBudget": 9
     },
     {
       "file": "src/main.ts",
       "function": "handleResize",
-      "line": 1653,
+      "line": 1694,
       "complexity": 16,
       "overBudget": 9
     },
@@ -1528,7 +1542,7 @@
     {
       "file": "src/main.ts",
       "function": "bindSafariNetlistControls",
-      "line": 1353,
+      "line": 1394,
       "complexity": 15,
       "overBudget": 8
     },
@@ -1612,14 +1626,14 @@
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 821,
+      "line": 862,
       "complexity": 14,
       "overBudget": 7
     },
     {
       "file": "src/main.ts",
       "function": "renderSync",
-      "line": 1678,
+      "line": 1719,
       "complexity": 14,
       "overBudget": 7
     },
@@ -1668,7 +1682,7 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1776,
+      "line": 1817,
       "complexity": 13,
       "overBudget": 6
     },
@@ -1752,7 +1766,7 @@
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1286,
+      "line": 1327,
       "complexity": 12,
       "overBudget": 5
     },
@@ -1823,6 +1837,13 @@
       "file": "src/ui/LabFlyoutHtmlTemplate.ts",
       "function": "buildBioBankListHtml",
       "line": 21,
+      "complexity": 11,
+      "overBudget": 4
+    },
+    {
+      "file": "src/ui/presentation/ArchiveScrubberController.ts",
+      "function": "syncUI",
+      "line": 36,
       "complexity": 11,
       "overBudget": 4
     },
@@ -2088,7 +2109,7 @@
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2320,
+      "line": 2361,
       "complexity": 10,
       "overBudget": 3
     },
@@ -2396,7 +2417,7 @@
     {
       "file": "src/main.ts",
       "function": "focusOnSelected",
-      "line": 2751,
+      "line": 2792,
       "complexity": 8,
       "overBudget": 1
     },
@@ -2455,7 +2476,7 @@
     {
       "file": "src/main.ts",
       "function": "bindCanvasInteractions",
-      "line": 2359,
+      "line": 2400,
       "depth": 7,
       "overBudget": 4
     },
@@ -2560,14 +2581,14 @@
     {
       "file": "src/main.ts",
       "function": "setWorkspaceMode",
-      "line": 2115,
+      "line": 2156,
       "depth": 6,
       "overBudget": 3
     },
     {
       "file": "src/main.ts",
       "function": "applyBrushStroke",
-      "line": 2637,
+      "line": 2678,
       "depth": 6,
       "overBudget": 3
     },
@@ -2805,21 +2826,21 @@
     {
       "file": "src/main.ts",
       "function": "openMicroscope",
-      "line": 1776,
+      "line": 1817,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "initWorkspaceModes",
-      "line": 1929,
+      "line": 1970,
       "depth": 5,
       "overBudget": 2
     },
     {
       "file": "src/main.ts",
       "function": "setupLegendToggle",
-      "line": 2320,
+      "line": 2361,
       "depth": 5,
       "overBudget": 2
     },
@@ -3058,6 +3079,13 @@
       "file": "src/ui/presentation/PhylogenyVisualCharts.ts",
       "function": "bindScaleToggle",
       "line": 140,
+      "depth": 4,
+      "overBudget": 1
+    },
+    {
+      "file": "src/ui/presentation/ArchiveScrubberController.ts",
+      "function": "handleFileLoad",
+      "line": 211,
       "depth": 4,
       "overBudget": 1
     },
@@ -3302,56 +3330,56 @@
     {
       "file": "src/main.ts",
       "function": "constructor",
-      "line": 155,
+      "line": 159,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initServerModeToggle",
-      "line": 821,
+      "line": 862,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "updateAdvantageCard",
-      "line": 1108,
+      "line": 1149,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "bindMicroscopeZoomControls",
-      "line": 1206,
+      "line": 1247,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeTabsAndFont",
-      "line": 1286,
+      "line": 1327,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initMicroscopeDrawer",
-      "line": 1701,
+      "line": 1742,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "initCourseController",
-      "line": 1850,
+      "line": 1891,
       "depth": 4,
       "overBudget": 1
     },
     {
       "file": "src/main.ts",
       "function": "startRenderLoop",
-      "line": 2772,
+      "line": 2813,
       "depth": 4,
       "overBudget": 1
     }

@@ -50,6 +50,7 @@ import { runStage24 } from './stage24_adversarial_zero_smuggling_audit.mjs';
 import { runStage25 } from './stage25_boolean_ga_sync.mjs';
 import { runStage26 } from './stage26_biomes_twin_basin_and_open_ended_bridge.mjs';
 import { runStage27 } from './stage27_deep_vent_biogeochemistry_and_live_biomes.mjs';
+import { runStage30RunArchiveScrubberTests } from './stage30_run_archive_scrubber.mjs';
 import { runStage28 } from './stage28_metazoan_physics_and_zero_smuggling.mjs';
 import { runStage29 } from './stage29_cambrian_physics_suite.mjs';
 
@@ -59,7 +60,7 @@ console.log(`   Version: ${SILIQUARIUM_VERSION}`);
 console.log('=========================================');
 
 const startTime = performance.now();
-const totalStages = 30;
+const totalStages = 31;
 let passedStages = 0;
 
 function runStage(stageNum, name, testFn) {
@@ -582,6 +583,11 @@ runStage(28, 'Testing Metazoan Physics (Multi-Organelle, Synapses, Morphogens, C
 // Stage 29: Cambrian Physics Suite (Bonded Chains, Ocelli, 2-Axis Organs, Fast Nerves, Engulfment, Blind Adaptation)
 runStage(29, 'Testing Cambrian Physics Suite (Bonded Chains, Ocelli, 2-Axis Organs, Multi-Hop Nerves, Engulfment)', () => {
   runStage29();
+});
+
+// Stage 30: .silisave Run Archive Recorder & Bit-Deterministic Timeline Scrubber
+runStage(30, 'Testing .silisave Run Archive Auto-Capture, JSON Round-Trip & Timeline Scrubbing', () => {
+  runStage30RunArchiveScrubberTests();
 });
 
 const elapsed = (performance.now() - startTime).toFixed(1);

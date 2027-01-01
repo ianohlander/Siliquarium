@@ -12,6 +12,8 @@ import { CircuitMicroscopeView } from './visualizers/CircuitMicroscopeView.js';
 import { HUDController } from './ui/HUDController.js';
 import { ViewModeTurretController } from './ui/presentation/ViewModeTurretController.js';
 import { FilterTurretController } from './ui/presentation/FilterTurretController.js';
+import { ArchiveScrubberController } from './ui/presentation/ArchiveScrubberController.js';
+import { RunArchiveRecorder } from './engine/storage/RunArchiveRecorder.js';
 import { LabFlyout } from './ui/LabFlyout.js';
 import { InteractiveControls } from './ui/InteractiveControls.js';
 import { MilestoneModal } from './ui/MilestoneModal.js';
@@ -56,6 +58,8 @@ class SiliquariumApp {
   private readonly loop: SimulationLoop;
   private readonly camera: OrbitCamera;
   private readonly seafloorRenderer: SeafloorRenderer3D;
+  private readonly archiveRecorder: RunArchiveRecorder = new RunArchiveRecorder();
+  private archiveScrubber: ArchiveScrubberController | null = null;
   private readonly microscopeView: CircuitMicroscopeView;
   private readonly hud: HUDController;
   private readonly flyout: LabFlyout;
@@ -190,6 +194,43 @@ class SiliquariumApp {
     });
     new FilterTurretController({
       onStainChanged: (stain) => this.seafloorRenderer.setFilterStain(stain)
+    });
+    this.archiveScrubber = new ArchiveScrubberController(this.archiveRecorder, {
+      onCaptureNow: () => this.archiveRecorder.captureNow(this.world),
+      onToggleAutoCapture: (enabled, interval) => {
+        if (enabled) {
+          this.archiveRecorder.startAutoCapture(interval, `Siliquarium_Run_${Date.now()}`);
+          this.archiveRecorder.captureNow(this.world);
+        } else {
+          this.archiveRecorder.stopAutoCapture();
+        }
+      },
+      onScrubToIndex: (index) => {
+        this.loop.pause();
+        this.controls.setPlaying(false);
+        const kf = this.archiveRecorder.scrubToIndex(this.world, index);
+        if (kf) this.renderSync();
+        return kf;
+      },
+      onLoadRawArchive: (raw) => {
+        const bundle = RunArchiveRecorder.parseArchiveJson(raw);
+        this.archiveRecorder.loadBundle(bundle);
+        this.loop.pause();
+        this.controls.setPlaying(false);
+        this.archiveRecorder.scrubToIndex(this.world, 0);
+        this.renderSync();
+        return bundle.keyframes.length;
+      },
+      onExportJson: () => {
+        if (this.archiveRecorder.getKeyframeCount() === 0) {
+          this.archiveRecorder.captureNow(this.world);
+        }
+        const bundle = this.archiveRecorder.exportBundle();
+        return {
+          filename: `siliquarium_archive_${bundle.keyframes.length}kf_t${this.world.getTickCount()}.silisave`,
+          json: JSON.stringify(bundle)
+        };
+      }
     });
 
     this.flyout = new LabFlyout(
@@ -2808,6 +2849,9 @@ class SiliquariumApp {
       if (tele.tick !== lastRenderedWorldTick || selectedPoreTele !== lastSelectedPoreTele) {
         lastRenderedWorldTick = tele.tick;
         lastSelectedPoreTele = selectedPoreTele;
+        if (this.archiveRecorder.onTick(this.world)) {
+          this.archiveScrubber?.syncUI();
+        }
 
         if (this.activePortal === 'arena') {
           this.arenaController.update(tele);
