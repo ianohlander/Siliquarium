@@ -6,6 +6,8 @@
 import { SimulationWorld } from '../dist/engine/SimulationWorld.js';
 import { RunArchiveRecorder } from '../dist/engine/storage/RunArchiveRecorder.js';
 import { SilisaveCodec } from '../dist/engine/storage/SilisaveCodec.js';
+import { EnvironmentPresetRegistry } from '../dist/engine/storage/EnvironmentPresetRegistry.js';
+import { PresetCaptureBuilder } from '../dist/engine/storage/PresetCaptureBuilder.js';
 
 export async function runStage30RunArchiveScrubberTests() {
   const world = new SimulationWorld(1337, 3);
@@ -105,6 +107,28 @@ export async function runStage30RunArchiveScrubberTests() {
     throw new Error('Single .silisave snapshot wrapping failed.');
   }
 
+  // 7. Verify full .siliquarium biome + biology + founder-strain preset round-trip
+  world.setMutationRate(0.042);
+  world.setDuplicationRate(0.015);
+  world.setDeletionRate(0.008);
+  const capturedPreset = PresetCaptureBuilder.captureFromWorld(world, {
+    name: 'Stage30_Custom_Biome',
+    includeLivingFounders: true,
+    seed: 777
+  });
+  const registry = EnvironmentPresetRegistry.getInstance();
+  const reimportedPreset = registry.importFromJson(registry.exportToJson(capturedPreset));
+  const presetWorld = new SimulationWorld(1, 3);
+  presetWorld.loadEnvironmentPreset(reimportedPreset, false);
+  if (Math.abs(presetWorld.getMutationRate() - 0.042) > 1e-6 || Math.abs(presetWorld.getDuplicationRate() - 0.015) > 1e-6) {
+    throw new Error('Preset biology rates failed to round-trip.');
+  }
+  const presetTele = presetWorld.exportTelemetry();
+  if (!presetTele.ledger.isEnergyConserved || !presetTele.ledger.isMatterConserved) {
+    throw new Error(`Conservation violated after loading custom preset: dE=${presetTele.ledger.energyBalanceDelta}, dM=${presetTele.ledger.matterBalanceDelta}`);
+  }
+  registry.deletePreset(reimportedPreset.id);
+
   const ratioPct = ((1 - gzipBytes.byteLength / rawBytes.byteLength) * 100).toFixed(1);
-  console.log(`    ✓ Verified auto-capture (${bundle.keyframes.length} KFs), gzip codec (${ratioPct}% reduction), backward/forward scrubbing, session continuation (+35 ticks, ΔE=0, ΔM=0), and single .silisave import.`);
+  console.log(`    ✓ Verified auto-capture (${bundle.keyframes.length} KFs), gzip codec (${ratioPct}% reduction), scrubbing, continuation (+35t), and .siliquarium biome/founder preset round-trip (ΔE=0, ΔM=0).`);
 }

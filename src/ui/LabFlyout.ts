@@ -15,6 +15,7 @@ import { PoreState } from '../core/domain/Pore.js';
 import { TaxonomyNomenclature } from '../core/paleontology/TaxonomyNomenclature.js';
 import { BioBank } from '../engine/storage/BioBank.js';
 import { EnvironmentPresetRegistry, ISiliquariumEnvironmentPreset } from '../engine/storage/EnvironmentPresetRegistry.js';
+import { PresetCaptureBuilder } from '../engine/storage/PresetCaptureBuilder.js';
 import { GenomeSafe } from '../core/domain/GenomeSafe.js';
 import { AudioSynthesizer } from './AudioSynthesizer.js';
 
@@ -535,48 +536,21 @@ export class LabFlyout {
         const name = prompt('Enter a name for this custom Siliquarium environment:', 'Custom Caldera');
         if (!name || !name.trim()) return;
 
-        const vents = [
-          { q: this.world.getVent().nozzleCoord.q, r: this.world.getVent().nozzleCoord.r, z: 0, height: this.world.getMaxZ() },
-          ...this.world.getVent().getOffshoots().map(off => ({ q: off.q, r: off.r, z: 0, height: this.world.getMaxZ() }))
-        ];
-        const basaltCoords = this.world.getAllPores().filter(p => p.isBasalt()).map(p => ({ q: p.coord.q, r: p.coord.r, z: p.coord.z }));
-        const trenchCoords = this.world.getAllPores()
-          .filter(p => p.coord.z === -1 && !p.isBasalt() && this.world.getPore(new HexCoord3D(p.coord.q, p.coord.r, 0))?.isAqueous())
-          .map(p => ({ q: p.coord.q, r: p.coord.r, z: p.coord.z }));
+        const livingCount = this.world.getAllPores().filter(p => Boolean(p.getResident())).length;
+        const includeLivingFounders = livingCount > 0
+          ? confirm(`Include the ${livingCount} living silicoids currently on the seafloor as founder strains in this preset?`)
+          : false;
 
-        const preset: ISiliquariumEnvironmentPreset = {
-          version: '1.0.0',
-          id: `user_env_${Date.now()}`,
+        const preset = PresetCaptureBuilder.captureFromWorld(this.world, {
           name: name.trim(),
-          author: 'Benthic Architect',
-          createdAt: Date.now(),
-          description: `Custom sculpted environment with ${basaltCoords.length} basalt barriers and ${vents.length} vents.`,
-          isBuiltIn: false,
-          grid: {
-            radius: this.world.getRadius(),
-            minZ: this.world.getMinZ(),
-            maxZ: this.world.getMaxZ(),
-            vents,
-            basaltCoords,
-            trenchCoords
-          },
-          environment: {
-            baseTemperature: 350,
-            landauerMultiplier: 1.0,
-            eventVolatility: this.world.getGeologicalEngine().getConfig().masterActivityRate,
-            plumeWandering: this.world.getVent().plumeWanderingEnabled,
-            regimeCycling: this.world.getVent().regimeCyclingEnabled,
-            geodynamics: {
-              ...this.world.getGeologicalEngine().getConfig()
-            }
-          },
-          founderStrains: []
-        };
+          includeLivingFounders
+        });
 
         EnvironmentPresetRegistry.getInstance().savePreset(preset);
         this.refreshPresetDropdown();
         if (this.studioPresetSelect) this.studioPresetSelect.value = preset.id;
-        this.showStatus(`💾 Saved preset "${name}" to Cryo-Registry!`, 'success');
+        const founderNote = includeLivingFounders ? ` (+${preset.founderStrains?.length ?? 0} founders)` : '';
+        this.showStatus(`💾 Saved preset "${name.trim()}"${founderNote} to Cryo-Registry!`, 'success');
       });
     }
 

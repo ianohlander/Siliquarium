@@ -19,6 +19,7 @@ import { performance } from 'node:perf_hooks';
 import { SimulationWorld } from '../dist/engine/SimulationWorld.js';
 import { RunArchiveRecorder } from '../dist/engine/storage/RunArchiveRecorder.js';
 import { SilisaveCodec } from '../dist/engine/storage/SilisaveCodec.js';
+import { EnvironmentPresetRegistry } from '../dist/engine/storage/EnvironmentPresetRegistry.js';
 
 function parseArgs(argv) {
   const opts = {
@@ -31,7 +32,8 @@ function parseArgs(argv) {
     maxKeyframes: 0, // 0 = uncapped for offline headless runs
     name: 'Headless_Siliquarium_Run',
     out: 'deliverables/siliquarium_headless_run.silisave',
-    resume: ''
+    resume: '',
+    preset: ''
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -46,6 +48,7 @@ function parseArgs(argv) {
     else if (arg === '--name' && next) { opts.name = next; i++; }
     else if (arg === '--out' && next) { opts.out = next; i++; }
     else if (arg === '--resume' && next) { opts.resume = next; i++; }
+    else if (arg === '--preset' && next) { opts.preset = next; i++; }
   }
   return opts;
 }
@@ -70,9 +73,15 @@ async function main() {
     }
     console.log(`[ARCHIVE] Resumed "${bundle.runName}" from KF ${latest.index + 1}/${bundle.keyframes.length} (Tick ${latest.tick}, Gen ${latest.generation})`);
   } else {
+    if (opts.preset) {
+      const presetJson = fs.readFileSync(opts.preset, 'utf8');
+      const preset = EnvironmentPresetRegistry.getInstance().importFromJson(presetJson);
+      world.loadEnvironmentPreset(preset, false);
+      console.log(`[ARCHIVE] Loaded biome preset "${preset.name}" from ${opts.preset} (${preset.founderStrains?.length ?? 0} founders)`);
+    }
     recorder.startAutoCapture(opts.interval, opts.name);
     recorder.captureNow(world, `Tick ${world.getTickCount()} (Initial)`);
-    console.log(`[ARCHIVE] Starting fresh headless run "${opts.name}" (seed=${opts.seed}, radius=${opts.radius})`);
+    console.log(`[ARCHIVE] Starting fresh headless run "${opts.name}" (seed=${opts.seed}, radius=${world.getRadius()})`);
   }
 
   const startTick = world.getTickCount();

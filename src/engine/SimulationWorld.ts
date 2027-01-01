@@ -46,6 +46,7 @@ import {
   IFounderStrainInoculation,
   EnvironmentPresetRegistry
 } from './storage/EnvironmentPresetRegistry.js';
+import { PresetCaptureBuilder } from './storage/PresetCaptureBuilder.js';
 import {
   TreadmillingEngine,
   ITreadmillingEvent,
@@ -2301,9 +2302,17 @@ export class SimulationWorld {
     const primaryNozzle = new HexCoord3D(primaryVentConfig.q, primaryVentConfig.r, 0);
     const offshootCoords = ventConfigs.slice(1).map(v => new HexCoord3D(v.q, v.r, 0));
 
-    this.vent = new VentPhysics(primaryNozzle, 500, offshootCoords);
+    this.vent = new VentPhysics(primaryNozzle, preset.environment.baseTemperature ?? 500, offshootCoords);
     this.vent.plumeWanderingEnabled = preset.environment.plumeWandering ?? true;
     this.vent.regimeCyclingEnabled = preset.environment.regimeCycling ?? true;
+
+    PresetCaptureBuilder.applyBiologyConfig(this, preset.biology);
+    if (!preserveCells && preset.biology?.seed !== undefined) {
+      this.prng = new Mulberry32Prng(preset.biology.seed);
+    }
+    if (preset.environment.deepVentEcosystem) {
+      this.deepVentEcosystem.importState(preset.environment.deepVentEcosystem);
+    }
 
     if (preset.environment.geodynamics) {
       this.geologicalEngine.setConfig({
@@ -2405,6 +2414,10 @@ export class SimulationWorld {
           this.ledger.recordMatterInjection(strain.matter ?? 20);
         }
       }
+    } else if (preset.biology?.seedingMode === 'sterile') {
+      // Explicitly sterile chamber for manual Bio-Bank inoculations
+    } else if (preset.biology?.seedingMode === 'soup') {
+      this.seedPrimordialSoup(preset.biology.soupDensity ?? 0.2);
     } else {
       // Auto-seed viable founder colonies so worlds without explicit founderStrains are never sterile
       this.seedFoundersInEcosystem();

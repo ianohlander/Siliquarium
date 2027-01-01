@@ -1,6 +1,6 @@
 {
-  "timestamp": "2027-01-01T23:18:40.030Z",
-  "totalFiles": 197,
+  "timestamp": "2027-01-01T23:56:47.901Z",
+  "totalFiles": 198,
   "forbiddenFileViolations": [],
   "zeroDomViolations": [],
   "anyTypeUsages": [],
@@ -12,8 +12,8 @@
     },
     {
       "file": "src/engine/SimulationWorld.ts",
-      "lineCount": 3055,
-      "overBudget": 2755
+      "lineCount": 3068,
+      "overBudget": 2768
     },
     {
       "file": "src/main.ts",
@@ -27,8 +27,8 @@
     },
     {
       "file": "src/ui/LabFlyout.ts",
-      "lineCount": 2324,
-      "overBudget": 2024
+      "lineCount": 2298,
+      "overBudget": 1998
     },
     {
       "file": "src/ui/NaturalistAssistant.ts",
@@ -97,8 +97,8 @@
     },
     {
       "file": "src/engine/storage/EnvironmentPresetRegistry.ts",
-      "lineCount": 527,
-      "overBudget": 227
+      "lineCount": 548,
+      "overBudget": 248
     },
     {
       "file": "src/ui/AbyssalArenaController.ts",

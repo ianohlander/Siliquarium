@@ -8,6 +8,7 @@
  */
 
 import { IPersistenceStorage, MemoryPersistenceStorage } from './IPersistenceStorage.js';
+import type { IDeepVentSnapshotState } from '../environment/DeepVentEcosystemCoordinator.js';
 
 export interface IVentConfig {
   readonly q: number;
@@ -29,6 +30,15 @@ export interface IFounderStrainInoculation {
   readonly z: number;
   readonly energy?: number;
   readonly matter?: number;
+}
+
+export interface ISiliquariumBiologyConfig {
+  readonly seed?: number;
+  readonly mutationRate?: number;
+  readonly duplicationRate?: number;
+  readonly deletionRate?: number;
+  readonly soupDensity?: number;
+  readonly seedingMode?: 'founders' | 'soup' | 'sterile';
 }
 
 export interface ISiliquariumEnvironmentPreset {
@@ -66,8 +76,10 @@ export interface ISiliquariumEnvironmentPreset {
       readonly ventMigrationRate?: number;
       readonly cryogenicDownwellingRate?: number;
     };
+    readonly deepVentEcosystem?: IDeepVentSnapshotState;
   };
 
+  readonly biology?: ISiliquariumBiologyConfig;
   readonly founderStrains?: readonly IFounderStrainInoculation[];
 }
 
@@ -191,8 +203,17 @@ export class EnvironmentPresetRegistry {
             marineSnowRate: parsed.environment.geodynamics.marineSnowRate,
             ventMigrationRate: parsed.environment.geodynamics.ventMigrationRate,
             cryogenicDownwellingRate: parsed.environment.geodynamics.cryogenicDownwellingRate
-          } : undefined
+          } : undefined,
+          deepVentEcosystem: parsed.environment?.deepVentEcosystem
         },
+        biology: parsed.biology ? {
+          seed: parsed.biology.seed,
+          mutationRate: parsed.biology.mutationRate,
+          duplicationRate: parsed.biology.duplicationRate,
+          deletionRate: parsed.biology.deletionRate,
+          soupDensity: parsed.biology.soupDensity,
+          seedingMode: parsed.biology.seedingMode
+        } : undefined,
         founderStrains: Array.isArray(parsed.founderStrains) ? parsed.founderStrains : []
       };
 
